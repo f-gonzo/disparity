@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 test("compare two countries, export a PNG and reopen the pinned view", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "The shape of wealth." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Who owns it all?" })).toBeVisible();
   await page.getByRole("combobox", { name: "Territory" }).selectOption("US");
   await page.getByRole("combobox", { name: "Compare" }).selectOption("IT");
   await page.getByRole("button", { name: "Top 1%", exact: true }).click();
@@ -52,9 +52,42 @@ test("mobile Italian view keeps filters, timeline and data available with reduce
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/it");
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
-  await expect(page.getByRole("heading", { level: 1, name: "La forma della ricchezza." })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Chi ha tutto?" })).toBeVisible();
   await page.getByRole("combobox", { name: "Territorio" }).selectOption("FR");
   await expect(page.getByRole("heading", { name: "Francia", exact: true })).toBeVisible();
   await expect(page.getByRole("slider", { name: "Anno di riferimento" })).toBeEnabled();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("opens a super-rich profile, compares from the bottom up and exports a pinned story", async ({ page, request }) => {
+  await page.goto("/it");
+  const card = page.getByRole("button", { name: /Elon Musk.*869 mld/ });
+  await card.click();
+  const dialog = page.getByRole("dialog", { name: "Elon Musk" });
+  await expect(dialog.getByText("2,35 miliardi", { exact: true })).toBeVisible();
+  const scope = dialog.getByRole("combobox", { name: "Popolazione di confronto" });
+  await scope.selectOption("IT");
+  await expect(dialog.getByText("29,5 milioni", { exact: true })).toBeVisible();
+  await scope.selectOption("MT");
+  await expect(dialog.getByText("La fortuna supera", { exact: false })).toBeVisible();
+  await scope.selectOption("IT");
+
+  const href = await dialog.getByRole("link", { name: /Scarica Story PNG/ }).getAttribute("href");
+  expect(href).toBe("/p/2026-11.it.musk.IT/image?format=story");
+  const image = await request.get(href!);
+  expect(image.ok()).toBe(true);
+  const png = await image.body();
+  expect(png.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.readUInt32BE(16)).toBe(1080);
+  expect(png.readUInt32BE(20)).toBe(1920);
+
+  await page.keyboard.press("Escape");
+  await expect(card).toBeFocused();
+  await page.goto("/p/2026-11.it.musk.IT");
+  await expect(scope).toHaveValue("IT");
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image$/);
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ripartizione" }).click();
+  await expect(page.getByRole("dialog", { name: "Chi possiede cosa?" })).toBeVisible();
 });

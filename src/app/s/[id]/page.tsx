@@ -1,10 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import DocumentLocale from '@/components/DocumentLocale';
-import { SiteFooter, SiteHeader } from '@/components/SiteChrome';
-import Atlas from '@/components/atlas/Atlas';
-import styles from '@/components/share/share.module.css';
+import Home from '@/components/Home';
 import { createReportId, formatShare } from '@/lib/contracts';
 import { resolveShare } from '@/lib/share-data';
 import { metricLabel, shareCopy } from '@/lib/share-model';
@@ -56,20 +52,6 @@ export default async function SharedPage({ params }: PageProps) {
 
   const { report, snapshot } = result;
   const { state } = report;
-  const home = state.locale === 'it' ? '/it' : '/';
-  const alternate = '/s/' + createReportId({ ...state, locale: state.locale === 'it' ? 'en' : 'it' });
-
-  return (
-    <div lang={state.locale}>
-      <DocumentLocale locale={state.locale} />
-      <SiteHeader locale={state.locale} alternateHref={alternate} />
-      <main>
-        <div className={styles.sharedCaption}>
-          <Link href={home}>← {shareCopy(state.locale).back}</Link>
-        </div>
-        <Atlas snapshot={snapshot} locale={state.locale} initialState={state} fromShare />
-      </main>
-      <SiteFooter locale={state.locale} />
-    </div>
-  );
+  const alternateHref = '/s/' + createReportId({ ...state, locale: state.locale === 'it' ? 'en' : 'it' });
+  return <Home locale={state.locale} initialState={state} snapshot={snapshot} alternateHref={alternateHref} />;
 }

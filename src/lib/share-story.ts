@@ -18,12 +18,12 @@ export type StoryContext = Pick<
   | 'stroke' | 'strokeStyle' | 'lineWidth' | 'textAlign' | 'textBaseline'
 >;
 
-const INK = '#1c1e18';
-const RUST = '#ab3821';
-const PAPER = '#f3f0e6';
-const WHITE = '#fbf7ed';
-const OLIVE = '#565a3d';
-const FAINT = '#d9d6ca';
+const INK = '#f4f6ff';
+const ACCENT = '#dafa57';
+const PAPER = '#0d1424';
+const ON_ACCENT = '#141c24';
+const SECONDARY = '#aabbef';
+const FAINT = '#354865';
 
 export function drawStory(
   context: StoryContext,
@@ -47,7 +47,7 @@ export function drawStory(
   context.fillStyle = PAPER;
   context.fillRect(0, 0, STORY_WIDTH, STORY_HEIGHT);
 
-  context.fillStyle = RUST;
+  context.fillStyle = ACCENT;
   context.beginPath();
   context.arc(mainX + 17, 175, 17, 0, 2 * Math.PI);
   context.fill();
@@ -57,30 +57,30 @@ export function drawStory(
   context.textAlign = 'left';
 
   rule(context, mainX, 231, STORY_WIDTH - mainX, FAINT, 2);
-  smallLabel(copy.kicker, mainX, 310, OLIVE);
+  smallLabel(copy.kicker, mainX, 310, SECONDARY);
 
-  context.fillStyle = RUST;
+  context.fillStyle = ACCENT;
   context.fillRect(mainX, 357, graphWidth, 609);
-  smallLabel(metricLabel(state).toUpperCase(), mainX + 50, 453, WHITE);
-  write(context, primary.name, mainX + 50, 536, 58, WHITE, 700, graphWidth - 100);
+  smallLabel(metricLabel(state).toUpperCase(), mainX + 50, 453, ON_ACCENT);
+  write(context, primary.name, mainX + 50, 536, 58, ON_ACCENT, 700, graphWidth - 100);
   write(
     context,
     formatShare(primary.share, state.locale),
     mainX + 40,
     789,
     226,
-    WHITE,
+    ON_ACCENT,
     800,
     graphWidth - 80,
   );
-  write(context, copy.metric, mainX + 50, 886, 40, WHITE, 400, graphWidth - 100);
+  write(context, copy.metric, mainX + 50, 886, 40, ON_ACCENT, 400, graphWidth - 100);
 
   const maxShare = Math.max(1, primary.share, comparison?.share ?? 0);
   const minShare = Math.min(0, primary.share, comparison?.share ?? 0);
   const scaleX = (share: number) => mainX + ((share - minShare) / (maxShare - minShare)) * graphWidth;
   const bars = [
-    { point: primary, y: 1101, color: RUST },
-    ...(comparison ? [{ point: comparison, y: 1265, color: OLIVE }] : []),
+    { point: primary, y: 1101, color: ACCENT },
+    ...(comparison ? [{ point: comparison, y: 1265, color: SECONDARY }] : []),
   ];
 
   for (const { point, y, color } of bars) {
@@ -106,19 +106,19 @@ export function drawStory(
   }
 
   const axisY = comparison ? 1388 : 1224;
-  smallLabel(formatWholeShare(minShare, state.locale), mainX, axisY, OLIVE);
+  smallLabel(formatWholeShare(minShare, state.locale), mainX, axisY, SECONDARY);
   context.textAlign = 'center';
-  smallLabel(formatWholeShare((minShare + maxShare) / 2, state.locale), mainX + graphWidth / 2, axisY, OLIVE);
+  smallLabel(formatWholeShare((minShare + maxShare) / 2, state.locale), mainX + graphWidth / 2, axisY, SECONDARY);
   context.textAlign = 'right';
-  smallLabel(formatWholeShare(maxShare, state.locale), STORY_WIDTH - mainX, axisY, OLIVE);
+  smallLabel(formatWholeShare(maxShare, state.locale), STORY_WIDTH - mainX, axisY, SECONDARY);
   context.textAlign = 'left';
 
   if (primary.estimated || comparison?.estimated) {
-    write(context, copy.estimateMarker + ' ' + copy.estimated, mainX, 1492, 28, OLIVE, 400, graphWidth);
+    write(context, copy.estimateMarker + ' ' + copy.estimated, mainX, 1492, 28, SECONDARY, 400, graphWidth);
   }
   rule(context, mainX, 1570, STORY_WIDTH - mainX, FAINT, 2);
   write(context, copy.source + ' · ' + report.source, mainX, 1644, 36, INK, 700, graphWidth);
-  write(context, report.domain, mainX, 1709, 37, OLIVE, 400, graphWidth);
+  write(context, report.domain, mainX, 1709, 37, SECONDARY, 400, graphWidth);
 
   context.restore();
 }
