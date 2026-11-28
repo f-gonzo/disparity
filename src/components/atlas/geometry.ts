@@ -1,0 +1,187 @@
+import { feature } from 'topojson-client';
+import countries from 'world-atlas/countries-110m.json';
+import type { Metric, TerritoryCode, WealthSnapshot } from '@/lib/contracts';
+
+type Point = [x: number, y: number];
+type Polygon = Point[][];
+
+export interface MapCountry {
+  id: string;
+  code?: TerritoryCode;
+  polygons: Polygon[];
+}
+
+const alphaCodes: Record<string, string> = {
+  '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
+  '208': 'DK', '233': 'EE', '246': 'FI', '250': 'FR', '276': 'DE', '300': 'GR',
+  '348': 'HU', '372': 'IE', '380': 'IT', '428': 'LV', '440': 'LT', '442': 'LU',
+  '470': 'MT', '528': 'NL', '616': 'PL', '620': 'PT', '642': 'RO', '703': 'SK',
+  '705': 'SI', '724': 'ES', '752': 'SE', '840': 'US',
+};
+
+const capitals: Record<string, Point> = {
+  AT: [16.37, 48.21], BE: [4.35, 50.85], BG: [23.32, 42.7], HR: [15.98, 45.81],
+  CY: [33.38, 35.17], CZ: [14.44, 50.08], DK: [12.57, 55.68], EE: [24.75, 59.44],
+  FI: [24.94, 60.17], FR: [2.35, 48.86], DE: [13.4, 52.52], GR: [23.73, 37.98],
+  HU: [19.04, 47.5], IE: [-6.26, 53.35], IT: [12.5, 41.9], LV: [24.11, 56.95],
+  LT: [25.28, 54.69], LU: [6.13, 49.61], MT: [14.51, 35.9], NL: [4.9, 52.37],
+  PL: [21.01, 52.23], PT: [-9.14, 38.72], RO: [26.1, 44.43], SK: [17.11, 48.15],
+  SI: [14.5, 46.05], ES: [-3.7, 40.42], SE: [18.07, 59.33], US: [-96, 39],
+};
+
+const topology = countries as unknown as Parameters<typeof feature>[0];
+const countryGeometry = topology.objects.countries;
+const mapFeatures = countryGeometry.type === 'GeometryCollection' ? feature(topology, countryGeometry).features : [];
+
+export function project(longitude: number, latitude: number): Point {
+  const radians = latitude * Math.PI / 180;
+  return [longitude * (0.85 + 0.15 * Math.cos(radians)), (latitude - 12) * 1.18];
+}
+
+function unwrapRing(ring: number[][], reference = ring[0]?.[0] ?? 0): Point[] {
+  let previous = reference;
+  return ring.slice(0, -1).map(([longitude, latitude]) => {
+    const unwrapped = longitude + Math.round((previous - longitude) / 360) * 360;
+    previous = unwrapped;
+    return [unwrapped, latitude];
+  });
+}
+
+function clipLongitudes(ring: Point[], boundary: number, direction: -1 | 1): Point[] {
+  if (ring.length === 0) return [];
+  const result: Point[] = [];
+  let previous = ring[ring.length - 1];
+  let wasInside = (previous[0] - boundary) * direction >= 0;
+
+  for (const point of ring) {
+    const inside = (point[0] - boundary) * direction >= 0;
+    if (inside !== wasInside) {
+      const ratio = (boundary - previous[0]) / (point[0] - previous[0]);
+      result.push([boundary, previous[1] + (point[1] - previous[1]) * ratio]);
+    }
+    if (inside) result.push(point);
+    previous = point;
+    wasInside = inside;
+  }
+
+  return result;
+}
+
+function projectPolygon([outline, ...holes]: number[][][]): Polygon[] {
+  if (!outline || outline.length < 4) return [];
+  const outer = unwrapRing(outline);
+  const longitudes = outer.map(([longitude]) => longitude);
+  const firstStrip = Math.floor((Math.min(...longitudes) + 180) / 360);
+  const lastStrip = Math.floor((Math.max(...longitudes) + 180) / 360);
+
+  if (firstStrip === 0 && lastStrip === 0) {
+    return [[outline, ...holes].map(ring => ring.map(([longitude, latitude]) => project(longitude, latitude)))];
+  }
+
+  // A polygon can cross the date line. Clip its unwrapped rings into separate
+  // pieces before projecting them so country edges cannot cross the whole map.
+  const rings = [outer, ...holes.map(hole => unwrapRing(hole, outer[0][0]))];
+  const pieces: Polygon[] = [];
+  for (let strip = firstStrip; strip <= lastStrip; strip += 1) {
+    const offset = strip * 360;
+    const clipped = rings.map(ring => clipLongitudes(clipLongitudes(ring, offset - 180, 1), offset + 180, -1));
+    if (clipped[0].length < 3) continue;
+    const projected = clipped.filter(ring => ring.length >= 3).map(ring => {
+      const closed = [...ring, ring[0]];
+      return closed.map(([longitude, latitude]) => project(longitude - offset, latitude));
+    });
+    pieces.push(projected);
+  }
+  return pieces;
+}
+
+export const mapCountries: MapCountry[] = mapFeatures.flatMap(({ id, geometry, properties }, index) => {
+  if (id === '010' || properties?.name === 'Antarctica') return [];
+  const code = alphaCodes[String(id).padStart(3, '0')];
+  const polygons = geometry.type === 'Polygon' ? [geometry.coordinates]
+    : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
+  return [{
+    id: id?.toString() ?? `territory-${index}`,
+    code,
+    polygons: polygons.flatMap(projectPolygon),
+  }];
+});
+
+// Small states omitted at this map scale retain a visible, selectable mark.
+for (const code of ['CY', 'LU', 'MT']) {
+  if (mapCountries.some(country => country.code === code)) continue;
+  const [x, y] = project(...capitals[code]);
+  const ring = Array.from({ length: 13 }, (_, step): Point => {
+    const angle = step * Math.PI / 6;
+    return [x + 0.8 * Math.cos(angle), y + 0.8 * Math.sin(angle)];
+  });
+  mapCountries.push({ id: code, code, polygons: [[ring]] });
+}
+
+export const graticule: Point[][] = [
+  ...[-150, -120, -90, -60, -30, 0, 30, 60, 90, 120, 150].map(lon => (
+    Array.from({ length: 31 }, (_, step) => project(lon, -65 + step * 5))
+  )),
+  ...[-60, -30, 0, 30, 60].map(lat => (
+    Array.from({ length: 37 }, (_, step) => project(-180 + step * 10, lat))
+  )),
+];
+
+export const PALETTE = ['#a7a46e', '#c4ad73', '#d6a164', '#d47d55', '#d45d43'];
+export const NO_DATA = '#45463d';
+export const GRID = '#3b3d35';
+export const OUTLINE = '#68695a';
+export const HIGHLIGHT = '#f4e7b6';
+
+export function thresholds(metric: Metric) {
+  return metric === 'top01' ? [5, 10, 15, 20] : [15, 20, 25, 30];
+}
+
+export function colorsForYear(snapshot: WealthSnapshot, year: number, metric: Metric) {
+  const stops = thresholds(metric);
+  return Object.fromEntries(Object.entries(snapshot.territories).map(([code, rows]) => {
+    const value = rows.find(row => row.year === year)?.[metric];
+    if (typeof value !== 'number') return [code, NO_DATA];
+    const index = stops.findIndex(stop => value * 100 < stop);
+    return [code, index === -1 ? PALETTE.at(-1)! : PALETTE[index]];
+  }));
+}
+
+export interface View {
+  x: number;
+  y: number;
+  scale: number;
+}
+
+export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
+  const target = capitals[focus];
+  const [x, y] = target ? project(...target) : [0, 0];
+  const baseScale = Math.max(0.01, Math.min((width - 42) / 352, (height - 86) / 179));
+  const zoomFactor = target ? (focus === 'US' ? 1.65 : 2.6) : 1;
+  return { x, y, scale: baseScale * zoom * zoomFactor };
+}
+
+export function smoothView(current: View, target: View, delta: number): View {
+  const weight = 1 - Math.exp(-8 * delta);
+  return {
+    x: current.x + (target.x - current.x) * weight,
+    y: current.y + (target.y - current.y) * weight,
+    scale: current.scale + (target.scale - current.scale) * weight,
+  };
+}
+
+export function atView(current: View, target: View) {
+  return Math.abs(target.x - current.x) < 0.025 && Math.abs(target.y - current.y) < 0.025
+    && Math.abs(target.scale - current.scale) < 0.001;
+}
+
+export interface MapRendererProps {
+  colors: Record<string, string>;
+  focus: TerritoryCode;
+  selected: TerritoryCode;
+  comparison: TerritoryCode | null;
+  reduceMotion: boolean;
+  zoom: number;
+  onPick: (code: TerritoryCode) => void;
+  onHover: (code: TerritoryCode | null) => void;
+}

@@ -1,0 +1,44 @@
+import { parseReportId, territoryName, type ReportState, type WealthSnapshot } from './contracts';
+import { type SharePoint, type ShareReport } from './share-model';
+import { getSiteOrigin } from './site';
+import { getSnapshot } from './wealth-data';
+
+export const shareCacheControl = 'public, max-age=86400, s-maxage=31536000, immutable';
+
+export function resolveShare(id: string): {
+  report: ShareReport;
+  snapshot: WealthSnapshot;
+} | null {
+  const state = parseReportId(id);
+  if (!state) return null;
+
+  const snapshot = getSnapshot(state.revision);
+  if (!snapshot) return null;
+
+  const primary = getPoint(snapshot, state, state.territory);
+  const comparison = state.comparison ? getPoint(snapshot, state, state.comparison) : null;
+  if (!primary || (state.comparison && !comparison)) return null;
+
+  return {
+    snapshot,
+    report: {
+      state,
+      primary,
+      comparison,
+      source: snapshot.source.name,
+      domain: new URL(getSiteOrigin()).host,
+    },
+  };
+}
+
+function getPoint(snapshot: WealthSnapshot, state: ReportState, territory: string): SharePoint | null {
+  const observation = snapshot.territories[territory]?.find((point) => point.year === state.year);
+  const share = observation?.[state.metric];
+  if (share == null || !Number.isFinite(share)) return null;
+
+  return {
+    name: territoryName(territory, state.locale),
+    share,
+    estimated: observation?.estimated === true,
+  };
+}

@@ -1,0 +1,55 @@
+name: Refresh WID data
+
+on:
+  schedule:
+    - cron: '24 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wid-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - name: Test import and validate upstream data
+        run: |
+          python3 -m unittest discover -s scripts -p test_update_wid.py
+          python3 scripts/update-wid.py
+      - name: Stage changes for review
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          archive=data/wealth/snapshots.json
+          branch=automation/wid-data
+          if git diff --quiet -- "$archive"; then
+            echo "The published WID snapshot is up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          existing=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [ -n "$existing" ]; then
+            git fetch origin "refs/heads/$branch"
+          fi
+          if [ -z "$existing" ] || ! git diff --quiet FETCH_HEAD -- "$archive"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git switch -c "$branch"
+            git add -- "$archive"
+            git commit -m "Refresh WID wealth snapshot"
+            if [ -n "$existing" ]; then
+              git merge --strategy=ours --no-edit FETCH_HEAD
+            fi
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          printf '[Review the WID data update](%s/%s/compare/%s...%s?expand=1)\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$DEFAULT_BRANCH" "$branch" >> "$GITHUB_STEP_SUMMARY"

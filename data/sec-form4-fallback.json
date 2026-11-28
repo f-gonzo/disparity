@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-11-28T19:50:00Z",
+  "items": [
+    {
+      "id": "0000950103-26-018246:1",
+      "company": "Meta",
+      "person": "Javier Olivan",
+      "action": "Sale",
+      "shares": 837,
+      "date": "2026-11-25",
+      "url": "https://www.sec.gov/Archives/edgar/data/1326801/000095010326018246/0000950103-26-018246-index.htm"
+    },
+    {
+      "id": "0001696841-26-000016:1",
+      "company": "Nvidia",
+      "person": "Timothy S. Teter",
+      "action": "Sale",
+      "shares": 1434,
+      "date": "2026-11-23",
+      "url": "https://www.sec.gov/Archives/edgar/data/1045810/000169684126000016/0001696841-26-000016-index.htm"
+    },
+    {
+      "id": "0001018724-26-000044:1",
+      "company": "Amazon",
+      "person": "Jeffrey P. Bezos",
+      "action": "Gift",
+      "shares": 674088,
+      "date": "2026-11-16",
+      "url": "https://www.sec.gov/Archives/edgar/data/1043298/000101872426000044/0001018724-26-000044-index.htm"
+    }
+  ]
+}
