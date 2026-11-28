@@ -1,0 +1,42 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import Home from '@/components/Home';
+import { territoryName } from '@/lib/contracts';
+import { fortuneEdition, fortuneAmount, fortuneCount, fortuneDate, fortunePath, resolveFortune, wealthEquivalent } from '@/lib/fortunes';
+import { getSiteOrigin } from '@/lib/site';
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const view = resolveFortune(id);
+  if (!view) return { robots: { index: false, follow: false } };
+
+  const { person, locale, territory } = view;
+  const it = locale === 'it';
+  const edition = fortuneEdition(view.edition);
+  const equivalent = wealthEquivalent(person.billions, territory, edition)!;
+  const place = territoryName(territory, locale);
+  const title = `${person.name} · ${fortuneAmount(person.billions, locale)} | Disparity`;
+  const population = equivalent.exceedsTotal
+    ? (it ? 'oltre l’intera popolazione adulta' : 'more than the entire adult population')
+    : (it ? `circa ${fortuneCount(equivalent.count, locale)} di adulti, dai più poveri in su` : `about ${fortuneCount(equivalent.count, locale)} adults, starting from the poorest`);
+  const description = `${place} · ${it ? 'Patrimonio netto equivalente a' : 'Equivalent net wealth for'} ${population}. Forbes ${fortuneDate(locale, edition)} · WID ${edition.distribution.year}.`;
+  const url = new URL(fortunePath(view), getSiteOrigin()).href;
+  const image = url + '/image';
+
+  return {
+    title, description,
+    alternates: { canonical: url, languages: { en: fortunePath({ ...view, locale: 'en' }), it: fortunePath({ ...view, locale: 'it' }) } },
+    openGraph: { title, description, url, type: 'website', images: [{ url: image, width: 1200, height: 630, alt: description }] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
+}
+
+export default async function FortunePage({ params }: Props) {
+  const { id } = await params;
+  const view = resolveFortune(id);
+  if (!view) notFound();
+  const alternateHref = fortunePath({ ...view, locale: view.locale === 'en' ? 'it' : 'en' });
+  return <Home locale={view.locale} initialFortune={view} alternateHref={alternateHref} />;
+}

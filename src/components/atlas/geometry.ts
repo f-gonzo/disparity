@@ -127,11 +127,11 @@ export const graticule: Point[][] = [
   )),
 ];
 
-export const PALETTE = ['#a7a46e', '#c4ad73', '#d6a164', '#d47d55', '#d45d43'];
-export const NO_DATA = '#45463d';
-export const GRID = '#3b3d35';
-export const OUTLINE = '#68695a';
-export const HIGHLIGHT = '#f4e7b6';
+export const PALETTE = ['#36558d', '#596ec0', '#818fef', '#b1c98a', '#dafa57'];
+export const NO_DATA = '#202e4b';
+export const GRID = '#304366';
+export const OUTLINE = '#526789';
+export const HIGHLIGHT = '#f0ffd0';
 
 export function thresholds(metric: Metric) {
   return metric === 'top01' ? [5, 10, 15, 20] : [15, 20, 25, 30];
@@ -156,7 +156,7 @@ export interface View {
 export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
   const target = capitals[focus];
   const [x, y] = target ? project(...target) : [0, 0];
-  const baseScale = Math.max(0.01, Math.min((width - 42) / 352, (height - 86) / 179));
+  const baseScale = Math.max(0.01, Math.min((width - 22) / 352, (height - 22) / 179));
   const zoomFactor = target ? (focus === 'US' ? 1.65 : 2.6) : 1;
   return { x, y, scale: baseScale * zoom * zoomFactor };
 }

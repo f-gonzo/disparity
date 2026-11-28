@@ -5,10 +5,10 @@
   gap: 18px;
   min-height: 44px;
   padding: 0 15px;
-  border: 1px solid #24241d;
-  border-radius: 2px;
-  background: #24241d;
-  color: #faf7ed;
+  border: 1px solid #dafa57;
+  border-radius: 5px;
+  background: #dafa57;
+  color: #131919;
   cursor: pointer;
   font: inherit;
   font-size: .84rem;
@@ -17,8 +17,8 @@
 }
 
 .trigger:hover:not(:disabled) {
-  background: #ab3821;
-  border-color: #ab3821;
+  background: #eaff9d;
+  border-color: #eaff9d;
 }
 
 .trigger:disabled {
@@ -30,14 +30,15 @@
   width: min(620px, calc(100% - 24px));
   max-height: calc(100dvh - 28px);
   padding: 0;
-  border: 1px solid #27271f;
+  border: 1px solid #50617e;
   border-radius: 3px;
-  background: #f5f3ed;
-  color: #1c1e18;
+  background: #121b2c;
+  color: #f2f6ff;
 }
 
 .dialog::backdrop {
-  background: #1c1e1878;
+  background: #040813ad;
+  backdrop-filter: blur(3px);
 }
 
 .panel {
@@ -62,8 +63,8 @@
 .close {
   flex: 0 0 44px;
   min-height: 44px;
-  border: 1px solid #c6c2b2;
-  border-radius: 2px;
+  border: 1px solid #50617e;
+  border-radius: 5px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -82,9 +83,9 @@
   display: grid;
   align-items: center;
   aspect-ratio: 9 / 16;
-  border: 1px solid #d6d0c2;
-  background: #ede9df;
-  color: #565a3d;
+  border: 1px solid #354665;
+  background: #1c2b43;
+  color: #bac9e5;
   text-align: center;
   font-size: .76rem;
 }
@@ -124,8 +125,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 12px;
-  border: 1px solid #282821;
-  border-radius: 2px;
+  border: 1px solid #50617e;
+  border-radius: 5px;
   background: transparent;
   color: inherit;
   cursor: pointer;
@@ -137,7 +138,7 @@
 }
 
 .action:hover:not(:disabled) {
-  background: #e7e2d4;
+  background: #253756;
 }
 
 .action:disabled {
@@ -149,7 +150,7 @@
   display: grid;
   gap: 5px;
   padding-top: 12px;
-  border-top: 1px solid #d6d0c2;
+  border-top: 1px solid #354665;
 }
 
 .link label {
@@ -162,9 +163,9 @@
   width: 100%;
   height: 35px;
   padding: 0 8px;
-  border: 1px solid #c6c2b2;
-  border-radius: 2px;
-  background: #fbf9f3;
+  border: 1px solid #50617e;
+  border-radius: 5px;
+  background: #0b1424;
   color: inherit;
   font: inherit;
   font-size: .75rem;
@@ -183,7 +184,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #9b311d;
+  color: #dafa57;
   cursor: pointer;
   font: inherit;
   font-size: .8rem;
@@ -196,21 +197,8 @@
 .status {
   min-height: 1.1rem;
   margin: 0;
-  color: #555941;
+  color: #bac9e5;
   font-size: .75rem;
-}
-
-.sharedCaption {
-  width: min(100% - 32px, 1260px);
-  margin: 24px auto 0;
-}
-
-.sharedCaption a {
-  color: #9b311d;
-  font-size: .82rem;
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
 }
 
 @media (max-width: 480px) {

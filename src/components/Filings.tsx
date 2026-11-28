@@ -61,64 +61,62 @@ export default function Filings({ locale }: { locale: Locale }) {
   const visibleItems = expanded ? items : items.slice(0, limit);
 
   return (
-    <section className="filings-section" id="filings" aria-labelledby="filings-title">
-      <div className="site-width">
-        <div className="section-heading">
-          <div>
-            <h2 id="filings-title">{italian ? "Partecipazioni dichiarate" : "Disclosed shareholdings"}</h2>
-            <p>{italian
-              ? "Le operazioni riportate dagli insider di Amazon, Meta e Nvidia nei documenti pubblici della SEC."
-              : "Transactions reported by Amazon, Meta, and Nvidia insiders in public SEC filings."}</p>
-          </div>
-          <div className="feed-meta" aria-live="polite">
-            <span className="feed-status" data-status={data?.status ?? "loading"}>
-              {data ? statusLabels[data.status] : italian ? "Controllo in corso" : "Checking filings"}
-            </span>
-            {data?.checkedAt && <span>{italian ? "Ultimo controllo" : "Last checked"} <time dateTime={data.checkedAt}>{displayCheck(data.checkedAt, locale)} UTC</time></span>}
-          </div>
+    <div className="filings-section" id="filings">
+      <div className="section-heading">
+        <div>
+
+          <p>{italian
+            ? "Le operazioni riportate dagli insider di Amazon, Meta e Nvidia nei documenti pubblici della SEC."
+            : "Transactions reported by Amazon, Meta, and Nvidia insiders in public SEC filings."}</p>
         </div>
-        <div className="filing-table">
-          <div className="filing-head" aria-hidden="true">
-            <span>{italian ? "Società e soggetto" : "Company and insider"}</span>
-            <span>{italian ? "Operazione" : "Transaction"}</span>
-            <span>{italian ? "Azioni" : "Shares"}</span>
-            <span>{italian ? "Deposito" : "Filed"}</span>
-            <span />
-          </div>
-          {visibleItems.length ? (
-            <ul id="filing-results">
-              {visibleItems.map((item) => (
-                <li key={item.id}>
-                  <span className="filing-company"><span className="ticker">{tickers[item.company] ?? item.company}</span><span>{item.person ?? item.company}</span></span>
-                  <span>{filingAction(item.action, locale)}</span>
-                  <span className="filing-number">{item.shares === null ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(item.shares)}</span>
-                  <time dateTime={item.date}>{displayDate(item.date, locale)}</time>
-                  <a href={item.url} target="_blank" rel="noreferrer" aria-label={italian ? `Apri documento SEC di ${item.company}` : `Open SEC filing for ${item.company}`}>↗</a>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="filing-empty">
-              {!data
-                ? italian ? "Caricamento dei documenti SEC…" : "Loading SEC filings…"
-                : data.status === "unavailable"
-                  ? italian ? "Impossibile caricare i documenti. I dati dell’atlante restano disponibili." : "Could not load the filings. Atlas data is still available."
-                  : italian ? "Nessun documento recente per queste società." : "No recent filings for these companies."}
-            </p>
-          )}
-        </div>
-        <div className="filing-links">
-          {items.length > limit && (
-            <button type="button" aria-expanded={expanded} aria-controls="filing-results" onClick={() => setExpanded((current) => !current)}>
-              {expanded ? italian ? "Mostra meno" : "Show fewer" : italian ? "Mostra tutte le operazioni" : "Show all transactions"}
-            </button>
-          )}
-          <a href="https://www.sec.gov/about/forms/form4data.pdf" target="_blank" rel="noreferrer">
-            {italian ? "Fonte e definizione del modulo" : "Source and form definition"} <span aria-hidden="true">↗</span>
-          </a>
+        <div className="feed-meta" aria-live="polite">
+          <span className="feed-status" data-status={data?.status ?? "loading"}>
+            {data ? statusLabels[data.status] : italian ? "Controllo in corso" : "Checking filings"}
+          </span>
+          {data?.checkedAt && <span>{italian ? "Ultimo controllo" : "Last checked"} <time dateTime={data.checkedAt}>{displayCheck(data.checkedAt, locale)} UTC</time></span>}
         </div>
       </div>
-    </section>
+      <div className="filing-table">
+        <div className="filing-head" aria-hidden="true">
+          <span>{italian ? "Società e soggetto" : "Company and insider"}</span>
+          <span>{italian ? "Operazione" : "Transaction"}</span>
+          <span>{italian ? "Azioni" : "Shares"}</span>
+          <span>{italian ? "Deposito" : "Filed"}</span>
+          <span />
+        </div>
+        {visibleItems.length ? (
+          <ul id="filing-results">
+            {visibleItems.map((item) => (
+              <li key={item.id}>
+                <span className="filing-company"><span className="ticker">{tickers[item.company] ?? item.company}</span><span>{item.person ?? item.company}</span></span>
+                <span>{filingAction(item.action, locale)}</span>
+                <span className="filing-number">{item.shares === null ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(item.shares)}</span>
+                <time dateTime={item.date}>{displayDate(item.date, locale)}</time>
+                <a href={item.url} target="_blank" rel="noreferrer" aria-label={italian ? `Apri documento SEC di ${item.company}` : `Open SEC filing for ${item.company}`}>↗</a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="filing-empty">
+            {!data
+              ? italian ? "Caricamento dei documenti SEC…" : "Loading SEC filings…"
+              : data.status === "unavailable"
+                ? italian ? "Impossibile caricare i documenti. I dati dell’atlante restano disponibili." : "Could not load the filings. Atlas data is still available."
+                : italian ? "Nessun documento recente per queste società." : "No recent filings for these companies."}
+          </p>
+        )}
+      </div>
+      <div className="filing-links">
+        {items.length > limit && (
+          <button type="button" aria-expanded={expanded} aria-controls="filing-results" onClick={() => setExpanded((current) => !current)}>
+            {expanded ? italian ? "Mostra meno" : "Show fewer" : italian ? "Mostra tutte le operazioni" : "Show all transactions"}
+          </button>
+        )}
+        <a href="https://www.sec.gov/about/forms/form4data.pdf" target="_blank" rel="noreferrer">
+          {italian ? "Fonte e definizione del modulo" : "Source and form definition"} <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
   );
 }
 

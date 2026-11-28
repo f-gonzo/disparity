@@ -24,3 +24,29 @@ Source attribution applies to the published figures and social exports. The repo
 The feed reads Form 4 and amendments for Amazon, Meta and Nvidia from [SEC EDGAR](https://www.sec.gov/search-filings/edgar-application-programming-interfaces). It reports filed Table I non-derivative transaction quantities, or links to the filing when transaction details are unavailable. The date shown is the filing date. The amounts describe filed transactions, and the feed serves the last verified filings when EDGAR is unavailable.
 
 EDGAR public filing content is [free to access and reuse](https://www.sec.gov/about/webmaster-frequently-asked-questions). Set `SEC_USER_AGENT` to the project name and a monitored contact email in Vercel, following the [SEC fair access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data).
+
+## Billionaire profiles and cumulative wealth equivalence
+
+The November 2026 edition uses five individually attributed net-worth estimates from the [Forbes November 2026 snapshot](https://www.forbes.com.au/news/billionaires/top-10-richest-people-in-world/), valued as of 1 November 2026. The displayed monthly change also comes from that article. The figures are an editorial snapshot.
+
+We compare each fortune with the adult wealth distribution in 2024. The [WID bulk exports](https://wid.world/bulk_download/) provide 127 adjacent generalized percentile means (`ahweal992j`), the adult population (`npopul992i`), and market exchange rates (`xlcusx999i`). The global comparison uses `WO-MER`. For each bracket we multiply the per-adult mean by the number of adults in the bracket, then add the result to all lower brackets. Negative means are retained. We interpolate within the crossing bracket using its mean. If the fortune exceeds the final cumulative sum, the app reports that it exceeds the entire territory’s adult net wealth. The output is an estimate grouped by wealth, rather than a count of surveyed individuals. Both vintages are shown. The estimates are compared in USD at market exchange rates without an inflation adjustment.
+
+To reproduce the data, download the official WID files for the 28 country codes and `WO-MER` from the bulk directory, then run:
+
+```sh
+python3 scripts/update-equivalence.py --csv-dir /path/to/wid \
+  --world-csv /path/to/wid/WID_data_WO-MER.csv --year 2024 \
+  --output data/wealth/equivalence-2024.json
+```
+
+Fortune links contain the edition, person, locale and territory. Retain the referenced values when adding a new edition.
+
+| Portrait | Attribution and license |
+| --- | --- |
+| Elon Musk | [Trevor Cokley / U.S. Air Force](https://commons.wikimedia.org/wiki/File:Elon_Musk_April_2022.jpg), public domain |
+| Jeff Bezos | [Adrian Cadiz / U.S. Department of Defense](https://commons.wikimedia.org/wiki/File:Jeff_Bezos_2016_(cropped).jpg), public domain |
+| Larry Page | [Stansfield PL](https://commons.wikimedia.org/wiki/File:Larry_Page_in_the_European_Parliament,_17.06.2009_(cropped).jpg), [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| Michael Dell | [Village Global](https://commons.wikimedia.org/wiki/File:Michael_Dell_(52548152888)_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Sergey Brin | [Steve Jurvetson](https://commons.wikimedia.org/wiki/File:Sergey_Brin_Ted_2010_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
+Portraits are resized for delivery and cropped in the interface. The image licenses also cover the corresponding resized files.

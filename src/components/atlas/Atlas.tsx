@@ -1,7 +1,12 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import ShareButton from '@/components/share/ShareButton';
+import Filings from '@/components/Filings';
+import { FORTUNES, fortuneAmount, fortuneDate, hasFortuneTerritory, type Fortune, type FortuneView } from '@/lib/fortunes';
+import AtlasNavigation, { type AtlasPanel } from './AtlasNavigation';
+import { FortuneDetails, FortuneShelf } from './FortuneProfiles';
+import SidePanel from './SidePanel';
 import {
   BRACKETS, TERRITORIES, formatShare, territoryName, wealthBrackets,
   type Bracket, type Locale, type Metric, type ReportState, type TerritoryCode,
@@ -123,7 +128,7 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
 
   return (
     <>
-      <p className={styles.dataKicker}>{it ? `Quota del ${group}` : `${group} share`} <span>{year}</span></p>
+      <p className={styles.dataKicker}><i aria-hidden="true" />{it ? `Quota del ${group}` : `${group} share`} <span>{year}</span></p>
       <div className={comparisonCode ? styles.pairedOutcomes : undefined} aria-live={playing ? 'off' : 'polite'}>
         {values.map(({ code, value }) => (
           <div key={code} className={styles.outcome}>
@@ -189,11 +194,7 @@ function Distribution({ locale, territory, comparison, observation, comparisonOb
 
   return (
     <section id="distribution" className={styles.distribution} aria-labelledby="distribution-heading">
-      <header>
-        <p className={styles.sectionOverline}>{it ? 'Distribuzione' : 'Distribution'}</p>
-        <h2 id="distribution-heading">{it ? 'Chi possiede cosa?' : 'Who owns what?'}</h2>
-        <p>{it ? 'La quota di patrimonio netto per fascia della popolazione adulta.' : 'The share of net wealth held by each group of adults.'}</p>
-      </header>
+      <p id="distribution-heading">{it ? 'Quota di patrimonio netto per fascia della popolazione adulta.' : 'Share of net wealth by group of adults.'}</p>
 
       <div className={styles.chart}>
         <div className={styles.chartHeading}>
@@ -222,8 +223,9 @@ function Distribution({ locale, territory, comparison, observation, comparisonOb
   );
 }
 
-export default function Atlas({ snapshot, locale, initialState, fromShare = false }: {
+export default function Atlas({ snapshot, locale, initialState, fromShare = false, initialFortune, alternateHref, methodology }: {
   snapshot: WealthSnapshot; locale: Locale; initialState?: ReportState; fromShare?: boolean;
+  initialFortune?: FortuneView; alternateHref?: string; methodology: ReactNode;
 }) {
   const [selection, setSelection] = useState<ReportState>(() => initialState ?? {
     locale,
@@ -236,6 +238,10 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const [zoom, setZoom] = useState(1);
   const [focus, setFocus] = useState<TerritoryCode>(() => initialState?.comparison ? 'WO' : initialState?.territory ?? 'WO');
   const [playing, setPlaying] = useState(false);
+  const [panel, setPanel] = useState<AtlasPanel | 'person' | null>(initialFortune ? 'person' : null);
+  const [fortune, setFortune] = useState<FortuneView>(() => initialFortune ?? {
+    person: FORTUNES.people[0], territory: 'WO', edition: FORTUNES.edition, locale,
+  });
   const reduceMotion = useSyncExternalStore(observeMotion, reducedMotion, staticMotion);
   const { territory, comparison, metric, year } = selection;
   const it = locale === 'it';
@@ -256,6 +262,22 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     }, 460);
     return () => window.clearTimeout(timer);
   }, [playing, yearIndex, years]);
+
+  useEffect(() => {
+    if (initialFortune) return;
+    function openHash() {
+      const hash = window.location.hash.slice(1);
+      if (hash === 'distribution' || hash === 'methodology' || hash === 'filings' || hash === 'fortunes') setPanel(hash);
+    }
+    openHash();
+    window.addEventListener('hashchange', openHash);
+    return () => window.removeEventListener('hashchange', openHash);
+  }, [initialFortune]);
+
+  function openPerson(next: Fortune, scope = territory) {
+    setFortune({ person: next, territory: hasFortuneTerritory(scope) ? scope : 'WO', edition: FORTUNES.edition, locale });
+    setPanel('person');
+  }
 
   function choose(next: Pick<ReportState, 'territory' | 'comparison' | 'metric'>) {
     setPlaying(false);
@@ -292,20 +314,39 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(sourceDate) : null;
 
-  return (
-    <div className={styles.atlas} id="atlas">
-      <header className={styles.intro}>
-        <div>
-          <p className={styles.eyebrow}><span />{it ? 'Atlante globale della ricchezza' : 'Global wealth atlas'}</p>
-          <h1>{it ? <>La forma della <em>ricchezza.</em></> : <>The shape of <em>wealth.</em></>}</h1>
-        </div>
-        <p className={styles.introDescription}>
-          {it ? 'Quanta ricchezza è nelle mani di pochi? Esplora i dati globali, confronta i paesi e scopri come è cambiata la distribuzione nel tempo.'
-            : 'How much wealth is held by the few? Explore the global picture, compare countries, and see how the distribution has changed over time.'}
-        </p>
-      </header>
+  const panelTitle = {
+    distribution: it ? 'Chi possiede cosa?' : 'Who owns what?',
+    fortunes: it ? 'I superricchi' : 'The ultra-rich',
+    person: fortune.person.name,
+    filings: it ? 'Depositi SEC' : 'SEC filings',
+    methodology: it ? 'Come misuriamo la ricchezza' : 'How we measure wealth',
+  };
 
-      <section className={styles.atlasPanel} aria-label={it ? 'Esplora l’atlante' : 'Explore the atlas'}>
+  return (
+    <div className={styles.atlas}>
+      <a className="skip-link" href="#atlas">{it ? 'Vai all’atlante' : 'Skip to the atlas'}</a>
+      <AtlasNavigation locale={locale} alternateHref={alternateHref} onOpen={setPanel} />
+      <main className={styles.workspace} id="atlas" lang={locale}>
+        <MapStage
+            snapshot={snapshot}
+            language={locale}
+            colors={colors}
+            focus={focus}
+            selected={territory}
+            comparison={comparison}
+            reduceMotion={reduceMotion}
+            zoom={zoom}
+            metric={metric}
+            year={year}
+            onPick={chooseTerritory}
+            onZoom={delta => setZoom(current => Math.min(2.5, Math.max(0.75, current + delta)))}
+            onReset={() => chooseTerritory('WO')}
+        />
+        <header className={styles.intro}>
+          <p className={styles.eyebrow}><span />{it ? 'Atlante globale della ricchezza' : 'Global wealth atlas'}</p>
+          <h1>{it ? <>Chi ha<br /> <em>tutto?</em></> : <>Who owns<br /> <em>it all?</em></>}</h1>
+        </header>
+
         <div className={styles.toolbar}>
           <div className={styles.filters}>
             <label className={styles.filter}>
@@ -328,32 +369,17 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           </div>
         </div>
 
-        <div className={styles.mapLayout}>
-          <MapStage
-            snapshot={snapshot}
-            language={locale}
-            colors={colors}
-            focus={focus}
-            selected={territory}
-            comparison={comparison}
-            reduceMotion={reduceMotion}
-            zoom={zoom}
-            metric={metric}
-            year={year}
-            onPick={chooseTerritory}
-            onZoom={delta => setZoom(current => Math.min(2.5, Math.max(0.75, current + delta)))}
-            onReset={() => chooseTerritory('WO')}
-          />
-          <aside className={styles.figure}>
-            {fromShare && <p className={styles.published}>{it ? 'Vista condivisa' : 'Shared view'}</p>}
-            <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
-              metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
-            <div className={styles.figureActions}>
-              <ShareButton state={selection} disabled={!hasComparableValues} />
-            </div>
-          </aside>
-        </div>
-
+        <aside className={styles.figure} aria-label={it ? 'Quota di ricchezza' : 'Wealth share'}>
+          {fromShare && <p className={styles.published}>{it ? 'Vista condivisa' : 'Shared view'}</p>}
+          <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
+            metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
+          <div className={styles.figureActions}>
+            <button type="button" className={styles.breakdownButton} aria-haspopup="dialog" onClick={() => setPanel('distribution')}>
+              {it ? 'Ripartizione' : 'Breakdown'} <span aria-hidden="true">↗</span>
+            </button>
+            <ShareButton state={selection} disabled={!hasComparableValues} />
+          </div>
+        </aside>
         <div className={styles.timeline}>
           <button type="button" onClick={togglePlayback} disabled={years.length < 2} className={styles.playButton}
             aria-label={playing ? (it ? 'Metti in pausa' : 'Pause timeline') : (it ? 'Riproduci cronologia' : 'Play timeline')}>
@@ -370,14 +396,39 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           </label>
           <output className={styles.yearOutput}>{year}</output>
         </div>
-      </section>
+        <FortuneShelf locale={locale} onPick={openPerson} />
+      </main>
 
-      <div className={styles.source}>
-        <span>{it ? 'Fonte' : 'Source'} <a href={snapshot.source.url}>{snapshot.source.name}</a></span>
-        {sourceUpdated && <span>{it ? 'Verificata il' : 'Checked'} {sourceUpdated}</span>}
-      </div>
-
-      <Distribution locale={locale} territory={territory} comparison={comparison} year={year} observation={observation} comparisonObservation={comparisonObservation} />
+      {panel && (
+        <SidePanel title={panelTitle[panel]} closeLabel={it ? 'Chiudi pannello' : 'Close panel'} onClose={() => setPanel(null)}>
+          {panel === 'distribution' && (
+            <>
+              <Distribution locale={locale} territory={territory} comparison={comparison} year={year}
+                observation={observation} comparisonObservation={comparisonObservation} />
+              <div className={styles.source}>
+                <a href={snapshot.source.url}>{snapshot.source.name} ↗</a>
+                {sourceUpdated && <span>{it ? 'Fonte verificata il' : 'Source checked'} {sourceUpdated}</span>}
+              </div>
+            </>
+          )}
+          {panel === 'fortunes' && (
+            <div className={styles.roster}>
+              <p><a href={FORTUNES.source}>Forbes</a> · <time dateTime={FORTUNES.date}>{fortuneDate(locale)}</time></p>
+              <ol>
+                {FORTUNES.people.map(item => (
+                  <li key={item.id}>
+                    <button type="button" onClick={() => openPerson(item)}><span>{item.name}</span><strong>{fortuneAmount(item.billions, locale)}</strong><span aria-hidden="true">↗</span></button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {panel === 'person' && <FortuneDetails key={fortune.person.id} view={fortune}
+            onTerritory={code => setFortune(current => ({ ...current, territory: code }))} />}
+          {panel === 'filings' && <Filings locale={locale} />}
+          {panel === 'methodology' && methodology}
+        </SidePanel>
+      )}
     </div>
   );
 }
