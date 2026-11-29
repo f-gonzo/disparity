@@ -1,0 +1,82 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useState, type CSSProperties } from 'react';
+import { TERRITORIES, territoryName, type Locale } from '@/lib/contracts';
+import { directoryCountryName, directoryWorth, DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
+import { FORTUNES, fortuneCount, fortunePath, fortunePercent, wealthEquivalent } from '@/lib/fortunes';
+import atlas from '@/components/atlas/atlas.module.css';
+import styles from './profile.module.css';
+
+// US CPI-U annual averages put the two monetary estimates on the WID curve's dollar basis.
+const archiveToWid = 313.689 / 270.970;
+
+export default function DirectoryFortune({ entry, locale }: { entry: BillionaireRow; locale: Locale }) {
+  const it = locale === 'it';
+  const [territory, setTerritory] = useState('WO');
+  const featured = FORTUNES.people.find(person => person.id === entry.portrait);
+  const result = wealthEquivalent(entry.millions / 1000 * archiveToWid, territory)!;
+  const scopes = TERRITORIES.filter(code => code !== 'WO')
+    .map(code => [code, territoryName(code, locale)] as const).sort((first, second) => first[1].localeCompare(second[1], locale));
+
+  return (
+    <>
+      <div className={entry.portrait ? atlas.profileIntro : undefined}>
+        {entry.portrait && (
+          <div className={atlas.profilePortrait}>
+            <Image src={`/portraits/${entry.portrait}.jpg`} alt={entry.name} fill sizes="112px" loading="eager" />
+          </div>
+        )}
+        <div className={atlas.profileValue}>
+          <strong>{directoryWorth(entry.millions, locale)}</strong>
+          <p>{it ? 'Patrimonio 2025 · dollari costanti del 2021' : '2025 net worth · constant 2021 US dollars'}</p>
+        </div>
+      </div>
+      <div className={atlas.equivalence}>
+        <div className={atlas.equivalenceTop}>
+          <h2>{it ? 'Dai più poveri in su' : 'From the poorest up'}</h2>
+          <label className={atlas.srOnly} htmlFor="directory-profile-scope">{it ? 'Popolazione di confronto' : 'Population for comparison'}</label>
+          <select id="directory-profile-scope" value={territory} onChange={event => setTerritory(event.target.value)}>
+            <option value="WO">{territoryName('WO', locale)}</option>
+            {scopes.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+          </select>
+        </div>
+        <div className={atlas.equivalenceStat} aria-live="polite">
+          <strong>{result.exceedsTotal ? '100%' : fortuneCount(result.count, locale)}</strong>
+          <span>{result.exceedsTotal ? (it ? 'degli adulti' : 'of adults') : (it ? 'di adulti, circa' : 'adults, approximately')}</span>
+          <p>{result.exceedsTotal
+            ? (it ? 'Questa fortuna supera il patrimonio netto di tutti gli adulti del territorio.' : 'This fortune exceeds the combined net wealth of all adults in this territory.')
+            : (it ? `Il ${fortunePercent(result.percentile, locale)} più povero, sommando il patrimonio netto.`
+              : `The poorest ${fortunePercent(result.percentile, locale)} of adults hold this much wealth combined.`)}</p>
+        </div>
+        <div className={atlas.populationTrack} style={{ '--population': `${result.percentile}%` } as CSSProperties} aria-hidden="true"><i /></div>
+        <p className={atlas.comparisonSources}>
+          <a href={DIRECTORY_SOURCE}>Gapminder 2025</a>
+          <a href="https://wid.world/data/">WID 2024</a>
+          <a href="https://www.bls.gov/cpi/tables/supplemental-files/historical-cpi-u-202412.pdf">CPI-U ↗</a>
+        </p>
+      </div>
+      <section className={styles.archiveDetails}>
+        <dl>
+          <div><dt>{it ? 'Paese nell’archivio' : 'Country in the archive'}</dt><dd>{directoryCountryName(entry.country, locale)}</dd></div>
+          <div><dt>{it ? 'Origine della ricchezza' : 'Source of wealth'}</dt><dd>{entry.business || '—'}</dd></div>
+          <div><dt>{it ? 'Posizione nel 2025' : '2025 rank'}</dt><dd>{new Intl.NumberFormat(locale).format(entry.rank)}</dd></div>
+          {entry.industry && <div><dt>{it ? 'Settore' : 'Industry'}</dt><dd>{entry.industry}</dd></div>}
+          {entry.company && entry.company !== entry.business && <div><dt>{it ? 'Azienda' : 'Company'}</dt><dd>{entry.company}</dd></div>}
+        </dl>
+        <details className={atlas.profileMethod}>
+          <summary>{it ? 'Come calcoliamo l’equivalenza' : 'How we calculate the comparison'}</summary>
+          <p>{it
+            ? 'Riesprimiamo il patrimonio in dollari del 2024 usando l’indice CPI-U. Sommiamo il patrimonio netto della popolazione adulta WID, debiti inclusi, dai più poveri fino al punto di equivalenza stimato.'
+            : 'We express the fortune in 2024 US dollars using CPI-U. Then we add adults’ net wealth, including debts, from the bottom of the WID distribution to the estimated crossing point.'}</p>
+        </details>
+        {featured && (
+          <Link href={fortunePath({ person: featured, edition: FORTUNES.edition, locale, territory })}>
+            {it ? 'Stima Forbes · novembre 2026' : 'Forbes estimate · November 2026'} ↗
+          </Link>
+        )}
+      </section>
+    </>
+  );
+}

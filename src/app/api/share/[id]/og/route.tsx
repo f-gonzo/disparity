@@ -29,7 +29,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, paddingTop: 27 }}>
         <div style={{ display: 'flex', color: '#e2b29d', fontSize: 20, fontWeight: 700, letterSpacing: 2 }}>
-          {copy.metric.toUpperCase()}
+          {(primary.equivalent == null ? copy.metric : copy.equivalent).toUpperCase()}
         </div>
         <div style={{ display: 'flex', marginTop: 8, fontSize: 42, fontWeight: 700 }}>{metricLabel(state)}</div>
         <div style={{ display: 'flex', gap: 18, width: '100%', marginTop: 18 }}>
@@ -43,7 +43,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
                 {point.estimated ? point.name + copy.estimateMarker : point.name}
               </span>
               <span style={{ display: 'flex', fontSize: points.length === 1 ? 96 : 80, fontWeight: 700, lineHeight: 1.16 }}>
-                {formatShare(point.share, state.locale)}
+                {formatShare(point.equivalent == null ? point.share : point.equivalent / 100, state.locale)}
               </span>
             </div>
           ))}

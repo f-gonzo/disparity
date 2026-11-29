@@ -69,3 +69,9 @@ Additional photographs in the directory are resized and displayed in monochrome,
 | Bill Gates | [Simon Dawson / No. 10 Downing Street](https://commons.wikimedia.org/wiki/File:Bill_Gates_in_2023_MSC_summit_(52695822752)_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
 The lead scan effect uses the existing Trevor Cokley photograph listed above. Barlow Condensed is provided under the [SIL Open Font License](../public/fonts/barlow-condensed-OFL.txt).
+
+## Equivalent wealth in the atlas
+
+For each territory and year, multiply the population mean of net wealth by the selected top group’s WID wealth share. The result is that group’s aggregate wealth divided by total adult population. Compute the running sum of `ahweal992j` group averages weighted by percentile width, from the lowest group up. The first group where that sum reaches the target gives the crossing. Inside that group the threshold is interpolated using its average. This preserves negative wealth and uses the same WID population and currency basis throughout. The global atlas uses WID’s PPP series and the personal-fortune comparison uses market exchange rates. If the lower group reaches into the top group, the atlas labels the overlap.
+
+Personal comparisons for Gapminder directory profiles rescale the 2025 source estimates from constant 2021 dollars to 2024 dollars using the average annual US CPI-U ratio of 313.689 to 270.970, then compare them with the archived 2024 WID distribution. The [Bureau of Labor Statistics CPI-U tables](https://www.bls.gov/cpi/tables/supplemental-files/historical-cpi-u-202412.pdf) and [constant-dollar method](https://www.bls.gov/cpi/factsheets/purchasing-power-constant-dollars.htm) document the conversion. Business, industry and country come from the Gapminder entity file. Dated Forbes estimates are linked where a corresponding November 2026 profile is available.

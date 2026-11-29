@@ -1,8 +1,5 @@
-import Home from '@/components/Home';
-import { atlasPath, homeMetadata } from '@/lib/site';
-
-export const metadata = homeMetadata('en', true);
+import { permanentRedirect } from 'next/navigation';
 
 export default function Page() {
-  return <Home locale="en" alternateHref={atlasPath('it')} />;
+  permanentRedirect('/');
 }

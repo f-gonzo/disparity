@@ -61,11 +61,14 @@ export function drawStory(
 
   context.fillStyle = ACCENT;
   context.fillRect(mainX, 357, graphWidth, 609);
-  smallLabel(metricLabel(state).toUpperCase(), mainX + 50, 453, ON_ACCENT);
+  const group = metricLabel(state);
+  const headline = primary.equivalent == null ? group
+    : (state.locale === 'it' ? `IL PATRIMONIO DEL ${group} EQUIVALE A` : `THE WEALTH OF THE ${group} EQUALS`);
+  smallLabel(headline.toUpperCase(), mainX + 50, 453, ON_ACCENT);
   write(context, primary.name, mainX + 50, 536, 58, ON_ACCENT, 700, graphWidth - 100);
   write(
     context,
-    formatShare(primary.share, state.locale),
+    formatShare(primary.equivalent == null ? primary.share : primary.equivalent / 100, state.locale),
     mainX + 40,
     789,
     226,
@@ -73,7 +76,7 @@ export function drawStory(
     800,
     graphWidth - 80,
   );
-  write(context, copy.metric, mainX + 50, 886, 40, ON_ACCENT, 400, graphWidth - 100);
+  write(context, primary.equivalent == null ? copy.metric : copy.equivalent, mainX + 50, 886, 40, ON_ACCENT, 400, graphWidth - 100);
 
   const maxShare = Math.max(1, primary.share, comparison?.share ?? 0);
   const minShare = Math.min(0, primary.share, comparison?.share ?? 0);

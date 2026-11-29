@@ -1,15 +1,18 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import ShareButton from '@/components/share/ShareButton';
 import Filings from '@/components/Filings';
-import type { FortuneView } from '@/lib/fortunes';
-import AtlasNavigation, { type AtlasPanel } from './AtlasNavigation';
-import { FortuneDetails } from './FortuneProfiles';
+import Image from 'next/image';
+import Link from 'next/link';
+import SiteHeader from '@/components/SiteHeader';
+import { directoryProfilePath, directoryWorth, type BillionaireRow } from '@/lib/billionaires';
+import { billionairesPath } from '@/lib/site';
+import { metricLabel } from '@/lib/share-model';
 import SidePanel from './SidePanel';
 import {
   BRACKETS, TERRITORIES, formatShare, territoryName, wealthBrackets,
-  type Bracket, type Locale, type Metric, type ReportState, type TerritoryCode,
+  type Bracket, type Locale, type Metric, type ReportState,
   type WealthObservation, type WealthSnapshot,
 } from '@/lib/contracts';
 import MapStage from './MapStage';
@@ -53,59 +56,24 @@ const groups: Record<Locale, Record<Bracket, string>> = {
   it: { top01: 'Top 0,1%', next09: 'Successivo 0,9%', next9: 'Successivo 9%', middle40: '40% centrale', bottom50: '50% inferiore' },
 };
 
-function Countries({ locale, value, label, exclude, place, onChange }: {
-  locale: Locale; value: string; label: string; exclude?: string; place?: string; onChange: (value: string) => void;
+type AtlasPanel = 'distribution' | 'filings' | 'methodology';
+
+function Countries({ locale, value, onChange }: {
+  locale: Locale; value: string; onChange: (value: string) => void;
 }) {
-  const options = TERRITORIES.filter(code => code !== exclude && code !== 'WO' && code !== 'US')
+  const options = TERRITORIES.filter(code => code !== 'WO' && code !== 'US')
     .map(code => [code, territoryName(code, locale)] as const)
     .sort((first, second) => first[1].localeCompare(second[1], locale));
 
   return (
-    <select aria-label={label} value={value} onChange={event => onChange(event.target.value)}>
-      {place && <option value="">{place}</option>}
-      {exclude !== 'WO' && <option value="WO">{territoryName('WO', locale)}</option>}
-      {exclude !== 'US' && <option value="US">{territoryName('US', locale)}</option>}
-      <optgroup label={locale === 'it' ? 'Unione europea' : 'European Union'}>
-        {options.map(([code, name]) => <option value={code} key={code}>{name}</option>)}
-      </optgroup>
-    </select>
-  );
-}
-
-function SearchTerritory({ locale, onChoose }: { locale: Locale; onChoose: (code: string) => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const field = useRef<HTMLInputElement>(null);
-  const heading = useId();
-  const [query, setQuery] = useState('');
-  const it = locale === 'it';
-  const label = it ? 'Cerca un territorio' : 'Search territories';
-  const searchTerm = (text: string) => text.toLocaleLowerCase(locale).normalize('NFD').replace(/\p{M}/gu, '').trim();
-  const needle = searchTerm(query);
-  const results = TERRITORIES.map(code => ({ code, name: territoryName(code, locale) }))
-    .filter(({ code, name }) => searchTerm(name).includes(needle) || searchTerm(code) === needle)
-    .sort((first, second) => first.name.localeCompare(second.name, locale));
-
-  return (
-    <>
-      <button type="button" className={styles.searchButton} title={label} aria-label={label} aria-haspopup="dialog" onClick={() => {
-        dialog.current?.showModal();
-        field.current?.focus();
-      }}><span className={styles.searchIcon} aria-hidden="true" /></button>
-      <dialog ref={dialog} className={styles.searchDialog} aria-labelledby={heading} onClose={() => setQuery('')}>
-        <div className={styles.searchHeader}>
-          <h2 id={heading}>{label}</h2>
-          <button type="button" aria-label={it ? 'Chiudi' : 'Close search'} onClick={() => dialog.current?.close()}>×</button>
-        </div>
-        <input ref={field} type="search" aria-label={label} placeholder={it ? 'Nome del territorio' : 'Territory name'} value={query}
-          onChange={event => setQuery(event.target.value)} />
-        <ul>
-          {results.map(({ code, name }) => (
-            <li key={code}><button type="button" onClick={() => { onChoose(code); dialog.current?.close(); }}>{name}</button></li>
-          ))}
-        </ul>
-        {results.length === 0 && <p role="status">{it ? 'Nessun territorio trovato.' : 'No territories found.'}</p>}
-      </dialog>
-    </>
+    <label className={styles.filter}>
+      <span>{locale === 'it' ? 'Territorio' : 'Territory'}</span>
+      <select value={value} onChange={event => onChange(event.target.value)}>
+        <option value="WO">{territoryName('WO', locale)}</option>
+        <option value="US">{territoryName('US', locale)}</option>
+        {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -118,39 +86,76 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
   metric: Metric; territory: string; locale: Locale; year: number; playing: boolean;
 }) {
   const it = locale === 'it';
-  const primaryValue = observation?.[metric];
-  const comparisonValue = comparison?.[metric];
-  const group = metric === 'top01' ? (it ? 'top 0,1%' : 'top 0.1%') : 'top 1%';
+  const group = metricLabel({ metric, locale });
   const values = [
-    { code: territory, value: primaryValue },
-    ...(comparisonCode ? [{ code: comparisonCode, value: comparisonValue }] : []),
+    { code: territory, row: observation },
+    ...(comparisonCode ? [{ code: comparisonCode, row: comparison }] : []),
   ];
 
   return (
     <>
-      <p className={styles.dataKicker}><i aria-hidden="true" />{it ? `Quota del ${group}` : `${group} share`} <span>{year}</span></p>
+      <p className={styles.dataKicker}><i aria-hidden="true" />{it ? 'Patrimonio netto' : 'Net wealth'} <span>{year}</span></p>
       <div className={comparisonCode ? styles.pairedOutcomes : undefined} aria-live={playing ? 'off' : 'polite'}>
-        {values.map(({ code, value }) => (
-          <div key={code} className={styles.outcome}>
-            <h2 className={styles.territoryTitle}>{territoryName(code, locale)}</h2>
-            <p className={styles.stat} title={value == null ? (it ? 'Dato non disponibile' : 'Data unavailable') : undefined}>
-              {typeof value === 'number' ? formatShare(value, locale) : '—'}
-            </p>
-            <div className={styles.percentRail} aria-hidden="true">
-              <i style={{ width: `${Math.max(0, Math.min(100, (value ?? 0) * 100))}%` }} />
+        {values.map(({ code, row }) => {
+          const equivalent = row?.equivalent?.[metric];
+          const share = row?.[metric];
+          const hasEquivalent = typeof equivalent === 'number';
+          const hasShare = typeof share === 'number';
+          const overlap = hasEquivalent && equivalent > (metric === 'top01' ? 99.9 : 99);
+          return (
+            <div key={code} className={styles.outcome}>
+              <h2 className={styles.territoryTitle}>{territoryName(code, locale)}</h2>
+              {hasEquivalent ? (
+                <>
+                  <p className={styles.statLead}>{it ? `Il ${group} ha quanto il` : `The ${group.toLowerCase()} hold as much net wealth as the poorest`}</p>
+                  <p className={styles.stat}>{formatShare(equivalent / 100, locale)}</p>
+                  <p className={styles.statFoot}>{it ? 'degli adulti più poveri, messi insieme.' : 'of adults, combined.'}</p>
+                  {overlap && <small>{it ? 'Le due fasce si sovrappongono.' : 'The two groups overlap.'}</small>}
+                </>
+              ) : (
+                <>
+                  <p className={styles.stat}>{hasShare ? formatShare(share, locale) : '—'}</p>
+                  <p className={styles.statFoot}>{hasShare
+                    ? (it ? `Quota del ${group}. Equivalenza non disponibile.` : `${group} wealth share. Equivalence unavailable.`)
+                    : (it ? 'Dato non disponibile.' : 'Data unavailable.')}</p>
+                </>
+              )}
+              <div className={styles.percentRail} aria-hidden="true">
+                <i style={{ width: `${Math.max(0, Math.min(100, equivalent ?? (share ?? 0) * 100))}%` }} />
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
-      {primaryValue == null ? (
-        <p className={styles.statDescription}>{it ? `Dato non disponibile per la selezione del ${year}.` : `Data is unavailable for this selection in ${year}.`}</p>
-      ) : (
-        <p className={styles.statDescription}>
-          {it ? 'Quota del patrimonio netto detenuta dagli adulti più ricchi.' : 'The portion of total personal net wealth held by the richest adults.'}
-          {(observation?.estimated || comparison?.estimated) && <> {it ? 'Stima WID con imputazione.' : 'WID estimate with imputation.'}</>}
-        </p>
-      )}
     </>
+  );
+}
+
+function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[]; territory: string; locale: Locale }) {
+  const it = locale === 'it';
+  return (
+    <section className={styles.nearby}>
+      <div className={styles.nearbyTitle}>
+        <h3>{it ? 'I maggiori patrimoni' : 'Largest fortunes'}</h3>
+        <Link href={billionairesPath(locale) + (territory === 'WO' ? '' : '?country=' + territory) + '#billionaires'}>{it ? '2025 · Tutti ↗' : '2025 · View all ↗'}</Link>
+      </div>
+      {people.length ? (
+        <ul>
+          {people.map(person => (
+            <li key={person.id}>
+              <Link href={directoryProfilePath(person.id, locale)}>
+                {person.portrait
+                  ? <Image src={`/portraits/${person.portrait}.jpg`} alt="" width={28} height={30} />
+                  : <span className={styles.profileInitial} aria-hidden="true">{person.name.slice(0, 1)}</span>}
+                <span>{person.name}</span>
+                <strong>{directoryWorth(person.millions, locale)}</strong>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : <p>{it ? 'Nessun profilo censito per questo territorio.' : 'No fortunes recorded for this territory.'}</p>}
+    </section>
   );
 }
 
@@ -223,9 +228,9 @@ function Distribution({ locale, territory, comparison, observation, comparisonOb
   );
 }
 
-export default function Atlas({ snapshot, locale, initialState, fromShare = false, initialFortune, alternateHref, methodology }: {
+export default function Atlas({ snapshot, locale, initialState, fromShare = false, alternateHref, methodology, profiles }: {
   snapshot: WealthSnapshot; locale: Locale; initialState?: ReportState; fromShare?: boolean;
-  initialFortune?: FortuneView; alternateHref?: string; methodology: ReactNode;
+  alternateHref?: string; methodology: ReactNode; profiles: Record<string, BillionaireRow[]>;
 }) {
   const [selection, setSelection] = useState<ReportState>(() => initialState ?? {
     locale,
@@ -236,16 +241,16 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     year: selectableYears(snapshot, 'WO', null, 'top01').at(-1) ?? 2024,
   });
   const [zoom, setZoom] = useState(1);
-  const [focus, setFocus] = useState<TerritoryCode>(() => initialState?.comparison ? 'WO' : initialState?.territory ?? 'WO');
   const [playing, setPlaying] = useState(false);
-  const [panel, setPanel] = useState<AtlasPanel | 'person' | null>(initialFortune ? 'person' : null);
-  const [fortune, setFortune] = useState(initialFortune);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [panel, setPanel] = useState<AtlasPanel | null>(null);
   const reduceMotion = useSyncExternalStore(observeMotion, reducedMotion, staticMotion);
   const { territory, comparison, metric, year } = selection;
   const it = locale === 'it';
   const availableYears = useMemo(() => selectableYears(snapshot, territory, comparison, metric), [snapshot, territory, comparison, metric]);
   const years = useMemo(() => availableYears.includes(year) ? availableYears : [...availableYears, year].sort((first, second) => first - second), [availableYears, year]);
-  const colors = useMemo(() => colorsForYear(snapshot, year, metric), [snapshot, year, metric]);
+  const equivalence = Boolean(snapshot.territories.WO?.at(-1)?.equivalent);
+  const colors = useMemo(() => colorsForYear(snapshot, year, metric, equivalence), [snapshot, year, metric, equivalence]);
   const observation = snapshot.territories[territory]?.find(row => row.year === year);
   const comparisonObservation = comparison ? snapshot.territories[comparison]?.find(row => row.year === year) : undefined;
   const yearIndex = Math.max(0, years.indexOf(year));
@@ -262,15 +267,15 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   }, [playing, yearIndex, years]);
 
   useEffect(() => {
-    if (initialFortune) return;
     function openHash() {
       const hash = window.location.hash.slice(1);
+      if (hash === 'billionaires') window.location.replace(billionairesPath(locale) + '#billionaires');
       if (hash === 'distribution' || hash === 'methodology' || hash === 'filings') setPanel(hash);
     }
     openHash();
     window.addEventListener('hashchange', openHash);
     return () => window.removeEventListener('hashchange', openHash);
-  }, [initialFortune]);
+  }, [locale]);
 
   function choose(next: Pick<ReportState, 'territory' | 'comparison' | 'metric'>) {
     setPlaying(false);
@@ -282,16 +287,13 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   }
 
   function chooseTerritory(code: string) {
-    const nextComparison = code === comparison ? null : comparison;
-    setFocus(nextComparison ? 'WO' : code);
     setZoom(1);
-    choose({ territory: code, comparison: nextComparison, metric });
+    choose({ territory: code, comparison: null, metric });
   }
 
-  function compareTerritory(code: string) {
-    setFocus(code ? 'WO' : territory);
-    setZoom(1);
-    choose({ territory, comparison: code || null, metric });
+  function toggleHistory() {
+    setHistoryOpen(current => !current);
+    setPlaying(false);
   }
 
   function togglePlayback() {
@@ -309,7 +311,6 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
 
   const panelTitle = {
     distribution: it ? 'Chi possiede cosa?' : 'Who owns what?',
-    person: fortune?.person.name,
     filings: it ? 'Depositi SEC' : 'SEC filings',
     methodology: it ? 'Come misuriamo la ricchezza' : 'How we measure wealth',
   };
@@ -317,50 +318,38 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   return (
     <div className={styles.atlas}>
       <a className="skip-link" href="#atlas">{it ? 'Vai all’atlante' : 'Skip to the atlas'}</a>
-      <AtlasNavigation locale={locale} alternateHref={alternateHref} />
+      <SiteHeader locale={locale} section="atlas" alternateHref={alternateHref} />
       <main className={styles.workspace} id="atlas" lang={locale}>
         <MapStage
             snapshot={snapshot}
             language={locale}
             colors={colors}
-            focus={focus}
+            focus={comparison ? 'WO' : territory}
             selected={territory}
             comparison={comparison}
             reduceMotion={reduceMotion}
             zoom={zoom}
             metric={metric}
             year={year}
+            equivalence={equivalence}
             onPick={chooseTerritory}
             onZoom={delta => setZoom(current => Math.min(2.5, Math.max(0.75, current + delta)))}
             onReset={() => chooseTerritory('WO')}
         />
         <header className={styles.intro}>
-          <h1>{it ? <>Atlante della<br /> <em>ricchezza</em></> : <>The wealth<br /> <em>atlas</em></>}</h1>
+          <h1>{it ? <>Atlante della <em>ricchezza</em></> : <>The wealth <em>atlas</em></>}</h1>
         </header>
 
-        <div className={styles.toolbar}>
-          <div className={styles.filters}>
-            <label className={styles.filter}>
-              <span>{it ? 'Territorio' : 'Territory'}</span>
-              <Countries locale={locale} value={territory} label={it ? 'Territorio' : 'Territory'} onChange={chooseTerritory} />
-            </label>
-            <label className={styles.filter}>
-              <span>{it ? 'Confronto' : 'Compare'}</span>
-              <Countries locale={locale} value={comparison ?? ''} label={it ? 'Confronto' : 'Compare'} exclude={territory} place={it ? 'Aggiungi paese' : 'Add a territory'}
-                onChange={compareTerritory} />
-            </label>
-            <SearchTerritory locale={locale} onChoose={chooseTerritory} />
+        <aside className={styles.figure} aria-label={it ? 'Equivalenza del patrimonio' : 'Wealth equivalence'}>
+          <div className={styles.toolbar}>
+            <Countries locale={locale} value={territory} onChange={chooseTerritory} />
+            <div className={styles.metrics} aria-label={it ? 'Fascia più ricca' : 'Wealthiest group'} role="group">
+              <button type="button" aria-pressed={metric === 'top01'} onClick={() => choose({ territory, comparison, metric: 'top01' })}>
+                {it ? 'Top 0,1%' : 'Top 0.1%'}
+              </button>
+              <button type="button" aria-pressed={metric === 'top1'} onClick={() => choose({ territory, comparison, metric: 'top1' })}>Top 1%</button>
+            </div>
           </div>
-
-          <div className={styles.metrics} aria-label={it ? 'Fascia più ricca' : 'Wealthiest group'} role="group">
-            <button type="button" aria-pressed={metric === 'top01'} onClick={() => choose({ territory, comparison, metric: 'top01' })}>
-              {it ? 'Top 0,1%' : 'Top 0.1%'}
-            </button>
-            <button type="button" aria-pressed={metric === 'top1'} onClick={() => choose({ territory, comparison, metric: 'top1' })}>Top 1%</button>
-          </div>
-        </div>
-
-        <aside className={styles.figure} aria-label={it ? 'Quota di ricchezza' : 'Wealth share'}>
           {fromShare && <p className={styles.published}>{it ? 'Vista condivisa' : 'Shared view'}</p>}
           <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
             metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
@@ -370,22 +359,28 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             </button>
             <ShareButton state={selection} disabled={!hasComparableValues} />
           </div>
+          <NearbyProfiles people={profiles[territory] ?? []} territory={territory} locale={locale} />
         </aside>
-        <div className={styles.timeline}>
-          <button type="button" onClick={togglePlayback} disabled={years.length < 2} className={styles.playButton}
-            aria-label={playing ? (it ? 'Metti in pausa' : 'Pause timeline') : (it ? 'Riproduci cronologia' : 'Play timeline')}>
-            <TrendIcon playing={playing} />
+        <div className={styles.timelineArea}>
+          <button type="button" className={styles.historyToggle} aria-controls="atlas-timeline" aria-expanded={historyOpen} onClick={toggleHistory}>
+            {it ? 'Cronologia' : 'Timeline'} <span aria-hidden="true">{historyOpen ? '−' : '+'}</span>
           </button>
-          <label className={styles.yearInput}>
-            <span className={styles.srOnly}>{it ? 'Anno di riferimento' : 'Data year'}</span>
-            <input type="range" min={0} max={Math.max(1, years.length - 1)} value={yearIndex} disabled={years.length < 2}
-              aria-valuetext={`${year}`} style={rangeStyle} onChange={event => {
-                setPlaying(false);
-                setSelection(current => ({ ...current, year: years[Number(event.target.value)] ?? current.year }));
-              }} />
-            <span className={styles.rangeLabels} aria-hidden="true"><span>{years[0]}</span><span>{years.at(-1)}</span></span>
-          </label>
-          <output className={styles.yearOutput}>{year}</output>
+          <div className={styles.timeline} id="atlas-timeline" hidden={!historyOpen}>
+            <button type="button" onClick={togglePlayback} disabled={years.length < 2} className={styles.playButton}
+              aria-label={playing ? (it ? 'Metti in pausa' : 'Pause timeline') : (it ? 'Riproduci cronologia' : 'Play timeline')}>
+              <TrendIcon playing={playing} />
+            </button>
+            <label className={styles.yearInput}>
+              <span className={styles.srOnly}>{it ? 'Anno di riferimento' : 'Data year'}</span>
+              <input type="range" min={0} max={Math.max(1, years.length - 1)} value={yearIndex} disabled={years.length < 2}
+                aria-valuetext={`${year}`} style={rangeStyle} onChange={event => {
+                  setPlaying(false);
+                  setSelection(current => ({ ...current, year: years[Number(event.target.value)] ?? current.year }));
+                }} />
+              <span className={styles.rangeLabels} aria-hidden="true"><span>{years[0]}</span><span>{years.at(-1)}</span></span>
+            </label>
+            <output className={styles.yearOutput}>{year}</output>
+          </div>
         </div>
         <footer className={styles.atlasSources}>
           <a href={snapshot.source.url}>{snapshot.source.name} ↗</a>
@@ -395,7 +390,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
       </main>
 
       {panel && (
-        <SidePanel title={panelTitle[panel] ?? ''} closeLabel={it ? 'Chiudi pannello' : 'Close panel'} onClose={() => setPanel(null)}>
+        <SidePanel title={panelTitle[panel]} closeLabel={it ? 'Chiudi pannello' : 'Close panel'} onClose={() => setPanel(null)}>
           {panel === 'distribution' && (
             <>
               <Distribution locale={locale} territory={territory} comparison={comparison} year={year}
@@ -406,8 +401,6 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
               </div>
             </>
           )}
-          {panel === 'person' && fortune && <FortuneDetails view={fortune}
-            onTerritory={code => setFortune({ ...fortune, territory: code })} />}
           {panel === 'filings' && <Filings locale={locale} />}
           {panel === 'methodology' && methodology}
         </SidePanel>

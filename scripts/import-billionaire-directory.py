@@ -31,7 +31,7 @@ def import_directory(directory):
             entries[key] = [
                 key, person["name"].strip(), worth, person["country"],
                 person["source"].strip() or person["company"].strip() or person["industry"].strip(),
-                PORTRAITS.get(key, ""),
+                PORTRAITS.get(key, ""), person["industry"].strip(), person["company"].strip(),
             ]
     if not entries:
         raise ValueError("No 2025 data")

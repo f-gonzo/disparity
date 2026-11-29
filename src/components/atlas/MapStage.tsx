@@ -30,18 +30,21 @@ interface MapStageProps extends Omit<MapRendererProps, 'onHover'> {
   language: Locale;
   metric: Metric;
   year: number;
+  equivalence: boolean;
   onZoom: (delta: number) => void;
   onReset: () => void;
 }
 
-export default function MapStage({ snapshot, language, metric, year, onZoom, onReset, ...renderProps }: MapStageProps) {
+export default function MapStage({ snapshot, language, metric, year, equivalence, onZoom, onReset, ...renderProps }: MapStageProps) {
   const [enhanced, setEnhanced] = useState(false);
   const [render3D, setRender3D] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
   const it = language === 'it';
   const label = metric === 'top01' ? (it ? 'Top 0,1%' : 'Top 0.1%') : 'Top 1%';
-  const hoveredValue = hover === null ? null : snapshot.territories[hover]?.find(row => row.year === year)?.[metric];
-  const legend = thresholds(metric);
+  const hoveredRow = hover === null ? undefined : snapshot.territories[hover]?.find(row => row.year === year);
+  const hoveredValue = equivalence ? (hoveredRow?.equivalent?.[metric] ?? NaN) / 100 : hoveredRow?.[metric];
+  const legend = thresholds(metric, equivalence);
+  const caption = equivalence ? (it ? '% degli adulti più poveri' : '% of the poorest adults') : (it ? 'Quota di ricchezza' : 'Share of wealth');
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -79,13 +82,13 @@ export default function MapStage({ snapshot, language, metric, year, onZoom, onR
 
       <div className={styles.mapLabel} aria-hidden="true">
         <span className={styles.mapDot} />
-        <span>{it ? 'Quota di ricchezza' : 'Share of wealth'} · {year}</span>
+        <span>{caption} · {year}</span>
       </div>
 
       <div className={styles.mapTools}>
         <button type="button" onClick={() => onZoom(0.25)} disabled={renderProps.zoom >= 2.5} aria-label={it ? 'Ingrandisci la mappa' : 'Zoom in'} title={it ? 'Ingrandisci' : 'Zoom in'}>+</button>
         <button type="button" onClick={() => onZoom(-0.25)} disabled={renderProps.zoom <= 0.75} aria-label={it ? 'Riduci la mappa' : 'Zoom out'} title={it ? 'Riduci' : 'Zoom out'}>−</button>
-        <button type="button" onClick={onReset} aria-label={it ? 'Mostra il mondo' : 'Reset world view'} title={it ? 'Mostra il mondo' : 'Reset world view'}>
+        <button type="button" onClick={onReset} aria-label={it ? 'Torna alla vista atlantica' : 'Reset Atlantic view'} title={it ? 'Torna alla vista atlantica' : 'Reset Atlantic view'}>
           <span className={styles.resetIcon} aria-hidden="true" />
         </button>
       </div>
@@ -93,7 +96,7 @@ export default function MapStage({ snapshot, language, metric, year, onZoom, onR
       {hover && (
         <div className={styles.mapTooltip} aria-hidden="true">
           <span>{territoryName(hover, language)}</span>
-          <strong>{typeof hoveredValue === 'number' ? formatShare(hoveredValue, language) : (it ? 'Nessun dato' : 'No data')}</strong>
+          <strong>{typeof hoveredValue === 'number' && Number.isFinite(hoveredValue) ? formatShare(hoveredValue, language) : (it ? 'Nessun dato' : 'No data')}</strong>
         </div>
       )}
 

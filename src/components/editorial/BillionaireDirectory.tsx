@@ -3,42 +3,29 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
-import { DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
+import { directoryCountryName, directoryProfilePath, directoryWorth, DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
 import type { Locale } from '@/lib/contracts';
 import styles from './editorial.module.css';
 
 type Page = { entries: BillionaireRow[]; total: number };
-const iso3to2 = new Map(Object.entries({
-  usa:'US', chn:'CN', ind:'IN', fra:'FR', esp:'ES', deu:'DE', ita:'IT', che:'CH', gbr:'GB', can:'CA',
-  jpn:'JP', bra:'BR', rus:'RU', aus:'AU', mex:'MX', swe:'SE', idn:'ID', kor:'KR', hkg:'HK', twn:'TW',
-  sau:'SA', are:'AE', sgp:'SG', nld:'NL', tha:'TH', mys:'MY', tur:'TR', zaf:'ZA', npl:'NP', nor:'NO',
-  aut:'AT', bel:'BE', dnk:'DK', fin:'FI', irl:'IE', pol:'PL', cze:'CZ', grc:'GR', prt:'PT', lux:'LU',
-  arg:'AR', chl:'CL', col:'CO', per:'PE', ven:'VE', phl:'PH', vnm:'VN', isr:'IL', nzl:'NZ', ukr:'UA',
-  egy:'EG', nga:'NG', mar:'MA', tza:'TZ', bgd:'BD', kaz:'KZ', geo:'GE', mco:'MC', lie:'LI', cyp:'CY',
-  rou:'RO', hun:'HU', svk:'SK', svn:'SI', hrv:'HR', bgr:'BG', est:'EE', ltu:'LT', lva:'LV', isl:'IS',
-  lbn:'LB', omn:'OM', qat:'QA', kwt:'KW', bhs:'BS', blz:'BZ', pan:'PA', ury:'UY', ecu:'EC',
-  dza:'DZ', zwe:'ZW', srb:'RS', arm:'AM', uzb:'UZ', pak:'PK', irn:'IR', irq:'IQ', mlt:'MT', mne:'ME',
-  brb:'BB', kna:'KN', vct:'VC', tto:'TT', dma:'DM', hnd:'HN', gtm:'GT', slv:'SV', nic:'NI', cri:'CR',
-  swz:'SZ', gbg:'GG', alb:'AL', pse:'PS', jor:'JO', kgz:'KG', aze:'AZ', mng:'MN', ago:'AO', eth:'ET', ken:'KE', bmu:'BM', mac:'MO',
-}));
-
-const profiles = new Set(['musk', 'bezos', 'page', 'dell', 'brin']);
-
-export default function BillionaireDirectory({ initial, locale }: { initial: Page; locale: Locale }) {
+export default function BillionaireDirectory({ initial, locale, initialCountry, countries, archiveTotal }: {
+  initial: Page; locale: Locale; initialCountry: string; countries: string[]; archiveTotal: number;
+}) {
   const it = locale === 'it';
   const [page, setPage] = useState(initial);
   const [draft, setDraft] = useState('');
   const [query, setQuery] = useState('');
+  const [country, setCountry] = useState(initialCountry);
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const latest = useRef<AbortController | null>(null);
 
   const integer = new Intl.NumberFormat(locale);
-  const amount = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const region = new Intl.DisplayNames(locale, { type: 'region' });
+  const options = countries.map(code => [code, directoryCountryName(code, locale)])
+    .sort((first, second) => first[1].localeCompare(second[1], locale));
 
-  async function load(nextQuery: string, append = false) {
+  async function load(nextQuery: string, nextCountry: string, append = false) {
     latest.current?.abort();
-    if (!append && !nextQuery) {
+    if (!append && !nextQuery && nextCountry === initialCountry) {
       setPage(initial);
       setQuery('');
       setStatus('idle');
@@ -50,6 +37,7 @@ export default function BillionaireDirectory({ initial, locale }: { initial: Pag
     setStatus('loading');
     const params = new URLSearchParams({ offset: append ? String(page.entries.length) : '0' });
     if (nextQuery) params.set('q', nextQuery);
+    if (nextCountry) params.set('country', nextCountry);
 
     try {
       const response = await fetch('/api/billionaires?' + params, { signal: controller.signal });
@@ -66,7 +54,7 @@ export default function BillionaireDirectory({ initial, locale }: { initial: Pag
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    void load(draft.trim());
+    void load(draft.trim(), country);
   }
 
   return (
@@ -75,16 +63,25 @@ export default function BillionaireDirectory({ initial, locale }: { initial: Pag
         <div>
           <h2 id="billionaires">{it ? 'I miliardari.' : 'The billionaires.'}</h2>
           <p>{it
-            ? `${integer.format(initial.total)} patrimoni censiti nel 2025. Dati Gapminder da Forbes e Hurun.`
-            : `${integer.format(initial.total)} fortunes recorded in 2025. Gapminder data from Forbes and Hurun.`}</p>
+            ? `${integer.format(archiveTotal)} patrimoni censiti nel 2025. Dati Gapminder da Forbes e Hurun.`
+            : `${integer.format(archiveTotal)} fortunes recorded in 2025. Gapminder data from Forbes and Hurun.`}</p>
         </div>
         <form role="search" className={styles.search} onSubmit={search}>
-          <label htmlFor="billionaire-search">{it ? 'Cerca per nome' : 'Find a name'}</label>
-          <div>
-            <input id="billionaire-search" type="search" value={draft} maxLength={100}
-              placeholder={it ? 'Nome o cognome' : 'First or last name'}
-              onChange={event => { setDraft(event.target.value); if (!event.target.value) void load(''); }} />
-            <button type="submit" aria-label={it ? 'Cerca' : 'Search'}>↵</button>
+          <label className={styles.countryFilter}>
+            <span>{it ? 'Paese' : 'Country'}</span>
+            <select value={country} onChange={event => { setCountry(event.target.value); void load(draft.trim(), event.target.value); }}>
+              <option value="">{it ? 'Tutti i paesi' : 'All countries'}</option>
+              {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </label>
+          <div className={styles.searchField}>
+            <label htmlFor="billionaire-search">{it ? 'Cerca per nome' : 'Find a name'}</label>
+            <div>
+              <input id="billionaire-search" type="search" value={draft} maxLength={100}
+                placeholder={it ? 'Nome o cognome' : 'First or last name'}
+                onChange={event => { setDraft(event.target.value); if (!event.target.value) void load('', country); }} />
+              <button type="submit" aria-label={it ? 'Cerca' : 'Search'}>↵</button>
+            </div>
           </div>
         </form>
       </div>
@@ -102,9 +99,7 @@ export default function BillionaireDirectory({ initial, locale }: { initial: Pag
           </thead>
           <tbody>
             {page.entries.map(person => {
-              const code = iso3to2.get(person.country);
-              const country = code ? region.of(code) : person.country.toUpperCase();
-              const detail = profiles.has(person.portrait);
+              const place = directoryCountryName(person.country, locale);
               return (
                 <tr key={person.id}>
                   <td>{integer.format(person.rank)}</td>
@@ -112,14 +107,14 @@ export default function BillionaireDirectory({ initial, locale }: { initial: Pag
                     <div className={styles.name}>
                       {person.portrait && <Image src={`/portraits/${person.portrait}.jpg`} alt="" width={40} height={46} />}
                       <div>
-                        {detail ? <Link href={`/p/2026-11.${locale}.${person.portrait}.WO`} title={it ? 'Apri il profilo di novembre 2026' : 'Open the November 2026 profile'}>{person.name} <span aria-hidden="true">↗</span></Link> : person.name}
-                        {country && <span className={styles.country}>{country}</span>}
+                        <Link href={directoryProfilePath(person.id, locale)}>{person.name} <span aria-hidden="true">↗</span></Link>
+                        <span className={styles.country}>{place}</span>
                         {person.business && <span className={styles.mobileBusiness}>{person.business}</span>}
                       </div>
                     </div>
                   </th>
                   <td>{person.business || '—'}</td>
-                  <td>{it ? `$${amount.format(person.millions / 1000)} mld` : `$${amount.format(person.millions / 1000)}B`}</td>
+                  <td>{directoryWorth(person.millions, locale)}</td>
                 </tr>
               );
             })}
@@ -127,7 +122,7 @@ export default function BillionaireDirectory({ initial, locale }: { initial: Pag
         </table>
       </div>
       {page.entries.length < page.total && (
-        <button type="button" className={styles.more} disabled={status === 'loading'} onClick={() => void load(query, true)}>
+        <button type="button" className={styles.more} disabled={status === 'loading'} onClick={() => void load(query, country, true)}>
           {it ? 'Mostra altri nomi' : 'Show more names'} <span aria-hidden="true">↓</span>
         </button>
       )}

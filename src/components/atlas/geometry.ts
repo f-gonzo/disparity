@@ -133,16 +133,18 @@ export const GRID = '#634a37';
 export const OUTLINE = '#7c5c47';
 export const HIGHLIGHT = '#ffdac6';
 
-export function thresholds(metric: Metric) {
+export function thresholds(metric: Metric, equivalence: boolean) {
+  if (equivalence) return metric === 'top01' ? [50, 65, 75, 85] : [65, 75, 85, 95];
   return metric === 'top01' ? [5, 10, 15, 20] : [15, 20, 25, 30];
 }
 
-export function colorsForYear(snapshot: WealthSnapshot, year: number, metric: Metric) {
-  const stops = thresholds(metric);
+export function colorsForYear(snapshot: WealthSnapshot, year: number, metric: Metric, equivalence: boolean) {
+  const stops = thresholds(metric, equivalence);
   return Object.fromEntries(Object.entries(snapshot.territories).map(([code, rows]) => {
-    const value = rows.find(row => row.year === year)?.[metric];
-    if (typeof value !== 'number') return [code, NO_DATA];
-    const index = stops.findIndex(stop => value * 100 < stop);
+    const row = rows.find(row => row.year === year);
+    const value = equivalence ? row?.equivalent?.[metric] : (row?.[metric] ?? NaN) * 100;
+    if (typeof value !== 'number' || !Number.isFinite(value)) return [code, NO_DATA];
+    const index = stops.findIndex(stop => value < stop);
     return [code, index === -1 ? PALETTE.at(-1)! : PALETTE[index]];
   }));
 }
@@ -155,9 +157,9 @@ export interface View {
 
 export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
   const target = capitals[focus];
-  const [x, y] = target ? project(...target) : [0, 0];
-  const baseScale = Math.max(0.01, Math.min((width - 22) / 352, (height - 22) / 179));
-  const zoomFactor = target ? (focus === 'US' ? 1.65 : 2.6) : 1;
+  const [x, y] = target ? project(...target) : project(-43, 43);
+  const baseScale = Math.max(0.01, Math.min((width - 12) / 179, (height - 12) / 103));
+  const zoomFactor = target ? (focus === 'US' ? 1.9 : 3.0) : 1;
   return { x, y, scale: baseScale * zoom * zoomFactor };
 }
 

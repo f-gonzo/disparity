@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type CSSProperties } from 'react';
 import styles from './editorial.module.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
-const picture = '/portraits/musk.jpg';
 
-export default function PortraitMotion() {
+export default function PortraitMotion({ src }: { src: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const region = useRef<HTMLDivElement>(null);
 
@@ -129,7 +128,7 @@ export default function PortraitMotion() {
       resize();
       element.dataset.ready = 'true';
     };
-    image.src = picture;
+    image.src = src;
 
     return () => {
       image.onload = null;
@@ -139,10 +138,10 @@ export default function PortraitMotion() {
       container.removeEventListener('pointerleave', reset);
       motion.removeEventListener('change', reset);
     };
-  }, []);
+  }, [src]);
 
   return (
-    <div className={styles.portrait} ref={region} aria-hidden="true">
+    <div className={styles.portrait} ref={region} aria-hidden="true" style={{ '--portrait': `url('${src}')` } as CSSProperties}>
       <canvas ref={canvas} />
       <div className={styles.portraitShade} />
     </div>

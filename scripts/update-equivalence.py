@@ -5,21 +5,12 @@ import argparse
 import csv
 import json
 import math
-from decimal import Decimal
 from pathlib import Path
 
 from importlib import import_module
+from wid_percentiles import AVERAGE, BOUNDARIES, BUCKETS
 
 TERRITORIES = import_module("update-wid").TERRITORIES
-CUTS = (
-    list(map(Decimal, range(100)))
-    + [Decimal(i) / 10 for i in range(991, 1000)]
-    + [Decimal(i) / 100 for i in range(9991, 10000)]
-    + [Decimal(i) / 1000 for i in range(99991, 100000)]
-    + [Decimal(100)]
-)
-BUCKETS = [f"p{lo}p{hi}" for lo, hi in zip(CUTS, CUTS[1:])]
-AVERAGE = "ahweal992j"
 POPULATION = "npopul992i"
 EXCHANGE = "xlcusx999i"
 ROOT = Path(__file__).resolve().parents[1]
@@ -65,7 +56,7 @@ def main():
         series[code] = read_territory(path, source, args.year)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps({
-        "year": args.year, "percentiles": list(map(float, CUTS)), "series": series,
+        "year": args.year, "percentiles": BOUNDARIES, "series": series,
     }, separators=(",", ":"), allow_nan=False) + "\n", encoding="utf-8")
     print(f"{args.year}: {len(series)} territories, {len(BUCKETS)} percentiles")
 
