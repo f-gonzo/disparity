@@ -39,6 +39,7 @@ function getPoint(snapshot: WealthSnapshot, state: ReportState, territory: strin
   return {
     name: territoryName(territory, state.locale),
     share,
+    equivalent: observation?.equivalent?.[state.metric],
     estimated: observation?.estimated === true,
   };
 }

@@ -1,0 +1,15 @@
+.page { min-height: 100svh; color: #e7e0d3; background: radial-gradient(ellipse at 40% 9%, #32231c, #161310 68%); }
+.content { max-width: 742px; width: calc(100% - 40px); margin: auto; padding-block: clamp(32px, 6vw, 76px); }
+.back { color: #ddc3b3; font-size: .82rem; text-underline-offset: 3px; }
+.back:hover { color: #fe4d2b; }
+.content h1 { margin: 20px 0; padding-bottom: 16px; border-bottom: 1px solid #826b575e; font: 800 clamp(49px, 8vw, 105px)/.85 'Barlow Condensed', sans-serif; letter-spacing: -.02em; text-transform: uppercase; }
+.archiveDetails { margin-block: 22px 0; color: #e8d8ca; }
+.archiveDetails dl { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; margin: 12px 0; padding: 1px; background: #715647; }
+.archiveDetails dl div { background: #241b16; padding: 12px; }
+.archiveDetails dt { color: #cfaf9b; font-size: .67rem; }
+.archiveDetails dd { margin: 5px 0 0; font-size: .86rem; }
+.archiveDetails > a { display: inline-block; margin-top: 12px; font-weight: 750; color: #ff9d81; font-size: .81rem; text-underline-offset: 3px; }
+@media (max-width: 500px) {
+  .archiveDetails dl { grid-template-columns: 1fr; }
+  .archiveDetails dl div { padding: 9px 10px; }
+}

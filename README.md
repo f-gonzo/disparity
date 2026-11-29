@@ -1,8 +1,8 @@
 # Disparity
 
-Disparity puts individual billionaire fortunes in perspective by comparing them with the combined net wealth of adults, starting with the poorest. The English homepage is at `/`, with an Italian edition at `/it`. Both include the searchable Gapminder billionaire directory.
+Disparity puts individual billionaire fortunes in perspective by comparing them with the combined net wealth of adults, starting with the poorest. The wealth atlas is the English homepage at `/`, with an Italian edition at `/it`. The searchable Gapminder directory is at `/billionaires` and `/it/billionaires`.
 
-The interactive atlas at `/atlas` and `/it/atlas` uses annual World Inequality Database estimates for the world, the United States and the 27 European Union countries. Compare territories, play the historical series, or share a result as a vertical PNG, MP4 or permanent link. The atlas also links to recent SEC Form 4 filings for Amazon, Meta and Nvidia insiders.
+The interactive atlas uses annual World Inequality Database estimates for the world, the United States and the 27 European Union countries. Select a territory, open the historical timeline, or share a result as a vertical PNG, MP4 or permanent link. The atlas also links to recent SEC Form 4 filings for Amazon, Meta and Nvidia insiders.
 
 ## Run locally
 

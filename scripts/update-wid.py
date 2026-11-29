@@ -12,6 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import urlopen
+from wid_percentiles import AVERAGE, BUCKETS, crossing
 
 
 TERRITORIES = (
@@ -21,6 +22,7 @@ SERIES = 'shweal992j'
 PERCENTILES = {
     'p99.9p100': 'top01', 'p99p100': 'top1', 'p90p100': 'top10', 'p0p50': 'bottom50',
 }
+WEALTH_GROUPS = set(BUCKETS) | {'p0p100'}
 DATA_DIR = Path(__file__).resolve().parents[1] / 'data' / 'wealth'
 BASE_URL = 'https://wid.world/bulk_download/'
 
@@ -33,9 +35,12 @@ def read_series(rows, source_code):
 
     values = {}
     grades = {}
+    averages = {}
     for row in reader:
-        key = PERCENTILES.get(row['percentile'])
-        if row['country'] != source_code or row['variable'] != SERIES or key is None:
+        group = row['percentile']
+        key = PERCENTILES.get(group) if row['variable'] == SERIES else None
+        is_average = row['variable'] == AVERAGE and group in WEALTH_GROUPS
+        if row['country'] != source_code or (key is None and not is_average):
             continue
         year = int(row['year'])
         if not 1800 <= year <= 2100:
@@ -46,6 +51,12 @@ def read_series(rows, source_code):
         value = float(raw_value)
         if not math.isfinite(value):
             raise ValueError(f'Non-finite WID value for {source_code} {year} {key}')
+        if is_average:
+            means = averages.setdefault(year, {})
+            if group in means and means[group] != value:
+                raise ValueError(f'Conflicting WID wealth average for {source_code} {year} {group}')
+            means[group] = value
+            continue
         observation = values.setdefault(year, dict.fromkeys(PERCENTILES.values()))
         if observation[key] is not None and observation[key] != value:
             raise ValueError(f'Conflicting WID values for {source_code} {year} {key}')
@@ -65,6 +76,19 @@ def read_series(rows, source_code):
         item = {'year': year, **observation}
         if year in grades:
             item['estimated'] = '0' in grades[year]
+        means = averages.get(year, {})
+        if WEALTH_GROUPS <= means.keys() and means['p0p100'] > 0:
+            values_by_rank = [means[group] for group in BUCKETS]
+            equivalents = {}
+            for metric in ('top01', 'top1'):
+                share = observation[metric]
+                if share is None or share <= 0:
+                    continue
+                percentile = crossing(values_by_rank, means['p0p100'] * share)
+                if percentile is not None:
+                    equivalents[metric] = round(percentile, 4)
+            if equivalents:
+                item['equivalent'] = equivalents
         result.append(item)
     return result
 

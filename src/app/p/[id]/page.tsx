@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Home from '@/components/Home';
+import ProfileLayout from '@/components/editorial/ProfileLayout';
+import FeaturedFortune from '@/components/editorial/FeaturedFortune';
 import { territoryName } from '@/lib/contracts';
 import { fortuneEdition, fortuneAmount, fortuneCount, fortuneDate, fortunePath, resolveFortune, wealthEquivalent } from '@/lib/fortunes';
 import { getSiteOrigin } from '@/lib/site';
@@ -38,5 +39,9 @@ export default async function FortunePage({ params }: Props) {
   const view = resolveFortune(id);
   if (!view) notFound();
   const alternateHref = fortunePath({ ...view, locale: view.locale === 'en' ? 'it' : 'en' });
-  return <Home locale={view.locale} initialFortune={view} alternateHref={alternateHref} />;
+  return (
+    <ProfileLayout locale={view.locale} alternateHref={alternateHref} name={view.person.name}>
+      <FeaturedFortune initial={view} />
+    </ProfileLayout>
+  );
 }

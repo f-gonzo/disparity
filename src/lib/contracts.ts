@@ -15,6 +15,7 @@ export interface WealthObservation {
   top10: number | null;
   bottom50: number | null;
   estimated?: boolean;
+  equivalent?: Partial<Record<Metric, number>>;
 }
 
 export interface WealthSnapshot {

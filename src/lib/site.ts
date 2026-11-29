@@ -12,12 +12,16 @@ export function homePath(locale: Locale): string {
 }
 
 export function atlasPath(locale: Locale): string {
-  return locale === 'it' ? '/it/atlas' : '/atlas';
+  return homePath(locale);
 }
 
-export function homeMetadata(locale: Locale, atlas = false): Metadata {
+export function billionairesPath(locale: Locale): string {
+  return locale === 'it' ? '/it/billionaires' : '/billionaires';
+}
+
+export function homeMetadata(locale: Locale, atlas = true): Metadata {
   const it = locale === 'it';
-  const route = atlas ? atlasPath : homePath;
+  const route = atlas ? atlasPath : billionairesPath;
   const title = atlas
     ? (it ? 'Atlante della ricchezza | Disparity' : 'The wealth atlas | Disparity')
     : (it ? 'Disparity | La ricchezza di uno' : 'Disparity | One man’s wealth');
