@@ -9,11 +9,14 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await expect(page.getByText("≈ 4.65B adults")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Compare" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/f-gonzo/disparity");
-  await page.getByRole("button", { name: "Full ranking" }).click();
+  const rankingLink = page.getByRole("button", { name: "Country ranking" });
+  await expect(page.getByRole("link", { name: /Elon Musk/ })).toHaveCount(0);
+  await rankingLink.click();
   const ranking = page.getByRole("dialog", { name: "Most unequal countries" });
   await expect(ranking.getByRole("listitem")).toHaveCount(29);
   await ranking.getByRole("button", { name: /Canada/ }).click();
   await expect(page.getByRole("heading", { name: "Canada", exact: true })).toBeVisible();
+  await expect(rankingLink).toBeFocused();
   await expect(page.getByText("≈ 16.3M adults")).toBeVisible();
   await page.getByRole("combobox", { name: "Territory" }).selectOption("US");
   await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("US");
@@ -21,7 +24,14 @@ test("opens the English atlas, exports one territory and restores its pinned sta
 
   await expect(page.getByRole("heading", { name: "United States" })).toBeVisible();
   await expect(page.getByRole("paragraph").filter({ hasText: /^82\.2%$/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Elon Musk.*poorest/ })).toHaveAttribute("href", "/billionaires/elon_musk");
+  const fortunesButton = page.getByRole("button", { name: "Largest fortunes" });
+  await fortunesButton.click();
+  const fortunes = page.getByRole("dialog", { name: "Largest fortunes" });
+  await expect(fortunes.getByRole("link", { name: /Elon Musk.*poorest/ })).toHaveAttribute("href", "/billionaires/elon_musk");
+  await expect(fortunes.getByRole("link", { name: "Open the billionaire directory" })).toHaveAttribute("href", "/billionaires?country=US#billionaires");
+  await page.keyboard.press("Escape");
+  await expect(fortunes).toBeHidden();
+  await expect(fortunesButton).toBeFocused();
   await page.getByRole("button", { name: "Breakdown" }).click();
   const breakdown = page.getByRole("dialog", { name: "Who owns what?" });
   await expect(breakdown.getByRole("listitem")).toHaveCount(3);
@@ -66,7 +76,7 @@ test("keeps older shared pairs readable and makes a playable MP4", async ({ page
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
-  const media = await request.get(`/api/share/${id}/video?design=3&style=scale`, { timeout: 50_000 });
+  const media = await request.get(`/api/share/${id}/video?design=4&style=scale`, { timeout: 50_000 });
   expect(media.ok(), media.ok() ? undefined : await media.text()).toBe(true);
   expect(media.headers()["content-type"]).toContain("video/mp4");
   const bytes = await media.body();
@@ -82,7 +92,9 @@ test("reveals the Italian timeline on demand and changes the year", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Atlante della ricchezza" })).toBeVisible();
   await page.getByRole("combobox", { name: "Territorio" }).selectOption("FR");
   await expect(page.getByRole("heading", { name: "Francia", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "I maggiori patrimoni" }).click();
   await expect(page.getByRole("link", { name: /Bernard Arnault/ })).toBeVisible();
+  await page.getByRole("button", { name: "Chiudi pannello" }).click();
   await expect(page.getByRole("slider")).toBeHidden();
   await page.getByRole("button", { name: "Cronologia" }).click();
   const slider = page.getByRole("slider", { name: "Anno di riferimento" });
@@ -132,7 +144,7 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=3$/);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=4$/);
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {

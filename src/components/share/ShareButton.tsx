@@ -91,7 +91,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
     const context = element?.getContext('2d');
     if (!ready || !element || !context) return;
     if (kind !== 'motion' || (!replay && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      drawArtwork(context, element.width, element.height, ready.art, layout, ready.picture, VIDEO_SECONDS, artStyle);
+      drawArtwork(context, element.width, element.height, ready.art, layout, ready.picture, VIDEO_SECONDS, artStyle, kind === 'motion');
       return;
     }
 
@@ -100,7 +100,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
     function animate(now: number) {
       if (!element || !context || !ready) return;
       const seconds = Math.min(VIDEO_SECONDS, (now - started) / 1000);
-      drawArtwork(context, element.width, element.height, ready.art, 'story', ready.picture, seconds, artStyle);
+      drawArtwork(context, element.width, element.height, ready.art, 'story', ready.picture, seconds, artStyle, true);
       if (seconds < VIDEO_SECONDS) frame = requestAnimationFrame(animate);
     }
     return () => cancelAnimationFrame(frame);

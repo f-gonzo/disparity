@@ -25,8 +25,8 @@ export async function artworkCanvas(art: Artwork, width: number, height: number)
   return {
     canvas,
     context,
-    draw(format: ArtworkFormat, time?: number, style?: ArtworkStyle) {
-      drawArtwork(context as unknown as Parameters<typeof drawArtwork>[0], width, height, art, format, picture, time, style);
+    draw(format: ArtworkFormat, time?: number, style?: ArtworkStyle, motion = false) {
+      drawArtwork(context as unknown as Parameters<typeof drawArtwork>[0], width, height, art, format, picture, time, style, motion);
     },
   };
 }

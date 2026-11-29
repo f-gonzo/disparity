@@ -47,7 +47,7 @@ export async function makeVideo(
 
   signal.throwIfAborted();
   onProgress(null);
-  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=3&style=' + style, { signal });
+  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=4&style=' + style, { signal });
   if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
     throw new Error('Video export is unavailable.');
   }
@@ -79,7 +79,7 @@ async function encodeVideo(art: Artwork, picture: ArtworkPicture | undefined, st
     await output.start();
     for (let frame = 0; frame < frameCount; frame += 1) {
       signal.throwIfAborted();
-      drawArtwork(context, VIDEO_WIDTH, VIDEO_HEIGHT, art, 'story', picture, frame / VIDEO_FPS, style);
+      drawArtwork(context, VIDEO_WIDTH, VIDEO_HEIGHT, art, 'story', picture, frame / VIDEO_FPS, style, true);
       await source.add(frame / VIDEO_FPS, 1 / VIDEO_FPS);
       if (frame % 12 === 0) {
         onProgress(frame / frameCount);

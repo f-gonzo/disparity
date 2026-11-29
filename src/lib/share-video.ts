@@ -72,7 +72,7 @@ async function encode(binary: string, output: string, report: Artwork, style?: A
 async function* storyFrames(report: Artwork, style?: ArtworkStyle): AsyncGenerator<Buffer> {
   const { context, draw } = await artworkCanvas(report, VIDEO_WIDTH, VIDEO_HEIGHT);
   for (let frame = 0; frame < VIDEO_SECONDS * VIDEO_FPS; frame += 1) {
-    draw('story', frame / VIDEO_FPS, style);
+    draw('story', frame / VIDEO_FPS, style, true);
     const { data } = context.getImageData(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
     yield Buffer.from(data.buffer, data.byteOffset, data.byteLength);
   }
