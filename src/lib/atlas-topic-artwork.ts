@@ -2,7 +2,7 @@ import { leadingBillionaires } from './billionaire-directory';
 import { directoryWorth } from './billionaires';
 import { approximateAdults, equivalentAdults, formatShare, territoryName, wealthBrackets, type AtlasTopic, type WealthSnapshot } from './contracts';
 import { fortunePercent } from './fortunes';
-import type { Artwork } from './share-artwork';
+import { atlasArtwork, type Artwork } from './share-artwork';
 import { metricLabel, type ShareReport } from './share-model';
 
 export function atlasTopicArtwork(report: ShareReport, snapshot: WealthSnapshot, topic: AtlasTopic): Artwork {
@@ -34,7 +34,7 @@ export function atlasTopicArtwork(report: ShareReport, snapshot: WealthSnapshot,
         label: territoryName(code, locale) + (estimated ? ' †' : ''), value,
         amount: formatShare(value, locale), note: population && people !== undefined ? approximateAdults(people, locale) : undefined,
       }));
-      return { ...base, title, subject, detail: it ? `${ranked.length} paesi con dati` : `${ranked.length} countries with data`,
+      return { ...base, map: atlasArtwork(report, snapshot).map, title, subject, detail: it ? `${ranked.length} paesi con dati` : `${ranked.length} countries with data`,
         source: base.source + (ranked.slice(0, 4).some(item => item.estimated) ? (it ? ' · † Stima imputata dalla fonte' : ' · † Estimate imputed by the source') : ''),
         quote: [title, String(year), subject, ...rows.map(item => item.label + ' ' + item.amount)].join(' · '),
         series: { kind: 'bars', rows } };
@@ -77,7 +77,7 @@ export function atlasTopicArtwork(report: ShareReport, snapshot: WealthSnapshot,
         ? (it ? 'Gli adulti più poveri con lo stesso patrimonio' : 'Poorest adults with matching net wealth')
         : (it ? `Quota di patrimonio detenuta dal ${group}` : `Net wealth share held by the ${group.toLowerCase()}`);
       const number = formatShare(comparison ? primary.equivalent! / 100 : primary.share, locale);
-      return { ...base, title, subject, number, caption: `${scope} · ${group}`,
+      return { ...base, map: atlasArtwork(report, snapshot).map, title, subject, number, caption: `${scope} · ${group}`,
         detail: primary.people == null ? '' : approximateAdults(primary.people, locale),
         basis: `${first}–${year}`, quote: `${title} · ${scope} · ${first}–${year} · ${group} · ${number} (${year})`,
         series: { kind: 'timeline', points } };

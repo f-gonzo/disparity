@@ -30,7 +30,7 @@ export default function ShareButton(props: ShareProps) {
 }
 
 const kinds = ['story', 'poster', 'wide', 'motion'] as const;
-const ratios = { story: '9:16', poster: '4:5', wide: '1.91:1', motion: '9:16 · 6s' } as const;
+const ratios = { story: '9:16', poster: '4:5', wide: '1.91:1', motion: '9:16 · 15s' } as const;
 
 function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -43,7 +43,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const link = new URL(path, window.location.origin).href;
   const [ready, setReady] = useState<{ art: Artwork; picture?: ArtworkPicture } | null>(null);
   const [kind, setKind] = useState<ExportKind>('story');
-  const [artStyle, setArtStyle] = useState<ArtworkStyle>('frontpage');
+  const [artStyle, setArtStyle] = useState<ArtworkStyle>('field');
   const [replay, setReplay] = useState(0);
   const [media, setMedia] = useState<Partial<Record<Variant, MediaFile>>>({});
   const [message, setMessage] = useState('');
@@ -56,6 +56,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const previewHeight = Math.round(previewWidth / dimensions.width * dimensions.height);
   const variant = `${artStyle}-${kind}` as const;
   const asset = media[variant];
+  const templates = ARTWORK_STYLES.filter(option => option === 'field' || (option === 'map' ? ready?.art.map : ready?.art.counts));
   const fileType = kind === 'motion' ? 'MP4' : 'PNG';
 
   useEffect(() => {
@@ -66,7 +67,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
 
     async function load() {
       try {
-        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=4', { signal: abort.signal });
+        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=5', { signal: abort.signal });
         if (!response.ok) throw new Error('Share report is unavailable.');
         const art: Artwork = await response.json();
         const { loadArtwork } = await import('@/lib/share-browser');
@@ -194,10 +195,10 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
             <div className={styles.styleGroup} role="group" aria-label={copy.design}>
               <p>{copy.design}</p>
               <div className={styles.styleOptions}>
-                {ARTWORK_STYLES.map(option => (
+                {templates.map(option => (
                   <button key={option} type="button" data-style={option} aria-pressed={artStyle === option} disabled={busy}
                     onClick={() => { setArtStyle(option); setReplay(0); setMessage(''); }}>
-                    <i aria-hidden="true" />{copy[option]}
+                    <i aria-hidden="true" />{option === 'field' && ready?.art.series ? copy.topicChart : copy[option]}
                   </button>
                 ))}
               </div>
@@ -256,7 +257,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
 const labels = {
   en: {
     share: 'Share', title: 'Share this view', close: 'Close sharing', preview: 'Share artwork preview',
-    design: 'Design', field: 'Population grid', scale: 'Unequal scale', frontpage: 'Front page',
+    design: 'Design', field: 'Population grid', map: 'Wealth map', crowd: 'Crowd zoom', topicChart: 'Data graphic',
     loading: 'Loading preview…', unavailable: 'This view is unavailable.', format: 'Export format',
     story: 'Story', poster: 'Feed poster', wide: 'Wide card', motion: 'Motion',
     create: 'Create', download: 'Download', link: 'Link to this view', copy: 'Copy link',
@@ -267,7 +268,7 @@ const labels = {
   },
   it: {
     share: 'Condividi', title: 'Condividi questa vista', close: 'Chiudi condivisione', preview: 'Anteprima del contenuto',
-    design: 'Stile', field: 'Griglia', scale: 'Proporzioni', frontpage: 'Prima pagina',
+    design: 'Stile', field: 'Griglia dei gruppi', map: 'Mappa della ricchezza', crowd: 'Zoom sulla folla', topicChart: 'Grafico dei dati',
     loading: 'Caricamento anteprima…', unavailable: 'Questa vista non è disponibile.', format: 'Formato di esportazione',
     story: 'Story', poster: 'Poster per il feed', wide: 'Card orizzontale', motion: 'Video',
     create: 'Crea', download: 'Scarica', link: 'Link a questa vista', copy: 'Copia link',

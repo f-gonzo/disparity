@@ -8,3 +8,22 @@ export const territoryAnchors: Record<string, [number, number]> = {
   SI: [14.5, 46.05], ES: [-3.7, 40.42], SE: [18.07, 59.33], US: [-96, 39],
 };
 
+export const territoryCodesByNumericId: Record<string, string> = {
+  '036': 'AU', '352': 'IS', '554': 'NZ', '578': 'NO', '756': 'CH', '826': 'GB', '124': 'CA', '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
+  '208': 'DK', '233': 'EE', '246': 'FI', '250': 'FR', '276': 'DE', '300': 'GR',
+  '348': 'HU', '372': 'IE', '380': 'IT', '428': 'LV', '440': 'LT', '442': 'LU',
+  '470': 'MT', '528': 'NL', '616': 'PL', '620': 'PT', '642': 'RO', '703': 'SK',
+  '705': 'SI', '724': 'ES', '752': 'SE', '840': 'US',
+};
+
+export const PALETTE = ['#725349', '#98634f', '#b46b52', '#e28663', '#ff6846'];
+export const NO_DATA = '#363439';
+export const GRID = '#796860';
+export const OUTLINE = '#8f7569';
+export const HIGHLIGHT = '#ffdac6';
+
+export function mapThresholds(metric: 'top01' | 'top1', equivalence: boolean) {
+  if (equivalence) return metric === 'top01' ? [50, 65, 75, 85] : [65, 75, 85, 95];
+  return metric === 'top01' ? [5, 10, 15, 20] : [15, 20, 25, 30];
+}
+

@@ -9,7 +9,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   const { id } = await params;
   const artwork = resolveArtwork(id);
   if (!artwork) return new Response(null, { status: 404 });
-  const style = readArtworkStyle(new URL(request.url).searchParams.get('style')) ?? 'frontpage';
+  const style = readArtworkStyle(new URL(request.url).searchParams.get('style')) ?? 'field';
   const image = await renderArtworkPng(artwork, 'wide', style);
 
   return new Response(image, { headers: { 'Content-Type': 'image/png', 'Cache-Control': shareCacheControl } });

@@ -1,15 +1,14 @@
 import type { Artwork } from './share-artwork';
 import {
-  ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, SERIF_FONT, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT,
+  ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT,
   VIDEO_FPS, VIDEO_SECONDS, VIDEO_BITRATE, VIDEO_MAX_BYTES, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle,
 } from './share-story';
 
 export async function loadArtwork(art: Artwork): Promise<ArtworkPicture | undefined> {
   const picture = art.portrait ? new Image() : null;
   if (picture) picture.src = '/portraits/' + art.portrait!.id + '.jpg';
-  const [, , , decoded] = await Promise.allSettled([
+  const [, , decoded] = await Promise.allSettled([
     document.fonts.load('800 64px "' + DISPLAY_FONT + '"'),
-    document.fonts.load('400 24px "' + SERIF_FONT + '"'),
     document.fonts.load('700 24px "' + STORY_FONT + '"'),
     picture?.decode(),
   ]);
@@ -47,7 +46,7 @@ export async function makeVideo(
 
   signal.throwIfAborted();
   onProgress(null);
-  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=5&style=' + style, { signal });
+  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=6&style=' + style, { signal });
   if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
     throw new Error('Video export is unavailable.');
   }

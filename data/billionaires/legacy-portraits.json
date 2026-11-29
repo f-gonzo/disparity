@@ -1,0 +1,68 @@
+{
+  "musk": {
+    "author": "Trevor Cokley / U.S. Air Force",
+    "source": "https://commons.wikimedia.org/wiki/File:Elon_Musk_April_2022.jpg",
+    "license": "Public domain",
+    "licenseUrl": ""
+  },
+  "bezos": {
+    "author": "Adrian Cadiz / U.S. Department of Defense",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeff_Bezos_2016_(cropped).jpg",
+    "license": "Public domain",
+    "licenseUrl": ""
+  },
+  "page": {
+    "author": "Stansfield PL",
+    "source": "https://commons.wikimedia.org/wiki/File:Larry_Page_in_the_European_Parliament,_17.06.2009_(cropped).jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "dell": {
+    "author": "Village Global",
+    "source": "https://commons.wikimedia.org/wiki/File:Michael_Dell_(52548152888)_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "brin": {
+    "author": "Steve Jurvetson",
+    "source": "https://commons.wikimedia.org/wiki/File:Sergey_Brin_Ted_2010_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "zuckerberg": {
+    "author": "Anthony Quintano",
+    "source": "https://commons.wikimedia.org/wiki/File:Mark_Zuckerberg_2019_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "ellison": {
+    "author": "Oracle PR / Hartmann Studios",
+    "source": "https://commons.wikimedia.org/wiki/File:Larry_Ellison_2016.png",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "arnault": {
+    "author": "Jérémy Barande / École polytechnique Université Paris-Saclay",
+    "source": "https://commons.wikimedia.org/wiki/File:Bernard_Arnault_(2)_-_2017_(cropped).jpg",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/"
+  },
+  "buffett": {
+    "author": "U.S. International Trade Administration",
+    "source": "https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg",
+    "license": "Public domain",
+    "licenseUrl": ""
+  },
+  "ballmer": {
+    "author": "Eric Garcetti",
+    "source": "https://commons.wikimedia.org/wiki/File:Steve_Ballmer_2014.jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  },
+  "gates": {
+    "author": "Simon Dawson / No. 10 Downing Street",
+    "source": "https://commons.wikimedia.org/wiki/File:Bill_Gates_in_2023_MSC_summit_(52695822752)_(cropped).jpg",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0/"
+  }
+}

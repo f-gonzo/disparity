@@ -12,6 +12,25 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await expect(page.getByRole("tab", { name: "Billionaires" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel").getByRole("link", { name: "Elon Musk" })).toBeVisible();
   await expect(page.getByText("≈ 5.49M adults")).toBeVisible();
+  const figure = page.getByRole("complementary", { name: "Wealth equivalence" });
+  const initialHeight = (await figure.boundingBox())!.height;
+  for (const name of ["Ranking", "Breakdown", "Billionaires"]) {
+    await page.getByRole("tab", { name }).click();
+    expect((await figure.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
+  }
+  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+  await expect(page.getByRole("slider")).toBeVisible();
+  await expect(figure.getByRole("slider")).toHaveCount(0);
+  expect((await figure.boundingBox())!.height).toBeCloseTo(initialHeight, 1);
+  await page.getByRole("button", { name: "Timeline", exact: true }).click();
+
+  const country = await request.get("/api/country", { headers: { "x-vercel-ip-country": "AU" } });
+  expect(await country.json()).toEqual({ country: "AU" });
+  await page.route("**/api/country", route => route.fulfill({ json: { country: "AU" } }));
+  await page.getByRole("button", { name: "Your country" }).click();
+  await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("AU");
+  await page.getByRole("button", { name: "Back to world" }).click();
+  await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
   await page.getByRole("tab", { name: "Billionaires" }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Ranking" })).toHaveAttribute("aria-selected", "true");
   const rankingLink = page.getByRole("button", { name: "Full ranking" });
@@ -49,7 +68,9 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await page.getByRole("button", { name: "Full breakdown" }).click();
   const breakdown = page.getByRole("dialog", { name: "Who owns what?" });
   await expect(breakdown.getByRole("listitem")).toHaveCount(3);
-  await expect(breakdown.getByText("Poorest 50%", { exact: true })).toBeVisible();
+  const poorest = breakdown.getByRole("listitem").filter({ hasText: /^Poorest/ });
+  await expect(poorest).toContainText("Share of adults");
+  await expect(poorest).toContainText("Share of net wealth");
   await breakdown.getByRole("button", { name: "Close panel" }).click();
   await page.getByRole("button", { name: "Top 1%", exact: true }).click();
   await page.getByRole("button", { name: "Share", exact: true }).click();
@@ -57,7 +78,7 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   const dialog = page.getByRole("dialog", { name: "Share this view" });
   const link = new URL(await dialog.getByRole("textbox", { name: "Link to this view" }).inputValue());
   expect(link.pathname).toMatch(/^\/s\/1\.en\.[^.]+\.US\._\.\d{4}\.top1$/);
-  for (const [design, format, width, height] of [["Population grid", "Story", 1080, 1920], ["Unequal scale", "Feed poster", 1080, 1350], ["Front page", "Wide card", 1200, 630]] as const) {
+  for (const [design, format, width, height] of [["Population grid", "Story", 1080, 1920], ["Wealth map", "Feed poster", 1080, 1350], ["Crowd zoom", "Wide card", 1200, 630]] as const) {
     await dialog.getByRole("button", { name: design }).click();
     await dialog.getByRole("button", { name: new RegExp(format) }).click();
     await dialog.getByRole("button", { name: "Create PNG" }).click();
@@ -90,12 +111,16 @@ test("keeps older shared pairs readable and makes a playable MP4", async ({ page
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
-  const media = await request.get(`/api/share/${id}/video?design=5&style=scale`, { timeout: 50_000 });
+  const media = await request.get(`/api/share/${id}/video?design=6&style=crowd`, { timeout: 50_000 });
   expect(media.ok(), media.ok() ? undefined : await media.text()).toBe(true);
   expect(media.headers()["content-type"]).toContain("video/mp4");
   const bytes = await media.body();
   expect(bytes.subarray(4, 8).toString()).toBe("ftyp");
   expect(bytes.length).toBeLessThan(3_500_000);
+  const header = bytes.indexOf("mvhd") + 4;
+  expect(header).toBeGreaterThan(4);
+  expect(bytes[header]).toBe(0);
+  expect(bytes.readUInt32BE(header + 16) / bytes.readUInt32BE(header + 12)).toBe(15);
 });
 
 test("reveals the Italian timeline on demand and changes the year", async ({ page }) => {
@@ -158,7 +183,7 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=5$/);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=6$/);
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {

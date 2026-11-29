@@ -39,11 +39,16 @@ interface MapStageProps extends Omit<MapRendererProps, 'onHover' | 'camera'> {
 export default function MapStage({ snapshot, language, metric, year, equivalence, viewRevision, onReset, onPick, ...renderProps }: MapStageProps) {
   const [enhanced, setEnhanced] = useState(false);
   const [render3D, setRender3D] = useState(false);
+  const [tourPreference, setTourPreference] = useState<boolean>();
+  const [manualPause, setManualPause] = useState<number>();
+  const canTour = renderProps.selected === 'WO' && !renderProps.comparison;
+  const touring = canTour && manualPause !== viewRevision && (tourPreference ?? !renderProps.reduceMotion);
+  const pauseTour = useCallback(() => setManualPause(viewRevision), [viewRevision]);
   const [hover, setHover] = useState<string | null>(null);
   const clearHover = useCallback(() => setHover(null), []);
   const instructions = useId();
   const surface = useRef<HTMLDivElement>(null);
-  const gestures = useMapGestures(surface, renderProps.focus, viewRevision, clearHover, onReset);
+  const gestures = useMapGestures(surface, renderProps.focus, viewRevision, clearHover, onReset, touring, pauseTour);
   const it = language === 'it';
   const label = metric === 'top01' ? (it ? 'Top 0,1%' : 'Top 0.1%') : 'Top 1%';
   const hoveredRow = hover === null ? undefined : snapshot.territories[hover]?.find(row => row.year === year);
@@ -84,9 +89,9 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
         onPointerUpCapture={gestures.end} onPointerCancel={gestures.end} onLostPointerCapture={gestures.end}
         onPointerLeave={event => { clearHover(); if (!event.currentTarget.hasPointerCapture(event.pointerId)) gestures.end(event); }}
         onClickCapture={gestures.click} onKeyDown={gestures.keyboard}>
-        <div className={styles.mapLayer} hidden={enhanced}>
+        {!enhanced && <div className={styles.mapLayer}>
           <Map2D {...renderProps} camera={gestures.camera} onHover={gestures.dragging ? clearHover : setHover} onPick={pickAvailable} />
-        </div>
+        </div>}
         {render3D && (
           <div className={styles.mapLayer} style={{ opacity: enhanced ? 1 : 0, pointerEvents: enhanced ? 'auto' : 'none' }}>
             <MapBoundary onError={disableWebGL}>
@@ -100,11 +105,17 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
       </div>
 
       <div className={styles.mapTools}>
-        <button type="button" onClick={() => gestures.move(0, 0, 1.3, undefined, false)} disabled={gestures.camera.zoom >= maximumZoom} aria-label={it ? 'Ingrandisci la mappa' : 'Zoom in'} title={it ? 'Ingrandisci' : 'Zoom in'}>+</button>
-        <button type="button" onClick={() => gestures.move(0, 0, 1 / 1.3, undefined, false)} disabled={gestures.camera.zoom <= minimumZoom} aria-label={it ? 'Riduci la mappa' : 'Zoom out'} title={it ? 'Riduci' : 'Zoom out'}>−</button>
+        <button type="button" onClick={() => gestures.move(0, 0, 1.3, undefined, false)} disabled={gestures.camera.zoom * gestures.magnification >= maximumZoom - .0001} aria-label={it ? 'Ingrandisci la mappa' : 'Zoom in'} title={it ? 'Ingrandisci' : 'Zoom in'}>+</button>
+        <button type="button" onClick={() => gestures.move(0, 0, 1 / 1.3, undefined, false)} disabled={gestures.camera.zoom * gestures.magnification <= minimumZoom + .0001} aria-label={it ? 'Riduci la mappa' : 'Zoom out'} title={it ? 'Riduci' : 'Zoom out'}>−</button>
         <button type="button" onClick={onReset} aria-label={it ? 'Torna alla vista atlantica' : 'Reset Atlantic view'} title={it ? 'Torna alla vista atlantica' : 'Reset Atlantic view'}>
           <span className={styles.resetIcon} aria-hidden="true" />
         </button>
+        {canTour && <button type="button" className={styles.tourButton}
+          onClick={() => { clearHover(); setManualPause(undefined); setTourPreference(!touring); }}
+          aria-label={touring ? (it ? 'Metti in pausa il tour' : 'Pause world tour') : (it ? 'Avvia il tour' : 'Play world tour')}>
+          <span className={touring ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
+          <span>Tour</span>
+        </button>}
       </div>
 
       {hover && (

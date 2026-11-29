@@ -3,8 +3,7 @@ import type { NextConfig } from "next";
 const shareArtworkFiles = [
   "./public/fonts/barlow-condensed-800.ttf",
   "./public/portraits/*.jpg",
-  "./node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
-  "./node_modules/.pnpm/@fontsource+instrument-serif@*/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2",
+  "./public/portraits/archive/*.jpg",
   "./node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
   "./node_modules/.pnpm/@fontsource-variable+manrope@*/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
 ];

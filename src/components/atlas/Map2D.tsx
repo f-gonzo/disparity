@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type MouseEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, type MouseEvent } from 'react';
 import {
   GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, cameraView, graticule, mapCountries, smoothView,
   type MapRendererProps, type View,
@@ -14,6 +14,9 @@ export default function Map2D(props: MapRendererProps) {
   const shapes = useRef<CountryShape[]>([]);
   const current = useRef<View | null>(null);
   const gridShape = useRef<Path2D>(null);
+  const refresh = useRef<(() => void) | null>(null);
+  const viewTarget = useEffectEvent((width: number, height: number) => cameraView(width, height, focus, camera));
+  const drawSettings = useEffectEvent(() => ({ colors, selected, comparison, immediate: reduceMotion || camera.direct }));
 
   useEffect(() => {
     const element = canvas.current;
@@ -53,8 +56,9 @@ export default function Map2D(props: MapRendererProps) {
 
     function draw(time: number) {
       if (!ctx || !element) return;
+      const { colors, selected, comparison, immediate } = drawSettings();
       const before = current.current ?? target;
-      const moving = !reduceMotion && !camera.direct && !atView(before, target);
+      const moving = !immediate && !atView(before, target);
       const view = moving ? smoothView(before, target, Math.min((time - previousTime) / 1000, 0.05)) : target;
       current.current = view;
       previousTime = time;
@@ -95,20 +99,28 @@ export default function Map2D(props: MapRendererProps) {
       const nextHeight = Math.round(height * pixelRatio);
       if (element.width !== nextWidth) element.width = nextWidth;
       if (element.height !== nextHeight) element.height = nextHeight;
-      target = cameraView(width, height, focus, camera);
+      refreshFrame();
+    }
+
+    function refreshFrame() {
+      target = viewTarget(width, height);
       cancelAnimationFrame(frame);
       previousTime = performance.now();
       frame = requestAnimationFrame(draw);
     }
 
+    refresh.current = refreshFrame;
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
+      refresh.current = null;
     };
-  }, [colors, focus, selected, comparison, reduceMotion, camera]);
+  }, []);
+
+  useEffect(() => { refresh.current?.(); }, [colors, focus, selected, comparison, reduceMotion, camera]);
 
   function codeAt(event: MouseEvent<HTMLCanvasElement>) {
     const target = event.currentTarget;

@@ -4,7 +4,7 @@ import { readArtworkStyle } from '@/lib/share-story';
 import { renderMp4 } from '@/lib/share-video';
 
 export const runtime = 'nodejs';
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const maxParallel = 1;
 const perMinute = 4;

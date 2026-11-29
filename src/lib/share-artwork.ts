@@ -1,6 +1,7 @@
 import { directoryProfilePath, directoryWorth, type BillionaireRow } from './billionaires';
-import { approximateAdults, formatAdultCount, formatShare, richestFraction, territoryName, type Locale } from './contracts';
+import { approximateAdults, formatAdultCount, formatShare, richestFraction, territoryName, type Locale, type WealthSnapshot } from './contracts';
 import { archiveEquivalent, fortuneAmount, fortuneDate, fortuneEdition, fortunePath, fortunePercent, wealthEquivalent, type FortuneView } from './fortunes';
+import { mapThresholds } from './geography';
 import { metricLabel, shareCopy, type ShareReport } from './share-model';
 
 export type ArtworkSeries =
@@ -22,6 +23,8 @@ export type Artwork = {
   basis: string;
   population: boolean;
   estimated?: boolean;
+  counts?: { rich: number; poor: number };
+  map?: { values: Record<string, number>; stops: number[]; label: string };
   benchmark?: { label: string; fraction: number; relation?: '>' };
   comparison?: { title: string; number: string; people?: string };
   territory?: string;
@@ -29,7 +32,7 @@ export type Artwork = {
   portrait?: { id: string; credit: string };
 };
 
-export function atlasArtwork(report: ShareReport): Artwork {
+export function atlasArtwork(report: ShareReport, snapshot?: WealthSnapshot): Artwork {
   const { state, primary, comparison, source, domain } = report;
   const { locale, year } = state;
   const it = locale === 'it';
@@ -45,12 +48,20 @@ export function atlasArtwork(report: ShareReport): Artwork {
   const detail = [people, richest && population ? (it ? `top: ≈ ${richest} adulti` : `richest group: ≈ ${richest} adults`) : '', overlap ? (it ? 'Fasce sovrapposte' : 'Groups overlap') : ''].filter(Boolean).join(' · ');
   const mark = (name: string, estimated: boolean) => estimated ? name + copy.estimateMarker : name;
   const note = primary.estimated || comparison?.estimated ? ' · ' + copy.estimateMarker + ' ' + copy.estimated : '';
+  const map = snapshot ? Object.fromEntries(Object.entries(snapshot.territories).flatMap(([code, rows]) => {
+    const observation = rows.find(row => row.year === year);
+    const amount = population ? observation?.equivalent?.[state.metric] : (observation?.[state.metric] ?? NaN) * 100;
+    return amount != null && Number.isFinite(amount) ? [[code, amount]] : [];
+  })) : { [state.territory]: value * 100 };
   return {
     locale, title: primary.name, territory: state.territory, number, caption, domain, population, fill: value, estimated: primary.estimated,
     subject: population
       ? (it ? `Il ${group} ha la stessa ricchezza del` : `The richest ${group.split(' ')[1]} have as much net wealth as`)
       : group,
     detail,
+    counts: population && primary.people != null && primary.richest != null ? { rich: primary.richest, poor: primary.people } : undefined,
+    map: { values: map, stops: mapThresholds(state.metric, population),
+      label: population ? (it ? '% degli adulti più poveri' : '% of poorest adults') : (it ? 'Quota di patrimonio netto' : 'Share of net wealth') },
     benchmark: population ? { label: group, fraction: richestFraction(state.metric) } : undefined,
     basis: String(year),
     source: `${source} · ${year}${note}`,
@@ -66,15 +77,6 @@ export function atlasArtwork(report: ShareReport): Artwork {
   };
 }
 
-const archiveCredits: Record<string, string> = {
-  zuckerberg: 'Anthony Quintano · CC BY 2.0',
-  ellison: 'Oracle PR / Hartmann Studios · CC BY 2.0',
-  arnault: 'Jérémy Barande / École polytechnique · CC BY-SA 2.0',
-  buffett: 'U.S. International Trade Administration · Public domain',
-  ballmer: 'Eric Garcetti · CC BY 2.0',
-  gates: 'Simon Dawson / No. 10 Downing Street · CC BY 2.0',
-};
-
 export function archiveShareId(entry: BillionaireRow, locale: Locale, territory: string) {
   return `archive-2025.${locale}.${entry.id}.${territory}`;
 }
@@ -86,8 +88,7 @@ export function archiveSharePath(id: string, locale: Locale, territory: string) 
 export function archiveArtwork(entry: BillionaireRow, locale: Locale, territory: string, domain: string) {
   const result = archiveEquivalent(entry.millions, territory);
   if (!result) return null;
-  const photo = fortuneEdition('2026-11').people.find(person => person.id === entry.portrait)?.photo;
-  const credit = photo ? photo.author + ' · ' + photo.license : archiveCredits[entry.portrait];
+  const credit = entry.photo ? entry.photo.author + ' · ' + entry.photo.license : undefined;
   return personArtwork(result, locale, territory, domain, entry.name, directoryWorth(entry.millions, locale),
     'Gapminder 2025 · WID 2024 · CPI-U', locale === 'it' ? '2025 · USD costanti del 2021' : '2025 · constant 2021 USD',
     entry.portrait && credit ? { id: entry.portrait, credit } : undefined);
@@ -122,6 +123,9 @@ function personArtwork(result: NonNullable<ReturnType<typeof wealthEquivalent>>,
   return {
     locale, domain, title, territory, number, caption, detail, quote, source, portrait, population: true, fill: result.percentile / 100,
     subject: result.exceedsTotal ? (it ? 'Più del patrimonio netto del' : 'More than the combined net wealth of') : subject,
+    counts: { rich: 1, poor: result.count },
+    map: { values: { [territory]: result.percentile }, stops: [20, 40, 60, 80],
+      label: territory === 'WO' ? (it ? 'Confronto mondiale' : 'Worldwide comparison') : (it ? '% degli adulti più poveri' : '% of poorest adults') },
     benchmark: {
       label: it ? '1 persona' : '1 person',
       fraction: result.percentile / (result.count * 100),
