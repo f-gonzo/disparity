@@ -9,6 +9,7 @@ import { archiveEquivalent, FORTUNES, fortuneCount, fortunePath, fortunePercent 
 import ShareButton from '@/components/share/ShareButton';
 import { archiveShareId, archiveSharePath } from '@/lib/share-artwork';
 import atlas from '@/components/atlas/atlas.module.css';
+import CompanyControl from './CompanyControl';
 import styles from './profile.module.css';
 
 export default function DirectoryFortune({ entry, locale, initialScope }: { entry: BillionaireRow; locale: Locale; initialScope: string }) {
@@ -65,13 +66,22 @@ export default function DirectoryFortune({ entry, locale, initialScope }: { entr
           <div><dt>{it ? 'Origine della ricchezza' : 'Source of wealth'}</dt><dd>{entry.business || '—'}</dd></div>
           <div><dt>{it ? 'Posizione nel 2025' : '2025 rank'}</dt><dd>{new Intl.NumberFormat(locale).format(entry.rank)}</dd></div>
           {entry.industry && <div><dt>{it ? 'Settore' : 'Industry'}</dt><dd>{entry.industry}</dd></div>}
-          {entry.company && entry.company !== entry.business && <div><dt>{it ? 'Azienda' : 'Company'}</dt><dd>{entry.company}</dd></div>}
+          {entry.company && <div><dt>{it ? 'Azienda associata' : 'Associated company'}</dt><dd>{entry.company}</dd></div>}
         </dl>
+        <CompanyControl companies={entry.companies} locale={locale} />
         <details className={atlas.profileMethod}>
-          <summary>{it ? 'Come calcoliamo l’equivalenza' : 'How we calculate the comparison'}</summary>
+          <summary>{it ? 'Metodo, fonti e foto' : 'Method, sources and photo'}</summary>
           <p>{it
             ? 'Riesprimiamo il patrimonio in dollari del 2024 usando l’indice CPI-U. Sommiamo il patrimonio netto della popolazione adulta WID, debiti inclusi, dai più poveri fino al punto di equivalenza stimato.'
             : 'We express the fortune in 2024 US dollars using CPI-U. Then we add adults’ net wealth, including debts, from the bottom of the WID distribution to the estimated crossing point.'}</p>
+          {entry.photo && <p>
+            {it ? 'Foto' : 'Photo'} <a href={entry.photo.source}>{entry.photo.author}</a> · {entry.photo.licenseUrl
+              ? <a href={entry.photo.licenseUrl}>{entry.photo.license}</a> : entry.photo.license}
+            {it ? ' · Ridimensionata, ritaglio in pagina.' : ' · Resized, cropped in the interface.'}
+          </p>}
+          {!entry.portrait && <p><a href={'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(entry.name) + '&title=Special:MediaSearch&type=image'}>
+            {it ? 'Cerca un ritratto su Wikimedia Commons' : 'Look for a portrait on Wikimedia Commons'} ↗
+          </a></p>}
         </details>
         {featured && (
           <Link href={fortunePath({ person: featured, edition: FORTUNES.edition, locale, territory })}>

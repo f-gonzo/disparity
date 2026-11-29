@@ -126,8 +126,6 @@
 .styleOptions button:hover:not(:disabled) { background: #7546375d; }
 .styleOptions button:disabled { opacity: .6; cursor: default; }
 .styleOptions i { display: block; width: 24px; height: 13px; border: 1px solid #c29a81; border-radius: 2px; background: repeating-linear-gradient(90deg, #e16845 0 3px, #282027 3px 5px); }
-.styleOptions [data-style='scale'] i { background: linear-gradient(90deg, #cddd93 0 72%, #496756 72%); }
-.styleOptions [data-style='frontpage'] i { background: linear-gradient(90deg, #aa3d41 0 4px, #f0dac5 4px); }
 @media (max-width: 550px) {
   .preview canvas { max-height: min(31dvh, 260px); }
 }
@@ -135,3 +133,7 @@
 .trigger[data-compact] { min-height: 34px; padding-inline: 9px; gap: 5px; color: #ffd4c4; border: 1px solid #e1a38e55; background: #f3b29d14; font-size: .67rem; }
 .trigger[data-compact]:hover:not(:disabled) { color: #201619; }
 .trigger[data-compact]:focus-visible { outline-color: #ffa68b; }
+
+.styleOptions i { background: radial-gradient(#fe7858 1px, transparent 1.3px) 0 0 / 4px 4px, #302329; }
+.styleOptions [data-style='map'] i { background: linear-gradient(120deg, #583d34 30%, #d17758 30% 65%, #ff6946 65%); }
+.styleOptions [data-style='crowd'] i { background: linear-gradient(90deg, #fe6946 0 3px, transparent 3px), radial-gradient(#f0d3c1 1px, transparent 1.3px) 0 0 / 4px 4px, #302329; }

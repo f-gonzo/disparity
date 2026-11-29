@@ -1,27 +1,26 @@
-function smoothProgress(time: number, start: number, end: number) {
+export function smoothProgress(time: number, start: number, end: number) {
   const progress = Math.min(1, Math.max(0, (time - start) / (end - start)));
   return progress * progress * (3 - 2 * progress);
 }
 
-export function shareMotion(time: number): { anchor: number; sweep: number; result: number; proof: number } {
+export function shareMotion(time: number) {
   const seconds = Number.isNaN(time) ? 0 : time;
 
   return {
-    anchor: smoothProgress(seconds, 0.25, 0.9),
-    sweep: smoothProgress(seconds, 0.65, 2.2),
-    result: smoothProgress(seconds, 1.7, 2.45),
-    proof: smoothProgress(seconds, 2.25, 3.15),
+    anchor: smoothProgress(seconds, .4, 1.5),
+    sweep: smoothProgress(seconds, 2.3, 8.5),
+    result: smoothProgress(seconds, 5.1, 7.4),
+    proof: smoothProgress(seconds, 8, 9.6),
   };
 }
 
 export function shareTypography(time: number) {
   return {
-    logo: smoothProgress(time, 0, .66),
-    dot: smoothProgress(time, .27, .78),
-    map: smoothProgress(time, 0, 2.05),
-    title: smoothProgress(time, .13, .81),
-    subject: smoothProgress(time, .38, 1.07),
-    counts: smoothProgress(time, 1.65, 2.55),
-    action: smoothProgress(time, 2.34, 3.05),
+    logo: smoothProgress(time, 0, .8),
+    dot: smoothProgress(time, .38, .96),
+    title: smoothProgress(time, .30, 1.30),
+    subject: smoothProgress(time, .8, 2.0),
+    counts: smoothProgress(time, 7.2, 8.6),
+    action: smoothProgress(time, 9.1, 10.3),
   };
 }

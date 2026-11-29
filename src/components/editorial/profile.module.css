@@ -13,3 +13,11 @@
   .archiveDetails dl { grid-template-columns: 1fr; }
   .archiveDetails dl div { padding: 9px 10px; }
 }
+.controlSection { margin-top: 1.35rem; border-block: 1px solid #d8ab8e47; padding: .9rem 0; }
+.controlSection p { margin: 0 0 .6rem; color: #e2b9a4; font: 700 .65rem var(--font-mono); text-transform: uppercase; letter-spacing: .08em; }
+.controlSection ul { margin: 0; padding: 0; list-style: none; }
+.controlSection li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; color: #f2dfd1; }
+.controlSection li + li { margin-top: 8px; }
+.controlSection strong { font-size: .91rem; }
+.controlSection small { grid-row: 2; color: #d5bbac; font-size: .74rem; }
+.controlSection a { grid-area: 1 / 2 / 3; color: #ff9d81; font-size: .70rem; text-underline-offset: 3px; }

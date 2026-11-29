@@ -70,6 +70,10 @@ Additional photographs in the directory are resized and displayed in monochrome,
 | Steve Ballmer | [Eric Garcetti](https://commons.wikimedia.org/wiki/File:Steve_Ballmer_2014.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 | Bill Gates | [Simon Dawson / No. 10 Downing Street](https://commons.wikimedia.org/wiki/File:Bill_Gates_in_2023_MSC_summit_(52695822752)_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
+The full directory is searched for matching human biographies with an explicit Wikidata portrait. The [portrait manifest](../data/billionaires/portraits.json) records the source file, license, creator and Wikidata identifier for each new image sourced from [Wikimedia Commons](https://commons.wikimedia.org/). Candidates can be refreshed with `python3 scripts/find-billionaire-portraits.py /tmp/disparity-portrait-candidates.json`. Verify the person and file against the archive entry, check the reuse terms on Commons, and add the JPG under `public/portraits/archive/` together with the manifest entry. Directory profiles link to the original image and license. When a profile has no portrait, its source panel includes a Commons search.
+
+The [company control records](../data/billionaires/company-control.json) cite issuer disclosures and their dates. Profile cards distinguish voting control held individually or jointly, through a family group, or via affiliated entities. Gapminder's company field describes an association with the source of wealth.
+
 The lead scan effect uses the existing Trevor Cokley photograph listed above. Barlow Condensed is provided under the [SIL Open Font License](../public/fonts/barlow-condensed-OFL.txt).
 
 ## Equivalent wealth in the atlas

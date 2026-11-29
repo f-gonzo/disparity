@@ -1,0 +1,26 @@
+{
+  "elon_musk": [
+    { "name": "SpaceX", "basis": "majority", "date": "2026-06", "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026042639/spaceexplorationtechnologi.htm" }
+  ],
+  "mark_zuckerberg": [
+    { "name": "Meta Platforms", "basis": "majority", "votes": 0.608, "date": "2026-04", "url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026025532/meta-20260416.htm" }
+  ],
+  "larry_page": [
+    { "name": "Alphabet", "basis": "joint", "votes": 0.527, "date": "2025-12", "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm" }
+  ],
+  "sergey_brin": [
+    { "name": "Alphabet", "basis": "joint", "votes": 0.527, "date": "2025-12", "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/goog-20251231.htm" }
+  ],
+  "michael_dell": [
+    { "name": "Dell Technologies", "basis": "majority", "date": "2026-05", "url": "https://www.sec.gov/Archives/edgar/data/1571996/000119312526226734/d132444ddef14a.htm" }
+  ],
+  "bernard_arnault": [
+    { "name": "LVMH", "basis": "family", "votes": 0.6589, "date": "2025-12", "url": "https://ddd.uab.cat/pub/infanu/30082/iaLVMHa2025ieng.pdf" }
+  ],
+  "amancio_ortega": [
+    { "name": "Inditex", "basis": "majority", "votes": 0.59294, "date": "2026-01", "url": "https://www.inditex.com/itxcomweb/api/media/bc056846-807b-4924-b11c-c85797226a7f/IAGC2025_ENG.pdf?t=1774370451776" }
+  ],
+  "thomas_peterffy": [
+    { "name": "Interactive Brokers", "basis": "affiliates", "votes": 0.737, "date": "2025-12", "url": "https://www.sec.gov/Archives/edgar/data/1381197/000138119726000062/ibkr-20251231.htm" }
+  ]
+}

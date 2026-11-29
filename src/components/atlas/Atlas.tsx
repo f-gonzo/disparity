@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import ShareButton from '@/components/share/ShareButton';
 import Filings from '@/components/Filings';
 import Image from 'next/image';
@@ -17,6 +17,7 @@ import {
   type WealthObservation, type WealthSnapshot,
 } from '@/lib/contracts';
 import MapStage from './MapStage';
+import AtlasTimeline from './AtlasTimeline';
 import { colorsForYear } from './geometry';
 import styles from './atlas.module.css';
 
@@ -57,33 +58,43 @@ type AtlasTab = typeof tabs[number];
 
 type AtlasPanel = 'distribution' | 'ranking' | 'fortunes' | 'filings' | 'methodology';
 
-function Countries({ locale, value, territories, onChange }: {
-  locale: Locale; value: string; territories: string[]; onChange: (value: string) => void;
+function Countries({ locale, value, territories, locating, locationMessage, onChange, onLocate }: {
+  locale: Locale; value: string; territories: string[]; locating: boolean; locationMessage: string;
+  onChange: (value: string) => void; onLocate: () => void;
 }) {
+  const it = locale === 'it';
+  const world = value === 'WO';
   const options = territories.filter(code => !['WO', 'US', 'CA'].includes(code))
     .map(code => [code, territoryName(code, locale)] as const)
     .sort((first, second) => first[1].localeCompare(second[1], locale));
 
   return (
-    <label className={styles.filter}>
-      <span>{locale === 'it' ? 'Territorio' : 'Territory'}</span>
-      <select value={value} onChange={event => onChange(event.target.value)}>
-        <option value="WO">{territoryName('WO', locale)}</option>
-        <option value="US">{territoryName('US', locale)}</option>
-        {territories.includes('CA') && <option value="CA">{territoryName('CA', locale)}</option>}
-        {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-      </select>
-    </label>
+    <div className={styles.countryControls}>
+      <label className={styles.filter}>
+        <span>{it ? 'Territorio' : 'Territory'}</span>
+        <select value={value} onChange={event => onChange(event.target.value)}>
+          <option value="WO">{territoryName('WO', locale)}</option>
+          <option value="US">{territoryName('US', locale)}</option>
+          {territories.includes('CA') && <option value="CA">{territoryName('CA', locale)}</option>}
+          {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+        </select>
+      </label>
+      <button className={styles.locate} type="button" onClick={onLocate} disabled={locating} aria-busy={locating}>
+        <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" stroke="currentColor" />
+          {world ? <><circle cx="8" cy="8" r="2" fill="currentColor" /><path d="M8 0v3m0 10v3M0 8h3m10 0h3" stroke="currentColor" /></>
+            : <><ellipse cx="8" cy="8" rx="2.6" ry="6" stroke="currentColor" /><path d="M2 8h12" stroke="currentColor" /></>}
+        </svg>
+        {world ? (it ? 'Il tuo paese' : 'Your country') : (it ? 'Torna al mondo' : 'Back to world')}
+      </button>
+      <span className={styles.locationStatus} role="status">{locationMessage}</span>
+    </div>
   );
 }
 
-function TrendIcon({ playing }: { playing: boolean }) {
-  return <span className={playing ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />;
-}
-
-function Outcome({ observation, comparison, comparisonCode, metric, territory, locale, year, playing, historyOpen, toggleHistory }: {
+function Outcome({ observation, comparison, comparisonCode, metric, territory, locale, year, playing }: {
   observation?: WealthObservation; comparison?: WealthObservation; comparisonCode: string | null;
-  metric: Metric; territory: string; locale: Locale; year: number; playing: boolean; historyOpen: boolean; toggleHistory: () => void;
+  metric: Metric; territory: string; locale: Locale; year: number; playing: boolean;
 }) {
   const it = locale === 'it';
   const group = metricLabel({ metric, locale });
@@ -95,8 +106,7 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
   return (
     <>
       <div className={styles.dataKicker}><i aria-hidden="true" />{it ? 'Patrimonio netto' : 'Net wealth'}
-        <button type="button" aria-label={it ? 'Cronologia' : 'Timeline'} title={it ? 'Cronologia' : 'Timeline'} aria-controls="atlas-timeline"
-          aria-expanded={historyOpen} onClick={toggleHistory}>{year} <span aria-hidden="true">{historyOpen ? '−' : '⌄'}</span></button>
+        <time>{year}</time>
       </div>
       <div className={comparisonCode ? styles.pairedOutcomes : undefined} aria-live={playing ? 'off' : 'polite'}>
         {values.map(({ code, row }) => {
@@ -207,6 +217,15 @@ function CountryRanking({ rows, locale, active, onPick }: {
   );
 }
 
+function distributionRows(row: WealthObservation | undefined, locale: Locale) {
+  const it = locale === 'it';
+  return [
+    { group: it ? 'Più poveri' : 'Poorest', fraction: .5, value: row?.bottom50, tone: 'poor' },
+    { group: it ? 'Fascia centrale' : 'Middle', fraction: .4, value: row ? wealthBrackets(row).middle40 : null, tone: 'middle' },
+    { group: it ? 'Più ricchi' : 'Richest', fraction: .1, value: row?.top10, tone: 'rich' },
+  ];
+}
+
 function Distribution({ locale, territory, comparison, observation, comparisonObservation, year }: {
   locale: Locale; territory: string; comparison: string | null;
   observation?: WealthObservation; comparisonObservation?: WealthObservation; year: number;
@@ -216,36 +235,38 @@ function Distribution({ locale, territory, comparison, observation, comparisonOb
     { code: territory, row: observation },
     ...(comparison ? [{ code: comparison, row: comparisonObservation }] : []),
   ];
+  const scale = Math.max(1, ...places.flatMap(({ row }) => distributionRows(row, locale).map(group => group.value ?? 0)));
+  const minimum = Math.min(0, ...places.flatMap(({ row }) => distributionRows(row, locale).map(group => group.value ?? 0)));
+  const range = scale - minimum;
+  const zero = -minimum / range * 100;
 
   return (
     <section id="distribution" className={styles.distribution}>
-      <p>{it ? 'Quanto patrimonio netto possiede ogni fascia?' : 'What share of net wealth does each group hold?'}</p>
-      {places.map(({ code, row }) => {
-        const middle = row ? wealthBrackets(row).middle40 : null;
-        const groups = [
-          { label: it ? '10% più ricco' : 'Richest 10%', value: row?.top10, fraction: .1 },
-          { label: it ? '40% centrale' : 'Middle 40%', value: middle, fraction: .4 },
-          { label: it ? '50% più povero' : 'Poorest 50%', value: row?.bottom50, fraction: .5 },
-        ];
-        return (
-          <div key={code} className={styles.distributionGroup}>
-            <h3>{territoryName(code, locale)} <span>{year}</span></h3>
-            <ul>
-              {groups.map(({ label, value, fraction }, index) => (
-                <li key={label} style={{ '--step': index } as CSSProperties}>
-                  <span><span>{label}</span>{row?.adults !== undefined && <small>{approximateAdults(row.adults * fraction, locale)}</small>}</span>
-                  <strong>{value == null ? '—' : formatShare(value, locale)}</strong>
-                  <div className={styles.distributionTrack} aria-hidden="true">
-                    {value != null && <i data-negative={value < 0} style={{ width: `${Math.min(1, Math.abs(value)) * 100}%` }} />}
+      <p>{it ? 'Ogni riga mette a confronto la quota di adulti di una fascia e la quota di patrimonio netto che quella fascia possiede.' : 'Each row compares how many adults are in a group with how much of the net wealth they own.'}</p>
+      {places.map(({ code, row }) => (
+        <div key={code} className={styles.distributionGroup}>
+          <h3>{territoryName(code, locale)} <span>{year}</span></h3>
+          <ul>
+            {distributionRows(row, locale).map(({ group, fraction, value, tone }) => (
+              <li key={group} data-tone={tone}>
+                <span className={styles.distributionLabel}>{group}{row?.adults !== undefined && <small>{approximateAdults(row.adults * fraction, locale)}</small>}</span>
+                <div className={styles.groupBars} style={{ '--bar-zero': `${zero}%` } as CSSProperties}>
+                  <div>
+                    <span>{it ? 'Quota di adulti' : 'Share of adults'}</span><strong>{formatShare(fraction, locale)}</strong>
+                    <div className={styles.groupTrack} aria-hidden="true"><i style={{ left: `${zero}%`, width: `${fraction / range * 100}%` }} /></div>
                   </div>
-                </li>
-              ))}
-            </ul>
-            {groups.some(group => (group.value ?? 0) < 0) &&
-              <p>{it ? 'Sotto zero, i debiti del gruppo superano i suoi beni.' : 'Below zero, the group owes more than it owns.'}</p>}
-          </div>
-        );
-      })}
+                  <div>
+                    <span>{it ? 'Quota di patrimonio' : 'Share of net wealth'}</span><strong>{value == null ? '—' : formatShare(value, locale)}</strong>
+                    <div className={styles.groupTrack} aria-hidden="true">{value != null && <i
+                      style={{ left: `${(Math.min(value, 0) - minimum) / range * 100}%`, width: `${Math.abs(value) / range * 100}%` }} />}</div>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p>{it ? 'Il patrimonio netto è ciò che si possiede meno i debiti. Una quota negativa indica che la fascia deve più di quanto possiede.' : 'Net wealth is what people own minus what they owe. A negative share means the group owes more than it owns.'}</p>
     </section>
   );
 }
@@ -268,16 +289,13 @@ function PortraitPreview({ people, locale }: { people: BillionaireRow[]; locale:
 
 function BreakdownPreview({ row, locale }: { row?: WealthObservation; locale: Locale }) {
   const it = locale === 'it';
-  const groups = [
-    [it ? 'Top 10%' : 'Richest 10%', row?.top10],
-    [it ? '40% centrale' : 'Middle 40%', row ? wealthBrackets(row).middle40 : null],
-    [it ? '50% più povero' : 'Poorest 50%', row?.bottom50],
-  ] as const;
-  return <dl className={styles.tabPreview}>
-    {groups.map(([name, value]) => <div key={name}>
-      <dt>{name}</dt><dd>{value == null ? '—' : formatShare(value, locale)}</dd>
-    </div>)}
-  </dl>;
+  return <table className={styles.breakdownPreview}>
+    <thead><tr><th scope="col">{it ? 'Fascia' : 'Group'}</th><th scope="col">{it ? 'Adulti' : 'Adults'}</th>
+      <th scope="col">{it ? 'Patrimonio' : 'Net wealth'}</th></tr></thead>
+    <tbody>{distributionRows(row, locale).map(({ group, fraction, value }) => <tr key={group}>
+      <th scope="row">{group}</th><td>{formatShare(fraction, locale)}</td><td>{value == null ? '—' : formatShare(value, locale)}</td>
+    </tr>)}</tbody>
+  </table>;
 }
 
 export default function Atlas({ snapshot, locale, initialState, fromShare = false, alternateHref, methodology, profiles, initialTopic }: {
@@ -294,7 +312,9 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   });
   const [viewRevision, setViewRevision] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(initialTopic === 'timeline');
+  const [locating, setLocating] = useState(false);
+  const [locationMessage, setLocationMessage] = useState('');
+  const locationRequest = useRef<AbortController>(null);
   const [tab, setTab] = useState<AtlasTab>(() => tabs.find(value => value === initialTopic) ?? 'billionaires');
   const tabId = useId();
   const [panel, setPanel] = useState<AtlasPanel | null>(initialTopic === 'methodology' || initialTopic === 'filings' ? initialTopic : null);
@@ -316,6 +336,8 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const comparisonObservation = comparison ? snapshot.territories[comparison]?.find(row => row.year === year) : undefined;
   const yearIndex = Math.max(0, years.indexOf(year));
   const hasComparableValues = typeof observation?.[metric] === 'number' && (comparison === null || typeof comparisonObservation?.[metric] === 'number');
+
+  useEffect(() => () => locationRequest.current?.abort(), []);
 
   useEffect(() => {
     if (!playing || yearIndex >= years.length - 1) return;
@@ -348,13 +370,37 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   }
 
   function chooseTerritory(code: string) {
+    locationRequest.current?.abort();
+    setLocating(false);
+    setLocationMessage('');
     setViewRevision(current => current + 1);
     choose({ territory: code, comparison: null, metric });
   }
 
-  function toggleHistory() {
-    setHistoryOpen(current => !current);
-    setPlaying(false);
+  async function locateCountry() {
+    if (territory !== 'WO') {
+      chooseTerritory('WO');
+      return;
+    }
+
+    const controller = new AbortController();
+    locationRequest.current?.abort();
+    locationRequest.current = controller;
+    setLocationMessage('');
+    setLocating(true);
+    try {
+      const response = await fetch('/api/country', { signal: controller.signal, cache: 'no-store' });
+      if (!response.ok) throw new Error('Country lookup unavailable');
+      const { country } = await response.json();
+      if (controller.signal.aborted) return;
+      if (typeof country === 'string' && territories.includes(country)) chooseTerritory(country);
+      else setLocationMessage(it ? 'Paese non disponibile nell’atlante.' : 'Your country is unavailable in the atlas.');
+    } catch {
+      if (!controller.signal.aborted) setLocationMessage(it ? 'Paese non rilevato. Sceglilo dal menu.' : 'Country not detected. Choose it from the menu.');
+    } finally {
+      if (locationRequest.current === controller) locationRequest.current = null;
+      if (!controller.signal.aborted) setLocating(false);
+    }
   }
 
   function togglePlayback() {
@@ -364,7 +410,6 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     setPlaying(current => !current);
   }
 
-  const rangeStyle = { '--year-progress': `${years.length > 1 ? yearIndex / (years.length - 1) * 100 : 100}%` } as CSSProperties;
   const sourceDate = new Date(snapshot.source.checkedAt);
   const sourceUpdated = Number.isFinite(sourceDate.valueOf()) ? new Intl.DateTimeFormat(locale, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -405,14 +450,23 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             onPick={chooseTerritory}
             onReset={() => chooseTerritory('WO')}
         />
-        <header className={styles.intro}>
-          <h1>{it ? <>Atlante della <em>ricchezza</em></> : <>The wealth <em>atlas</em></>}</h1>
-        </header>
+        <div className={styles.mapHeader}>
+          <header className={styles.intro}>
+            <h1>{it ? <>Atlante della <em>ricchezza</em></> : <>The wealth <em>atlas</em></>}</h1>
+          </header>
+          <AtlasTimeline state={selection} years={years} yearIndex={yearIndex} playing={playing}
+            initiallyOpen={initialTopic === 'timeline'} canShare={hasComparableValues} onPlay={togglePlayback}
+            onPause={() => setPlaying(false)} onYear={next => {
+              setPlaying(false);
+              setSelection(current => ({ ...current, year: next }));
+            }} />
+        </div>
 
         <aside className={styles.figure} aria-label={it ? 'Equivalenza del patrimonio' : 'Wealth equivalence'}>
           <div className={styles.figureMain}>
             <div className={styles.toolbar}>
-              <Countries locale={locale} value={territory} territories={territories} onChange={chooseTerritory} />
+              <Countries locale={locale} value={territory} territories={territories} onChange={chooseTerritory}
+                onLocate={locateCountry} locating={locating} locationMessage={locationMessage} />
               <div className={styles.metrics} aria-label={it ? 'Fascia più ricca' : 'Wealthiest group'} role="group">
                 <button type="button" aria-pressed={metric === 'top01'} onClick={() => choose({ territory, comparison, metric: 'top01' })}>
                   {it ? 'Top 0,1%' : 'Top 0.1%'}
@@ -422,27 +476,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             </div>
             {fromShare && <p className={styles.published}>{it ? 'Vista condivisa' : 'Shared view'}</p>}
             <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
-              metric={metric} territory={territory} locale={locale} year={year} playing={playing}
-              historyOpen={historyOpen} toggleHistory={toggleHistory} />
-          <div className={styles.timeline} id="atlas-timeline" hidden={!historyOpen}>
-            <button type="button" onClick={togglePlayback} disabled={years.length < 2} className={styles.playButton}
-              aria-label={playing ? (it ? 'Metti in pausa' : 'Pause timeline') : (it ? 'Riproduci cronologia' : 'Play timeline')}>
-              <TrendIcon playing={playing} />
-            </button>
-            <label className={styles.yearInput}>
-              <span className={styles.srOnly}>{it ? 'Anno di riferimento' : 'Data year'}</span>
-              <input type="range" min={0} max={Math.max(1, years.length - 1)} value={yearIndex} disabled={years.length < 2}
-                aria-valuetext={`${year}`} style={rangeStyle} onChange={event => {
-                  setPlaying(false);
-                  setSelection(current => ({ ...current, year: years[Number(event.target.value)] ?? current.year }));
-                }} />
-              <span className={styles.rangeLabels} aria-hidden="true"><span>{years[0]}</span><span>{years.at(-1)}</span></span>
-            </label>
-            <output className={styles.yearOutput}>{year}</output>
-            <div className={styles.timelineShare}>
-              <ShareButton state={selection} topic="timeline" disabled={!hasComparableValues} compact label={it ? 'Condividi la cronologia' : 'Share timeline'} />
-            </div>
-          </div>
+              metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
             <div className={styles.figureActions}>
               <ShareButton state={selection} disabled={!hasComparableValues} />
             </div>
@@ -463,11 +497,13 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             ))}
           </div>
           <div className={styles.tabPanel} role="tabpanel" id={tabId + '-panel'} aria-labelledby={tabId + tab} tabIndex={0}>
-            {tab === 'billionaires' && <PortraitPreview people={profiles[territory] ?? []} locale={locale} />}
-            {tab === 'ranking' && <dl className={styles.tabPreview}>
-              {ranking.slice(0, 3).map(({ code, value }) => <div key={code}><dt>{territoryName(code, locale)}</dt><dd>{formatShare(value, locale)}</dd></div>)}
-            </dl>}
-            {tab === 'breakdown' && <BreakdownPreview row={observation} locale={locale} />}
+            <div className={styles.tabBody}>
+              {tab === 'billionaires' && <PortraitPreview people={profiles[territory] ?? []} locale={locale} />}
+              {tab === 'ranking' && <dl className={styles.tabPreview}>
+                {ranking.slice(0, 3).map(({ code, value }) => <div key={code}><dt>{territoryName(code, locale)}</dt><dd>{formatShare(value, locale)}</dd></div>)}
+              </dl>}
+              {tab === 'breakdown' && <BreakdownPreview row={observation} locale={locale} />}
+            </div>
             <div className={styles.tabActions}>
               <button className={styles.tabDetail} type="button" aria-haspopup="dialog"
                 onClick={() => setPanel(tab === 'billionaires' ? 'fortunes' : tab === 'breakdown' ? 'distribution' : 'ranking')}>{tabDetail} <span aria-hidden="true">↗</span></button>

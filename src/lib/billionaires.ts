@@ -1,5 +1,8 @@
 import type { Locale } from './contracts';
 
+export type PortraitCredit = { author: string; license: string; licenseUrl: string; source: string };
+export type CompanyControlRow = { name: string; basis: 'majority' | 'joint' | 'family' | 'affiliates'; votes?: number; date: string; url: string };
+
 export type BillionaireRow = {
   id: string;
   name: string;
@@ -9,6 +12,8 @@ export type BillionaireRow = {
   portrait: string;
   industry: string;
   company: string;
+  photo?: PortraitCredit;
+  companies?: CompanyControlRow[];
   rank: number;
   worldEquivalent: number | null;
   worldPeople: number | null;

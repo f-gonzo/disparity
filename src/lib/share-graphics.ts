@@ -1,107 +1,112 @@
 import type { Artwork } from './share-artwork';
+import { smoothProgress } from './share-motion';
 
 export type GraphicFrame = { x: number; y: number; width: number; height: number };
 export type GraphicColors = { ink: string; muted: string; accent: string; track: string };
-type GraphicStyle = 'field' | 'scale' | 'frontpage';
-type GraphicContext = Pick<CanvasRenderingContext2D,
-  'beginPath' | 'moveTo' | 'lineTo' | 'arc' | 'fill' | 'stroke' | 'strokeStyle' | 'lineWidth' | 'fillRect' | 'fillStyle'>;
-type Progress = { anchor: number; sweep: number };
+type GraphicContext = Pick<CanvasRenderingContext2D, 'beginPath' | 'moveTo' | 'lineTo' | 'arc' | 'fill' | 'stroke' |
+  'strokeStyle' | 'lineWidth' | 'fillRect' | 'fillStyle' | 'save' | 'restore' | 'rect' | 'clip'>;
 
-export function drawShareGraphic(context: GraphicContext, frame: GraphicFrame, art: Artwork, style: GraphicStyle,
-  colors: GraphicColors, progress: Progress) {
-  const fraction = Math.max(0, Math.min(1, Math.abs(art.fill)));
-  const amount = fraction * progress.sweep;
-  if (style === 'field') {
-    drawField(context, frame, art.fill < 0, amount, colors);
-  } else if (style === 'scale' || !art.population) {
-    drawTracks(context, frame, art, amount, colors, progress.anchor);
-  } else {
-    drawRing(context, frame, amount, colors, progress.anchor);
-  }
-}
-
-function drawField(context: GraphicContext, frame: GraphicFrame, negative: boolean, amount: number, colors: GraphicColors) {
-  const { x, y, width, height } = frame;
-  const columns = 24;
-  const rows = Math.max(4, Math.round(height / (width / columns)));
-  const stepX = width / columns;
-  const stepY = height / rows;
-  const radius = Math.min(stepX, stepY) * .34;
-  const total = amount * rows * columns;
-  for (let index = 0; index < rows * columns; index++) {
-    const order = Math.floor(index / rows);
-    const column = negative ? columns - 1 - order : order;
-    const centerX = x + (column + .5) * stepX;
-    const centerY = y + (index % rows + .5) * stepY;
-    circle(context, centerX, centerY, radius, colors.track);
-    const fill = Math.min(1, total - index);
-    if (fill > 0) circle(context, centerX, centerY, radius * Math.sqrt(fill), colors.accent);
-  }
-}
-
-function drawTracks(context: GraphicContext, frame: GraphicFrame, art: Artwork, amount: number, colors: GraphicColors, anchor: number) {
-  const { x, y, width, height } = frame;
-  const thickness = height / 7;
-  const row = art.benchmark ? y + height * .60 : y + height * .43;
-  const barWidth = width * amount;
-  rect(context, x, row, width, thickness, colors.track);
-  rect(context, art.fill < 0 ? x + width - barWidth : x, row, barWidth, thickness, colors.accent);
-  if (art.benchmark) {
-    const firstRow = y + height * .23;
-    const topWidth = width * art.benchmark.fraction;
-    rect(context, x, firstRow, width, thickness, colors.track);
-    if (topWidth >= 1) rect(context, x, firstRow, topWidth * anchor, thickness, colors.accent);
-    if (anchor > 0) rect(context, x + topWidth * anchor, firstRow - thickness * .25, 2, thickness * (1 + anchor * .5), colors.ink);
-  }
-  for (let index = 0; index <= 10; index++) {
-    const step = x + (width - 1) * index / 10;
-    const tickHeight = index % 5 === 0 ? height * .064 : height * .034;
-    rect(context, step, y + height - tickHeight, 1, tickHeight, colors.muted);
-  }
-}
-
-function drawRing(context: GraphicContext, frame: GraphicFrame, amount: number, colors: GraphicColors, anchor: number) {
-  const { x, y, width, height } = frame;
-  const radius = Math.min(width * .42, height * .41);
-  const centerX = x + width / 2;
-  const centerY = y + height / 2;
-  const start = -Math.PI / 2;
-  const circleLength = Math.PI * 2;
-  const stroke = radius * .31;
-  const gap = circleLength / 100;
-  context.lineWidth = stroke;
-  context.strokeStyle = colors.track;
+function discs(context: GraphicContext, points: number[][], radius: number, color: string) {
   context.beginPath();
-  context.arc(centerX, centerY, radius, 0, circleLength);
-  context.stroke();
-  if (amount > 0) {
-    context.strokeStyle = colors.accent;
-    context.beginPath();
-    context.arc(centerX, centerY, radius, start, start + circleLength * amount);
-    context.stroke();
+  for (const [x, y] of points) {
+    context.moveTo(x + radius, y);
+    context.arc(x, y, radius, 0, Math.PI * 2);
   }
-  context.strokeStyle = colors.muted;
-  context.lineWidth = 1;
-  for (let index = 0; index < 100; index += 5) {
-    const angle = start + gap * index;
-    const inner = radius + stroke * .66;
-    const outer = inner + (index % 25 === 0 ? 8 : 4);
-    context.beginPath();
-    context.moveTo(centerX + Math.cos(angle) * inner, centerY + Math.sin(angle) * inner);
-    context.lineTo(centerX + Math.cos(angle) * outer, centerY + Math.sin(angle) * outer);
-    context.stroke();
-  }
-  if (anchor > 0) circle(context, centerX, centerY - radius, Math.min(5, radius * .043) * anchor, colors.ink);
-}
-
-function circle(context: GraphicContext, x: number, y: number, radius: number, color: string) {
   context.fillStyle = color;
-  context.beginPath();
-  context.arc(x, y, radius, 0, Math.PI * 2);
   context.fill();
 }
 
-function rect(context: GraphicContext, x: number, y: number, width: number, height: number, color: string) {
-  context.fillStyle = color;
-  context.fillRect(x, y, width, height);
+export function drawPopulationGrid(context: GraphicContext, frame: GraphicFrame, fill: number, colors: GraphicColors, sweep: number) {
+  const { x, y, width, height } = frame;
+  const columns = 25;
+  const rows = Math.max(4, Math.round(height / (width / columns)));
+  const stepX = width / columns;
+  const stepY = height / rows;
+  const radius = Math.min(stepX, stepY) * .32;
+  const amount = Math.min(1, Math.abs(fill)) * sweep * rows * columns;
+  const blank = [];
+  const lit = [];
+  for (let index = 0; index < rows * columns; index++) {
+    const col = Math.floor(index / rows);
+    const dot = [x + ((fill < 0 ? columns - 1 - col : col) + .5) * stepX, y + (index % rows + .5) * stepY];
+    if (index + 1 <= amount) lit.push(dot);
+    else blank.push(dot);
+  }
+  discs(context, blank, radius, colors.track);
+  discs(context, lit, radius, colors.accent);
+  if (blank[0] && amount % 1 > 0) discs(context, [blank[0]], radius * Math.sqrt(amount % 1), colors.accent);
+}
+
+export function drawCrowds(context: GraphicContext, frame: GraphicFrame, counts: NonNullable<Artwork['counts']>,
+  colors: GraphicColors, time: number) {
+  const { x, y, width, height } = frame;
+  const reveal = smoothProgress(time, 3.2, 5.0);
+  const scan = smoothProgress(time, 3.35, 5.8);
+  const fraction = counts.rich / Math.max(1, counts.rich + counts.poor);
+  const side = Math.sqrt(fraction);
+  const richWidth = width * side;
+  const richHeight = height * side;
+  const scale = Math.pow(Math.min(240, Math.max(1, .6 / Math.max(.00001, side))), 1 - reveal);
+  const left = x + (width - richWidth * scale) * .5 * (1 - reveal);
+  const top = y + (height - richHeight * scale) * .44 * (1 - reveal);
+  const dx = (value: number) => left + value * scale;
+  const dy = (value: number) => top + value * scale;
+
+  context.save();
+  context.beginPath();
+  context.rect(x, y, width, height);
+  context.clip();
+
+  // Both groups use the same area per adult. The outline stays visible below a pixel.
+  if (scan > 0) {
+    const sampledWidth = width * scan;
+    context.fillStyle = '#e4cbba18';
+    if (sampledWidth > richWidth) context.fillRect(dx(richWidth), dy(0), (sampledWidth - richWidth) * scale, richHeight * scale);
+    context.fillRect(dx(0), dy(richHeight), sampledWidth * scale, (height - richHeight) * scale);
+
+    const step = Math.max(5, width / 78);
+    const columns = Math.ceil(width / step);
+    const rows = Math.ceil(height / step);
+    const people = [];
+    for (let row = 0; row < rows; row++) {
+      const a = (row + .5) * height / rows;
+      const cy = dy(a);
+      if (cy > y + height || cy < y) continue;
+      for (let col = 0; col < columns; col++) {
+        const b = (col + .5) * width / columns;
+        if ((b < richWidth && a < richHeight) || b > sampledWidth) continue;
+        const cx = dx(b);
+        if (cx >= x && cx <= x + width) people.push([cx, cy]);
+      }
+    }
+    discs(context, people, Math.min(step * .26 * scale, height * .1), colors.ink);
+  }
+
+  const patchWidth = richWidth * scale;
+  const patchHeight = richHeight * scale;
+  context.fillStyle = reveal < .88 ? '#57382e' : colors.accent;
+  context.fillRect(left, top, patchWidth, patchHeight);
+  if (reveal < .8 || counts.rich === 1) {
+    const points = [];
+    const across = counts.rich === 1 ? 1 : Math.max(1, Math.ceil(patchWidth / 18));
+    const down = counts.rich === 1 ? 1 : Math.max(1, Math.ceil(patchHeight / 18));
+    for (let row = 0; row < down; row++) {
+      for (let column = 0; column < across; column++) {
+        points.push([left + (column + .5) * patchWidth / across, top + (row + .5) * patchHeight / down]);
+      }
+    }
+    const radius = counts.rich === 1 ? Math.max(1.8, 16 * (1 - reveal)) : Math.min(5, patchWidth * .2, patchHeight * .2);
+    discs(context, points, radius, colors.accent);
+  }
+  if (reveal > .9) {
+    context.strokeStyle = colors.accent;
+    context.lineWidth = 1.8;
+    const markerX = Math.max(left + 3, dx(richWidth));
+    context.beginPath();
+    context.moveTo(markerX, top);
+    context.lineTo(markerX, dy(richHeight));
+    context.lineTo(markerX + Math.min(width * .14, Math.max(0, x + width - markerX)), dy(richHeight));
+    context.stroke();
+  }
+  context.restore();
 }

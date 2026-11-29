@@ -1,6 +1,6 @@
 import { feature } from 'topojson-client';
 import countries from 'world-atlas/countries-50m.json';
-import { territoryAnchors } from '@/lib/geography';
+import { territoryAnchors, territoryCodesByNumericId, PALETTE, NO_DATA, mapThresholds } from '@/lib/geography';
 import type { Metric, TerritoryCode, WealthSnapshot } from '@/lib/contracts';
 
 type Point = [x: number, y: number];
@@ -11,15 +11,6 @@ export interface MapCountry {
   code?: TerritoryCode;
   polygons: Polygon[];
 }
-
-const alphaCodes: Record<string, string> = {
-  '036': 'AU', '352': 'IS', '554': 'NZ', '578': 'NO', '756': 'CH', '826': 'GB', '124': 'CA', '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
-  '208': 'DK', '233': 'EE', '246': 'FI', '250': 'FR', '276': 'DE', '300': 'GR',
-  '348': 'HU', '372': 'IE', '380': 'IT', '428': 'LV', '440': 'LT', '442': 'LU',
-  '470': 'MT', '528': 'NL', '616': 'PL', '620': 'PT', '642': 'RO', '703': 'SK',
-  '705': 'SI', '724': 'ES', '752': 'SE', '840': 'US',
-};
-
 
 const topology = countries as unknown as Parameters<typeof feature>[0];
 const countryGeometry = topology.objects.countries;
@@ -89,7 +80,7 @@ function projectPolygon([outline, ...holes]: number[][][]): Polygon[] {
 
 export const mapCountries: MapCountry[] = mapFeatures.flatMap(({ id, geometry, properties }, index) => {
   if (id === '010' || properties?.name === 'Antarctica') return [];
-  const code = alphaCodes[String(id).padStart(3, '0')];
+  const code = territoryCodesByNumericId[String(id).padStart(3, '0')];
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates]
     : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
   return [{
@@ -119,19 +110,10 @@ export const graticule: Point[][] = [
   )),
 ];
 
-export const PALETTE = ['#725349', '#98634f', '#b46b52', '#e28663', '#ff6846'];
-export const NO_DATA = '#363439';
-export const GRID = '#796860';
-export const OUTLINE = '#8f7569';
-export const HIGHLIGHT = '#ffdac6';
-
-export function thresholds(metric: Metric, equivalence: boolean) {
-  if (equivalence) return metric === 'top01' ? [50, 65, 75, 85] : [65, 75, 85, 95];
-  return metric === 'top01' ? [5, 10, 15, 20] : [15, 20, 25, 30];
-}
+export { PALETTE, NO_DATA, GRID, OUTLINE, HIGHLIGHT, mapThresholds as thresholds } from '@/lib/geography';
 
 export function colorsForYear(snapshot: WealthSnapshot, year: number, metric: Metric, equivalence: boolean) {
-  const stops = thresholds(metric, equivalence);
+  const stops = mapThresholds(metric, equivalence);
   return Object.fromEntries(Object.entries(snapshot.territories).map(([code, rows]) => {
     const row = rows.find(row => row.year === year);
     const value = equivalence ? row?.equivalent?.[metric] : (row?.[metric] ?? NaN) * 100;
@@ -148,12 +130,15 @@ export interface View {
 }
 
 const focusScale: Record<string, number> = { CA: 1.38, US: 1.9, AU: 1.65, NO: 2.25 };
+export function focusMagnification(focus: string) {
+  return territoryAnchors[focus] ? (focusScale[focus] ?? 3) : 1;
+}
 
 export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
   const target = territoryAnchors[focus];
   const [x, y] = target ? project(...target) : project(width > 650 ? -37 : -43, 43);
   const baseScale = Math.max(0.01, Math.min((width - 12) / 179, (height - 12) / 103));
-  const zoomFactor = target ? (focusScale[focus] ?? 3) : 1;
+  const zoomFactor = focusMagnification(focus);
   return { x, y, scale: baseScale * zoom * zoomFactor };
 }
 
@@ -173,8 +158,36 @@ export function atView(current: View, target: View) {
 
 export type MapCamera = { zoom: number; x: number; y: number; direct: boolean };
 export const initialCamera: MapCamera = { zoom: 1, x: 0, y: 0, direct: false };
-export const minimumZoom = .48;
-export const maximumZoom = 5;
+export const minimumZoom = .22;
+export const maximumZoom = 36;
+
+const tourStops = [
+  { time: 0, center: [-37, 43], zoom: 1 },
+  { time: 5, center: [-37, 43], zoom: 1 },
+  { time: 12, center: [-97, 45], zoom: 1.46 },
+  { time: 18, center: [-44, 56], zoom: .95 },
+  { time: 25, center: [14, 50], zoom: 1.67 },
+  { time: 32, center: [81, 24], zoom: .82 },
+  { time: 40, center: [147, -28], zoom: 1.2 },
+  { time: 46, center: [163, -36], zoom: 1.5 },
+  { time: 56, center: [1, 9], zoom: .46 },
+  { time: 62, center: [-37, 43], zoom: 1 },
+] as const;
+
+export function worldTourCamera(seconds: number, width: number, height: number): MapCamera {
+  const time = seconds % tourStops[tourStops.length - 1].time;
+  const end = tourStops.findIndex(stop => stop.time > time);
+  const from = tourStops[end - 1];
+  const to = tourStops[end];
+  const t = (time - from.time) / (to.time - from.time);
+  const mix = t * t * (3 - 2 * t);
+  const base = mapView(width, height, 'WO', 1);
+  const [x, y] = project(
+    from.center[0] + (to.center[0] - from.center[0]) * mix,
+    from.center[1] + (to.center[1] - from.center[1]) * mix,
+  );
+  return { x: x - base.x, y: y - base.y, zoom: from.zoom + (to.zoom - from.zoom) * mix, direct: true };
+}
 export function cameraView(width: number, height: number, focus: string, camera: MapCamera): View {
   const base = mapView(width, height, focus, camera.zoom);
   return { x: base.x + camera.x, y: base.y + camera.y, scale: base.scale };

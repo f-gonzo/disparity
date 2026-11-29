@@ -9,7 +9,7 @@ import { getSiteOrigin } from './site';
 export function resolveArtwork(id: string) {
   if (id.length > 180) return null;
   const result = resolveShare(id);
-  if (result) return result.topic ? atlasTopicArtwork(result.report, result.snapshot, result.topic) : atlasArtwork(result.report);
+  if (result) return result.topic ? atlasTopicArtwork(result.report, result.snapshot, result.topic) : atlasArtwork(result.report, result.snapshot);
 
   const domain = new URL(getSiteOrigin()).hostname;
   if (id.startsWith('section.')) return sectionArtwork(id, domain);

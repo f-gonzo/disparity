@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import type { Artwork } from './share-artwork';
-import { ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, SERIF_FONT, STORY_FONT, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from './share-story';
+import { ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, STORY_FONT, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from './share-story';
 
 let fontsRegistered = false;
 
@@ -11,7 +11,6 @@ export async function artworkCanvas(art: Artwork, width: number, height: number)
     const resolve = createRequire(join(process.cwd(), 'package.json')).resolve;
     GlobalFonts.registerFromPath(resolve('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'), STORY_FONT);
     GlobalFonts.registerFromPath(join(process.cwd(), 'public/fonts/barlow-condensed-800.ttf'), DISPLAY_FONT);
-    GlobalFonts.registerFromPath(resolve('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2'), SERIF_FONT);
     fontsRegistered = true;
   }
   const canvas = createCanvas(width, height);

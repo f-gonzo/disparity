@@ -13,7 +13,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!artwork) return new Response(null, { status: 404 });
 
   const story = new URL(request.url).searchParams.get('format') === 'story';
-  const style = readArtworkStyle(new URL(request.url).searchParams.get('style')) ?? 'frontpage';
+  const style = readArtworkStyle(new URL(request.url).searchParams.get('style')) ?? 'field';
   const image = await renderArtworkPng(artwork, story ? 'story' : 'wide', style);
   const headers: Record<string, string> = {
     'Content-Type': 'image/png',

@@ -2,6 +2,8 @@
 
 import Image from 'next/image';
 import type { CSSProperties } from 'react';
+import CompanyControl from '@/components/editorial/CompanyControl';
+import { featuredCompanyControl } from '@/lib/company-control';
 import ShareButton from '@/components/share/ShareButton';
 import { fortuneShareId } from '@/lib/share-artwork';
 import { TERRITORIES, territoryName } from '@/lib/contracts';
@@ -62,6 +64,7 @@ export function FortuneDetails({ view, onTerritory }: {
       <div className={styles.profileShare}>
         <ShareButton target={{ id: fortuneShareId(view), path, locale }} />
       </div>
+      <CompanyControl companies={featuredCompanyControl(person.id)} locale={locale} />
       <details className={styles.profileMethod}>
         <summary>{it ? 'Metodo, fonti e foto' : 'Method, sources and photo'}</summary>
         <p>{it

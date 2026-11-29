@@ -1,10 +1,16 @@
 import rows from '../../data/billionaires/gapminder-2025.json';
-import { directoryCountry, DIRECTORY_PAGE_SIZE, type BillionaireRow } from './billionaires';
+import legacyPhotos from '../../data/billionaires/legacy-portraits.json';
+import photos from '../../data/billionaires/portraits.json';
+import { controlByPerson } from './company-control';
+import { type PortraitCredit, directoryCountry, DIRECTORY_PAGE_SIZE, type BillionaireRow } from './billionaires';
 import { archiveEquivalent } from './fortunes';
 
 function normalize(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
+
+const photoCredits: Partial<Record<string, PortraitCredit>> = photos;
+const legacyCredits: Partial<Record<string, PortraitCredit>> = legacyPhotos;
 
 let rank = 0;
 let previous = 0;
@@ -13,7 +19,9 @@ const directory: BillionaireRow[] = rows.map(([id, name, rawWorth, country, busi
   if (millions !== previous) rank = index + 1;
   previous = millions;
   const equivalence = archiveEquivalent(millions, 'WO');
-  return { id: String(id), name: String(name), millions, country: directoryCountry(String(country)), business: String(business), portrait: String(portrait), industry: String(industry), company: String(company), rank,
+  const slug = String(id);
+  const photo = photoCredits[slug];
+  return { id: slug, name: String(name), millions, country: directoryCountry(String(country)), business: String(business), portrait: photo ? 'archive/' + slug : String(portrait), photo: photo ?? legacyCredits[String(portrait)], companies: controlByPerson[slug], industry: String(industry), company: String(company), rank,
     worldEquivalent: equivalence?.percentile ?? null, worldPeople: equivalence?.count ?? null };
 });
 

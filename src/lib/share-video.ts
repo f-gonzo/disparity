@@ -41,7 +41,7 @@ async function encode(binary: string, output: string, report: Artwork, style?: A
     '-movflags', '+faststart', output,
   ], {
     stdio: ['pipe', 'ignore', 'pipe'],
-    signal: AbortSignal.timeout(26_000),
+    signal: AbortSignal.timeout(54_000),
   });
 
   let stderr = '';
