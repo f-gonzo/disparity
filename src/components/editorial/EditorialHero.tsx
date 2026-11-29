@@ -1,5 +1,6 @@
 'use client';
 
+import ShareButton from '@/components/share/ShareButton';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
 import type { Locale } from '@/lib/contracts';
@@ -56,9 +57,12 @@ export default function EditorialHero({ locale }: { locale: Locale }) {
         <p className={styles.dek}>{it
           ? `${lead.name} detiene quanto circa ${fortuneCount(equivalent.count, locale)} di adulti, sommando i patrimoni netti dai più poveri in su.`
           : `${lead.name}’s fortune matches the combined net wealth of the poorest ${fortuneCount(equivalent.count, locale)} adults on Earth.`}</p>
+        <div className={styles.heroActions}>
         <Link className={styles.factLink} href={href} onFocus={() => setPaused(true)}>
           {it ? 'Verifica e condividi' : 'See the numbers'} <span aria-hidden="true">↗</span>
         </Link>
+          <ShareButton target={{ id: href.slice(3), path: href, locale }} compact onOpen={() => setPaused(true)} />
+        </div>
       </div>
       <div className={styles.exposure}>
         <div key={lead.id} className={styles.measure} aria-hidden="true" style={{ '--share': `${equivalent.percentile}%` } as CSSProperties}>

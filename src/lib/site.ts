@@ -30,8 +30,8 @@ export function homeMetadata(locale: Locale, atlas = true): Metadata {
     ? (it ? 'Atlante della ricchezza | Disparity' : 'The wealth atlas | Disparity')
     : (it ? 'Disparity | La ricchezza di uno' : 'Disparity | One man’s wealth');
   const description = atlas
-    ? (it ? 'Esplora la distribuzione della ricchezza e confronta il mondo, il Canada, gli Stati Uniti e i paesi UE.'
-      : 'Explore wealth inequality across the world, Canada, the United States and the EU.')
+    ? (it ? 'Esplora la distribuzione della ricchezza e confronta 35 paesi e il mondo intero.'
+      : 'Explore wealth inequality across 35 countries and the world as a whole.')
     : (it ? 'Quanto vale una fortuna rispetto a quella degli adulti più poveri del mondo? Esplora il confronto e l’archivio dei miliardari.'
       : 'How much of the world’s poorest population does one fortune equal? Explore the comparison and the billionaire directory.');
   const path = route(locale);

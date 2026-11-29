@@ -1,6 +1,8 @@
-import type { Artwork } from './share-artwork';
+import { wordmark } from './brand';
+import { drawShareMap } from './share-map';
+import type { Artwork, ArtworkSeries } from './share-artwork';
 import { drawShareGraphic, type GraphicColors, type GraphicFrame } from './share-graphics';
-import { shareMotion } from './share-motion';
+import { shareMotion, shareTypography } from './share-motion';
 
 export const ARTWORK_FORMATS = {
   story: { width: 1080, height: 1920 },
@@ -27,16 +29,16 @@ export function readArtworkStyle(value: string | null): ArtworkStyle | undefined
 
 type Context = Parameters<typeof drawShareGraphic>[0] & Pick<CanvasRenderingContext2D,
   'fillText' | 'font' | 'measureText' | 'restore' | 'save' | 'setTransform' | 'textAlign' | 'textBaseline' |
-  'drawImage' | 'rect' | 'clip' | 'globalAlpha'>;
+  'drawImage' | 'rect' | 'clip' | 'globalAlpha' | 'translate'>;
 export type ArtworkPicture = { image: CanvasImageSource; width: number; height: number };
 type Typography = 'display' | 'serif' | 'body';
 type Composition = ArtworkFormat | 'motion';
 type Palette = GraphicColors & { paper: string; rule: string; wash: string };
 
 const palettes: Record<ArtworkStyle, Palette> = {
-  frontpage: { paper: '#f1e6d7', ink: '#251916', accent: '#982f2b', muted: '#64544f', track: '#d8c5b7', rule: '#ac9589', wash: '#eadbca' },
-  scale: { paper: '#e2e8d6', ink: '#132a23', accent: '#275940', muted: '#486050', track: '#bccab4', rule: '#8da18c', wash: '#d5dfc8' },
-  field: { paper: '#211820', ink: '#f3e3d3', accent: '#ff8367', muted: '#cfb9ae', track: '#563b4a', rule: '#795d69', wash: '#2b1d28' },
+  frontpage: { paper: '#eee3d6', ink: '#211918', accent: '#aa402d', muted: '#64514a', track: '#d7c3b8', rule: '#ab9085', wash: '#e8d7c7' },
+  scale: { paper: '#1c1c20', ink: '#f3e3d6', accent: '#ffa17e', muted: '#cfb8ac', track: '#4d3c3b', rule: '#775a55', wash: '#2b2227' },
+  field: { paper: '#23191d', ink: '#f5e6da', accent: '#ff7251', muted: '#d5b8ad', track: '#58403f', rule: '#966d62', wash: '#322124' },
 };
 
 const layout = {
@@ -54,6 +56,7 @@ export function drawArtwork(context: Context, width: number, height: number, art
   const settings = layout[composition];
   const palette = palettes[style];
   const progress = shareMotion(time);
+  const sequence = shareTypography(time);
   const wide = composition === 'wide';
   const tight = wide || motion;
   const inner = frame.width - settings.x * 2;
@@ -69,9 +72,18 @@ export function drawArtwork(context: Context, width: number, height: number, art
   context.textAlign = 'left';
   context.textBaseline = 'alphabetic';
 
-  background(context, frame, palette, style, motion ? progress.sweep : undefined);
-  const mast = style === 'frontpage' ? 'Disparity.' : 'DISPARITY.';
-  write(context, mast, settings.x, settings.mast, tight ? 44 : 62, palette.ink, inner * .34, face);
+  background(context, frame, palette, style);
+  if (motion) {
+    context.save();
+    context.globalAlpha = .78;
+    drawShareMap(context, { x: -30, y: 1254, width: frame.width + 60, height: 660 }, art.territory, sequence.map, progress.sweep, palette.rule, palette.accent);
+    context.restore();
+    context.save();
+    context.globalAlpha = .15 * (1 - progress.result);
+    drawShareMap(context, { x: 450, y: 300, width: 690, height: 468 }, art.territory, sequence.map, progress.anchor, palette.rule, palette.accent);
+    context.restore();
+  }
+  drawWordmark(context, settings.x, settings.mast, tight ? 44 : 62, palette, motion ? sequence : undefined);
   context.textAlign = 'right';
   write(context, art.basis, frame.width - settings.x, settings.mast - (tight ? 5 : 4), tight ? 20 : 27, palette.ink, inner * .63);
   context.textAlign = 'left';
@@ -80,14 +92,16 @@ export function drawArtwork(context: Context, width: number, height: number, art
 
   const titleSize = wide ? 69 : motion ? 69 : composition === 'story' ? 106 : 87;
   const title = style === 'frontpage' ? art.title : art.title.toLocaleUpperCase(art.locale);
-  const titleLastLine = paragraph(context, title, settings.x, settings.titleTop, titleSize, palette.ink, titleWidth, wide ? 1 : 2, face, art.estimated);
+  const titleLastLine = entering(context, motion ? sequence.title : 1, () =>
+    paragraph(context, title, settings.x, settings.titleTop, titleSize, palette.ink, titleWidth, wide ? 1 : 2, face, art.estimated));
   if (picture) {
     const portraitX = settings.x + claimWidth - portraitSize;
     const portraitY = settings.titleTop + (wide ? 8 : 2);
-    portrait(context, picture, portraitX, portraitY, portraitSize, palette);
+    entering(context, motion ? sequence.subject : 1, () => portrait(context, picture, portraitX, portraitY, portraitSize, palette));
   }
   const lead = Math.max(settings.leadTop, titleLastLine + (tight ? 13 : 19));
-  paragraph(context, art.subject, settings.x, lead, wide ? 25 : motion ? 32 : 40, palette.ink, claimWidth, 2, 'body');
+  const leadEnd = entering(context, motion ? sequence.subject : 1, () =>
+    paragraph(context, art.subject, settings.x, lead, wide ? 25 : motion ? 32 : 40, palette.ink, claimWidth, 2, 'body'));
 
   // The value is constant through the reveal. A wipe brings the final type to full contrast.
   context.save();
@@ -106,21 +120,27 @@ export function drawArtwork(context: Context, width: number, height: number, art
 
   const captionSize = tight ? 25 : 39;
   const captionGap = wide ? 46 : motion ? 44 : 64;
-  const captionBaseline = settings.result + Math.max(captionGap, descent + captionSize * .82 + (tight ? 8 : 12));
-  const detailBaseline = Math.max(settings.result + (wide ? 88 : motion ? 92 : 124), captionBaseline + (tight ? 33 : 49));
-  write(context, art.caption, settings.x, captionBaseline, captionSize, palette.ink, claimWidth, style === 'frontpage' ? 'serif' : 'body');
-  if (art.detail) write(context, art.detail, settings.x, detailBaseline, tight ? 25 : 39, palette.ink, claimWidth);
+  const captionBaseline = art.number ? settings.result + Math.max(captionGap, descent + captionSize * .82 + (tight ? 8 : 12))
+    : leadEnd + (tight ? 52 : 73);
+  const detailBaseline = art.number ? Math.max(settings.result + (wide ? 88 : motion ? 92 : 124), captionBaseline + (tight ? 33 : 49))
+    : captionBaseline + (art.caption ? (tight ? 36 : 49) : 0);
+  entering(context, motion ? sequence.counts : 1, () => {
+    write(context, art.caption, settings.x, captionBaseline, captionSize, palette.ink, claimWidth, style === 'frontpage' ? 'serif' : 'body');
+    if (art.detail) write(context, art.detail, settings.x, detailBaseline, tight ? 24 : 36, palette.ink, claimWidth);
+  });
 
+  const chartTop = !art.number && !wide ? Math.max(detailBaseline + 65, settings.chartTop - 130) : settings.chartTop;
   const graphic = wide
     ? { x: 724, y: settings.chartTop, width: frame.width - settings.x - 724, height: settings.chartHeight }
-    : { x: settings.x, y: settings.chartTop, width: inner, height: settings.chartHeight };
-  writeGraphic(context, graphic, palette, art, style, progress, tight);
-  writeFooter(context, frame.width, settings.x, settings.footer, palette, art, hasPortrait, progress.proof, motion, tight);
+    : { x: settings.x, y: chartTop, width: inner, height: settings.chartHeight + settings.chartTop - chartTop };
+  if (art.series) drawTopic(context, graphic, art.series, style, palette, progress.sweep, tight);
+  else writeGraphic(context, graphic, palette, art, style, progress, tight);
+  writeFooter(context, frame.width, settings.x, settings.footer, palette, art, hasPortrait, motion ? sequence.action : 1, motion, tight);
   context.restore();
 }
 
 function background(context: Context, frame: { width: number; height: number }, palette: Palette,
-  style: ArtworkStyle, sweep?: number) {
+  style: ArtworkStyle) {
   rect(context, 0, 0, frame.width, frame.height, palette.paper);
   if (style === 'frontpage') {
     rect(context, 0, 0, 13, frame.height, palette.accent);
@@ -136,19 +156,7 @@ function background(context: Context, frame: { width: number; height: number }, 
   } else {
     rect(context, 0, frame.height * .70, frame.width, frame.height * .30, palette.wash);
   }
-  if (sweep !== undefined) {
-    context.save();
-    context.globalAlpha = .32;
-    context.strokeStyle = palette.rule;
-    context.lineWidth = 1.6;
-    for (let index = 0; index < 7; index++) {
-      const radius = frame.width * (.18 + index * .066 + sweep * .025);
-      context.beginPath();
-      context.arc(frame.width * .94, frame.height * 1.14, radius, Math.PI, Math.PI * 1.75);
-      context.stroke();
-    }
-    context.restore();
-  }
+
 }
 
 function writeGraphic(context: Context, graphic: GraphicFrame, palette: Palette, art: Artwork, style: ArtworkStyle,
@@ -200,7 +208,11 @@ function writeFooter(context: Context, width: number, x: number, y: number, pale
   context.globalAlpha = motion ? .58 + .42 * proof : 1;
   write(context, source, x, y + (tight ? 24 : 38), font, palette.ink, inner * .61);
   context.textAlign = 'right';
-  write(context, art.domain, width - x, y + (tight ? 24 : 38), font, palette.accent, inner * .37);
+  const action = art.locale === 'it' ? 'Condividi Disparity ↗' : 'Share Disparity ↗';
+  entering(context, motion ? proof : 1, () => {
+    write(context, action, width - x, y + (tight ? 24 : 38), font + 1, palette.accent, inner * .37);
+    write(context, art.domain, width - x, y + (tight ? 46 : 73), font - 1, palette.ink, inner * .37);
+  });
   context.textAlign = 'left';
   if (estimate) write(context, '† ' + estimate, x, y + (tight ? 45 : 72), font - 1, palette.muted, inner);
   if (art.portrait && hasPortrait) {
@@ -208,6 +220,106 @@ function writeFooter(context: Context, width: number, x: number, y: number, pale
       y + (estimate ? (tight ? 65 : 105) : (tight ? 45 : 72)), font - 1, palette.muted, inner);
   }
   context.restore();
+}
+
+function drawWordmark(context: Context, x: number, y: number, size: number, palette: Palette, sequence?: ReturnType<typeof shareTypography>) {
+  setFont(context, size, 'display');
+  const width = context.measureText(wordmark).width;
+  context.save();
+  if (sequence) {
+    context.beginPath();
+    context.rect(x, y - size, (width + 2) * sequence.logo, size * 1.19);
+    context.clip();
+  }
+  write(context, wordmark, x, y, size, palette.ink, width + 2, 'display');
+  context.restore();
+  if (!sequence || sequence.dot > 0) {
+    context.save();
+    context.globalAlpha = sequence?.dot ?? 1;
+    write(context, '.', x + width, y, size * (.78 + .22 * (sequence?.dot ?? 1)), palette.accent, size * .30, 'display');
+    context.restore();
+  }
+}
+
+function entering<T>(context: Context, progress: number, draw: () => T): T {
+  context.save();
+  context.globalAlpha *= .18 + .82 * progress;
+  context.translate(0, (1 - progress) * 12);
+  const value = draw();
+  context.restore();
+  return value;
+}
+
+function drawTopic(context: Context, frame: GraphicFrame, series: ArtworkSeries, style: ArtworkStyle, palette: Palette, progress: number, tight: boolean) {
+  const { x, y, width, height } = frame;
+  const labelSize = tight ? 20 : 29;
+  line(context, x, y - 12, width, palette.rule);
+  if (series.kind === 'notes') {
+    series.lines.forEach((text, index) => {
+      const step = Math.max(0, Math.min(1, progress * 1.7 - index * .22));
+      entering(context, step, () => paragraph(context, text, x, y + 20 + index * height / series.lines.length, labelSize + 4, palette.ink, width, 3, 'body'));
+    });
+    return;
+  }
+  if (series.kind === 'timeline') {
+    const points = series.points;
+    const first = points[0];
+    const last = points.at(-1);
+    if (!first || !last) return;
+    const min = Math.min(0, ...points.map(point => point.value));
+    const max = Math.max(1, ...points.map(point => point.value));
+    const yFor = (value: number) => y + (max - value) / (max - min) * (height - 27);
+    line(context, x, yFor(0), width, palette.rule);
+    context.save();
+    context.beginPath();
+    context.rect(x - 4, y - 4, width * progress + 8, height);
+    context.clip();
+    context.beginPath();
+    points.forEach((point, index) => {
+      const px = x + (point.year - first.year) / Math.max(1, last.year - first.year) * width;
+      if (index === 0) context.moveTo(px, yFor(point.value));
+      else context.lineTo(px, yFor(point.value));
+    });
+    context.lineWidth = style === 'frontpage' ? 3.5 : 5;
+    context.strokeStyle = palette.accent;
+    context.stroke();
+    context.restore();
+    write(context, String(first.year), x, y + height, labelSize - 3, palette.muted, width / 2);
+    if (first.year !== last.year) {
+      context.textAlign = 'right';
+      write(context, String(last.year), x + width, y + height, labelSize - 3, palette.muted, width / 2);
+      context.textAlign = 'left';
+    }
+    return;
+  }
+  const rows = series.rows;
+  const step = height / Math.max(rows.length, 1);
+  const minimum = Math.min(0, ...rows.map(row => row.value));
+  const maximum = Math.max(1, ...rows.map(row => row.value));
+  const axis = -minimum / (maximum - minimum) * width;
+  rows.forEach((row, index) => {
+    const top = y + index * step;
+    const bar = row.value / (maximum - minimum) * width * Math.max(0, Math.min(1, progress * 1.5 - index * .13));
+    const trackY = top + (row.note ? labelSize * 2.04 : labelSize * 1.27);
+    write(context, row.label, x, top + labelSize, labelSize, palette.ink, width * .74, style === 'frontpage' ? 'serif' : 'body');
+    context.textAlign = 'right';
+    write(context, row.amount, x + width, top + labelSize, labelSize + 3, palette.accent, width * .24, 'display');
+    context.textAlign = 'left';
+    if (row.note) write(context, row.note, x, top + labelSize * 1.75, labelSize - 5, palette.muted, width);
+    rect(context, x, trackY, width, 5, palette.track);
+    if (style === 'field') {
+      const cells = 26;
+      const count = Math.abs(bar) / width * cells;
+      for (let cell = 0; cell < Math.ceil(count); cell++) {
+        const segment = width / cells;
+        const filled = segment * Math.min(1, count - cell);
+        const start = row.value < 0 ? axis - segment * cell - filled : axis + segment * cell;
+        rect(context, x + start, trackY, Math.max(0, filled - 2), 5, palette.accent);
+      }
+    } else {
+      rect(context, x + axis + Math.min(0, bar), trackY, Math.abs(bar), style === 'frontpage' ? 4 : 7, palette.accent);
+    }
+  });
 }
 
 function portrait(context: Context, picture: ArtworkPicture, x: number, y: number, size: number, palette: Palette) {

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import ShareButton from '@/components/share/ShareButton';
 import Link from 'next/link';
 import type { Locale } from '@/lib/contracts';
 import { aboutPath, atlasPath } from '@/lib/site';
@@ -37,6 +38,7 @@ export function aboutMetadata(locale: Locale): Metadata {
   return {
     title: copy[locale].label + ' | Disparity',
     description: copy[locale].title,
+    openGraph: { images: [{ url: '/api/share/section.' + locale + '.about/og?design=5', width: 1200, height: 630 }] },
     alternates: { canonical: aboutPath(locale), languages: { en: aboutPath('en'), it: aboutPath('it') } },
   };
 }
@@ -58,6 +60,7 @@ export default function About({ locale }: { locale: Locale }) {
           <h2 id="contribute-heading">{text.collaborate}</h2>
           <p>{text.contribution}</p>
           <div className={styles.links}>
+            <ShareButton target={{ id: `section.${locale}.about`, path: aboutPath(locale), locale }} />
             <a href={github + '/issues'}>{text.contribute} <span aria-hidden="true">↗</span></a>
             <a href={github + '/blob/main/docs/sources.md'}>{text.sources} <span aria-hidden="true">↗</span></a>
             <Link href={atlasPath(locale)}>{text.explore} <span aria-hidden="true">→</span></Link>

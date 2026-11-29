@@ -131,3 +131,7 @@
 @media (max-width: 550px) {
   .preview canvas { max-height: min(31dvh, 260px); }
 }
+
+.trigger[data-compact] { min-height: 34px; padding-inline: 9px; gap: 5px; color: #ffd4c4; border: 1px solid #e1a38e55; background: #f3b29d14; font-size: .67rem; }
+.trigger[data-compact]:hover:not(:disabled) { color: #201619; }
+.trigger[data-compact]:focus-visible { outline-color: #ffa68b; }

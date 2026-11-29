@@ -9,11 +9,15 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await expect(page.getByText("≈ 4.65B adults")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Compare" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/f-gonzo/disparity");
-  const rankingLink = page.getByRole("button", { name: "Country ranking" });
-  await expect(page.getByRole("link", { name: /Elon Musk/ })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Billionaires" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel").getByRole("link", { name: "Elon Musk" })).toBeVisible();
+  await expect(page.getByText("≈ 5.49M adults")).toBeVisible();
+  await page.getByRole("tab", { name: "Billionaires" }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Ranking" })).toHaveAttribute("aria-selected", "true");
+  const rankingLink = page.getByRole("button", { name: "Full ranking" });
   await rankingLink.click();
   const ranking = page.getByRole("dialog", { name: "Most unequal countries" });
-  await expect(ranking.getByRole("listitem")).toHaveCount(29);
+  await expect(ranking.getByRole("listitem")).toHaveCount(35);
   await ranking.getByRole("button", { name: /Canada/ }).click();
   await expect(page.getByRole("heading", { name: "Canada", exact: true })).toBeVisible();
   await expect(rankingLink).toBeFocused();
@@ -24,7 +28,8 @@ test("opens the English atlas, exports one territory and restores its pinned sta
 
   await expect(page.getByRole("heading", { name: "United States" })).toBeVisible();
   await expect(page.getByRole("paragraph").filter({ hasText: /^82\.2%$/ })).toBeVisible();
-  const fortunesButton = page.getByRole("button", { name: "Largest fortunes" });
+  await page.getByRole("tab", { name: "Billionaires" }).click();
+  const fortunesButton = page.getByRole("button", { name: "Explore fortunes" });
   await fortunesButton.click();
   const fortunes = page.getByRole("dialog", { name: "Largest fortunes" });
   await expect(fortunes.getByRole("link", { name: /Elon Musk.*poorest/ })).toHaveAttribute("href", "/billionaires/elon_musk");
@@ -32,7 +37,16 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await page.keyboard.press("Escape");
   await expect(fortunes).toBeHidden();
   await expect(fortunesButton).toBeFocused();
-  await page.getByRole("button", { name: "Breakdown" }).click();
+  await page.getByRole("tab", { name: "Breakdown" }).click();
+  await page.getByRole("button", { name: "Share breakdown" }).click();
+  const topicDialog = page.getByRole("dialog", { name: "Share this view" });
+  const topicLink = new URL(await topicDialog.getByRole("textbox", { name: "Link to this view" }).inputValue());
+  expect(topicLink.pathname).toMatch(/~breakdown$/);
+  const topic = await request.get("/api/share/" + topicLink.pathname.split("/").at(-1) + "?art=4");
+  expect((await topic.json()).series.rows).toHaveLength(3);
+  await page.goto(topicLink.pathname);
+  await expect(page.getByRole("tab", { name: "Breakdown" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("button", { name: "Full breakdown" }).click();
   const breakdown = page.getByRole("dialog", { name: "Who owns what?" });
   await expect(breakdown.getByRole("listitem")).toHaveCount(3);
   await expect(breakdown.getByText("Poorest 50%", { exact: true })).toBeVisible();
@@ -76,7 +90,7 @@ test("keeps older shared pairs readable and makes a playable MP4", async ({ page
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
-  const media = await request.get(`/api/share/${id}/video?design=4&style=scale`, { timeout: 50_000 });
+  const media = await request.get(`/api/share/${id}/video?design=5&style=scale`, { timeout: 50_000 });
   expect(media.ok(), media.ok() ? undefined : await media.text()).toBe(true);
   expect(media.headers()["content-type"]).toContain("video/mp4");
   const bytes = await media.body();
@@ -92,8 +106,8 @@ test("reveals the Italian timeline on demand and changes the year", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Atlante della ricchezza" })).toBeVisible();
   await page.getByRole("combobox", { name: "Territorio" }).selectOption("FR");
   await expect(page.getByRole("heading", { name: "Francia", exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "I maggiori patrimoni" }).click();
-  await expect(page.getByRole("link", { name: /Bernard Arnault/ })).toBeVisible();
+  await page.getByRole("button", { name: "Esplora i patrimoni" }).click();
+  await expect(page.getByRole("dialog", { name: "I maggiori patrimoni" }).getByRole("link", { name: /Bernard Arnault/ })).toBeVisible();
   await page.getByRole("button", { name: "Chiudi pannello" }).click();
   await expect(page.getByRole("slider")).toBeHidden();
   await page.getByRole("button", { name: "Cronologia" }).click();
@@ -144,7 +158,7 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=4$/);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=5$/);
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {
@@ -173,4 +187,53 @@ test("filters and searches the full archive and opens a profile without a portra
   await expect(scope).toHaveValue("FR");
   await page.getByRole("link", { name: "Atlas", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
+});
+
+test("pans and zooms with trackpad, drag and pinch without selecting a country", async ({ page, browser }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const surface = page.getByRole("region", { name: "Interactive map" });
+  await expect(surface.locator("canvas").first()).toBeAttached();
+  const box = (await surface.boundingBox())!;
+  const point = { x: box.x + box.width * .44, y: box.y + box.height * .39 };
+  const original = await surface.screenshot();
+
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.wheel(140, 45);
+  await expect.poll(async () => (await surface.screenshot()).equals(original)).toBe(false);
+  const panned = await surface.screenshot();
+  await surface.dispatchEvent("wheel", { ctrlKey: true, deltaY: -90, clientX: point.x, clientY: point.y, cancelable: true });
+  await expect.poll(async () => (await surface.screenshot()).equals(panned)).toBe(false);
+
+  await page.mouse.move(point.x, point.y);
+  await page.mouse.down();
+  await page.mouse.move(point.x + 125, point.y + 24, { steps: 6 });
+  await page.mouse.up();
+  await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
+  await page.getByRole("combobox", { name: "Territory" }).selectOption("GB");
+  await expect(page.getByRole("heading", { name: "United Kingdom", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Reset Atlantic view" }).click();
+  await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
+
+  const mobile = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  try {
+    await mobile.goto(page.url());
+    const touchscreen = mobile.getByRole("region", { name: "Interactive map" });
+    const bounds = (await touchscreen.boundingBox())!;
+    const center = { x: bounds.x + bounds.width * .5, y: bounds.y + bounds.height * .45 };
+    const before = await touchscreen.screenshot();
+    const client = await mobile.context().newCDPSession(mobile);
+    const fingers = (distance: number) => [
+      { x: center.x - distance, y: center.y, id: 1 },
+      { x: center.x + distance, y: center.y, id: 2 },
+    ];
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: fingers(30) });
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(62) });
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(90) });
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect.poll(async () => (await touchscreen.screenshot()).equals(before)).toBe(false);
+    await expect(mobile.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
+  } finally {
+    await mobile.close();
+  }
 });

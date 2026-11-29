@@ -6,14 +6,14 @@ The atlas uses the [World Inequality Database](https://wid.world/data/) series `
 
 The original percentile series are `p99.9p100`, `p99p100`, `p90p100`, and `p0p50`. The three non-overlapping middle brackets are calculated by subtraction. Negative net wealth shares are retained. Missing values remain empty, and the app identifies observations tagged as imputed under WID distributed-wealth grade 0. [WID methodology](https://wid.world/methodology/) · [WID data quality](https://wid.world/data-quality/)
 
-The expanded snapshot includes 1,737 observations across the world aggregate, Canada, the United States and 27 EU member states. Each includes the four source shares and the WID adult population series `npopul992i` for the same territory and year. The app multiplies equivalent percentiles by this population to estimate how many adults are represented. WID supplies annual coverage from 1980 through 2024 and earlier estimates are available at its published intervals. A previously published view can display the same-year adult count from the first population snapshot while keeping its original shares.
+The current snapshot includes 2,120 annual observations for the world and 35 countries. Coverage includes the US, Canada, the EU, the United Kingdom, Switzerland, Norway, Iceland, Australia and New Zealand. We use the WID adult population series `npopul992i` for the same territory and year to estimate how many adults are in each group. The data are annual from 1980 through 2024, with earlier estimates at the intervals WID publishes. Two early UK observations have incomplete source shares. Shared views retain their pinned figures.
 
 | First available year | Territories |
 | --- | --- |
 | 1800 | France and Sweden |
-| 1820 | World, Canada, United States, Denmark, Germany, Italy, Netherlands, and Spain |
+| 1820 | World, Australia, Canada, Denmark, Germany, Italy, Netherlands, New Zealand, Norway, Spain, United Kingdom and United States |
 | 1923 | Poland |
-| 1980 | Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Estonia, Finland, Greece, Hungary, Ireland, Latvia, Lithuania, Luxembourg, Malta, Portugal, Romania, Slovakia, and Slovenia |
+| 1980 | Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Estonia, Finland, Greece, Hungary, Iceland, Ireland, Latvia, Lithuania, Luxembourg, Malta, Portugal, Romania, Slovakia, Slovenia and Switzerland |
 
 `python3 scripts/update-wid.py` downloads the official bulk CSVs, validates the rows and appends a content-addressed snapshot when the selected series or derived estimates change. `--csv-dir` reuses official `WID_data_{code}.csv` files already downloaded. Keep prior revisions in the archive so existing links resolve to the original values. When the weekly workflow finds a change, it updates `automation/wid-data` and adds a link to open or review the pull request in the run summary.
 

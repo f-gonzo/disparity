@@ -1,7 +1,12 @@
 import { directoryProfilePath, directoryWorth, type BillionaireRow } from './billionaires';
-import { approximateAdults, formatShare, territoryName, type Locale } from './contracts';
+import { approximateAdults, formatAdultCount, formatShare, richestFraction, territoryName, type Locale } from './contracts';
 import { archiveEquivalent, fortuneAmount, fortuneDate, fortuneEdition, fortunePath, fortunePercent, wealthEquivalent, type FortuneView } from './fortunes';
 import { metricLabel, shareCopy, type ShareReport } from './share-model';
+
+export type ArtworkSeries =
+  | { kind: 'bars'; rows: { label: string; value: number; amount: string; note?: string }[] }
+  | { kind: 'timeline'; points: { year: number; value: number }[] }
+  | { kind: 'notes'; lines: string[] };
 
 export type Artwork = {
   locale: Locale;
@@ -19,6 +24,8 @@ export type Artwork = {
   estimated?: boolean;
   benchmark?: { label: string; fraction: number; relation?: '>' };
   comparison?: { title: string; number: string; people?: string };
+  territory?: string;
+  series?: ArtworkSeries;
   portrait?: { id: string; credit: string };
 };
 
@@ -31,19 +38,20 @@ export function atlasArtwork(report: ShareReport): Artwork {
   const population = primary.equivalent != null;
   const value = population ? primary.equivalent! / 100 : primary.share;
   const number = formatShare(value, locale);
-  const caption = population ? copy.equivalent : copy.metric;
+  const caption = population ? (it ? 'degli adulti più poveri, messi insieme' : 'of the poorest adults, combined') : copy.metric;
   const people = primary.people !== undefined ? approximateAdults(primary.people, locale) : '';
   const overlap = population && value > (state.metric === 'top01' ? .999 : .99);
-  const detail = [people, overlap ? (it ? 'Fasce sovrapposte' : 'Groups overlap') : ''].filter(Boolean).join(' · ');
+  const richest = primary.richest === undefined ? undefined : formatAdultCount(primary.richest, locale);
+  const detail = [people, richest && population ? (it ? `top: ≈ ${richest} adulti` : `richest group: ≈ ${richest} adults`) : '', overlap ? (it ? 'Fasce sovrapposte' : 'Groups overlap') : ''].filter(Boolean).join(' · ');
   const mark = (name: string, estimated: boolean) => estimated ? name + copy.estimateMarker : name;
   const note = primary.estimated || comparison?.estimated ? ' · ' + copy.estimateMarker + ' ' + copy.estimated : '';
   return {
-    locale, title: primary.name, number, caption, domain, population, fill: value, estimated: primary.estimated,
+    locale, title: primary.name, territory: state.territory, number, caption, domain, population, fill: value, estimated: primary.estimated,
     subject: population
-      ? (it ? `Il patrimonio del ${group} vale quanto quello del` : `The ${group.toLowerCase()} hold as much net wealth as`)
+      ? (it ? `Il ${group} ha la stessa ricchezza del` : `The richest ${group.split(' ')[1]} have as much net wealth as`)
       : group,
     detail,
-    benchmark: population ? { label: group, fraction: state.metric === 'top01' ? .001 : .01 } : undefined,
+    benchmark: population ? { label: group, fraction: richestFraction(state.metric) } : undefined,
     basis: String(year),
     source: `${source} · ${year}${note}`,
     quote: population
@@ -100,7 +108,7 @@ function personArtwork(result: NonNullable<ReturnType<typeof wealthEquivalent>>,
   const it = locale === 'it';
   const scope = territoryName(territory, locale);
   const number = fortunePercent(result.percentile, locale);
-  const subject = it ? 'Un patrimonio pari a quello del' : 'As much net wealth as';
+  const subject = it ? 'Un patrimonio pari a quello del' : 'One fortune matches the net wealth of';
   const caption = result.exceedsTotal
     ? (it ? 'Supera il patrimonio di tutti gli adulti' : 'More wealth than all adults combined')
     : (it ? 'Degli adulti più poveri, messi insieme' : 'Of the poorest adults, combined');
@@ -112,7 +120,7 @@ function personArtwork(result: NonNullable<ReturnType<typeof wealthEquivalent>>,
     : (it ? `${title} ha un patrimonio di ${worth}, quanto il ${number} degli adulti più poveri messi insieme (${people}). ${scope}.`
       : `${title} is worth ${worth}, as much as the poorest ${number} of adults combined (${people}). ${scope}.`);
   return {
-    locale, domain, title, number, caption, detail, quote, source, portrait, population: true, fill: result.percentile / 100,
+    locale, domain, title, territory, number, caption, detail, quote, source, portrait, population: true, fill: result.percentile / 100,
     subject: result.exceedsTotal ? (it ? 'Più del patrimonio netto del' : 'More than the combined net wealth of') : subject,
     benchmark: {
       label: it ? '1 persona' : '1 person',

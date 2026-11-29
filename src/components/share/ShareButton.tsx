@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { createReportId, type Locale, type ReportState } from '@/lib/contracts';
+import { createReportId, type AtlasTopic, type Locale, type ReportState } from '@/lib/contracts';
 import type { Artwork } from '@/lib/share-artwork';
 import { ARTWORK_FORMATS, ARTWORK_STYLES, drawArtwork, VIDEO_SECONDS, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from '@/lib/share-story';
 import styles from './share.module.css';
@@ -11,16 +11,18 @@ type Variant = `${ArtworkStyle}-${ExportKind}`;
 type MediaFile = { file: File; url: string };
 type Target = { id: string; path: string; locale: Locale };
 
-export default function ShareButton(props: { state: ReportState; disabled?: boolean } | { target: Target; disabled?: boolean }) {
+type ShareProps = { disabled?: boolean; label?: string; compact?: boolean; onOpen?: () => void } & ({ state: ReportState; topic?: AtlasTopic } | { target: Target });
+
+export default function ShareButton(props: ShareProps) {
   const [selected, setSelected] = useState<Target | null>(null);
-  const id = 'state' in props ? createReportId(props.state) : props.target.id;
+  const id = 'state' in props ? createReportId(props.state, props.topic) : props.target.id;
   const target = 'state' in props ? { id, path: '/s/' + id, locale: props.state.locale } : props.target;
   const copy = labels[target.locale];
 
   return (
     <>
-      <button className={styles.trigger} type="button" disabled={props.disabled} aria-haspopup="dialog" onClick={() => setSelected(target)}>
-        <span>{copy.share}</span><span aria-hidden="true">↗</span>
+      <button className={styles.trigger} data-compact={props.compact || undefined} type="button" disabled={props.disabled} aria-haspopup="dialog" onClick={() => { props.onOpen?.(); setSelected(target); }}>
+        <span>{props.label ?? copy.share}</span><span aria-hidden="true">↗</span>
       </button>
       {selected && <ShareDialog key={selected.id} target={selected} close={() => setSelected(null)} />}
     </>
@@ -64,7 +66,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
 
     async function load() {
       try {
-        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=3', { signal: abort.signal });
+        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=4', { signal: abort.signal });
         if (!response.ok) throw new Error('Share report is unavailable.');
         const art: Artwork = await response.json();
         const { loadArtwork } = await import('@/lib/share-browser');
@@ -165,16 +167,22 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   }
 
   const status = busy ? copy.encoding + (progress === null ? '' : ' ' + Math.floor(progress * 100) + '%') : message;
-  const quote = ready ? ready.art.quote + '\n' + ready.art.source + '\n' + link : '';
+  const callToAction = locale === 'it' ? 'Condividi Disparity' : 'Share Disparity';
+  const quote = ready ? ready.art.quote + '\n' + ready.art.source + '\n' + callToAction + ' · ' + link : '';
+
+  function dismiss() {
+    dialog.current?.close();
+    close();
+  }
 
   return (
     <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId}
-      onCancel={event => { event.preventDefault(); close(); }}
-      onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      onCancel={event => { event.preventDefault(); dismiss(); }}
+      onClick={event => { if (event.target === event.currentTarget) dismiss(); }}>
       <div className={styles.panel}>
         <div className={styles.heading}>
           <h2 id={titleId}>{copy.title}</h2>
-          <button className={styles.close} type="button" onClick={close} aria-label={copy.close}>×</button>
+          <button className={styles.close} type="button" onClick={dismiss} aria-label={copy.close}>×</button>
         </div>
         <div className={styles.grid}>
           <div className={styles.preview} data-layout={layout} aria-busy={!ready && !message}>
@@ -225,7 +233,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
                 <button type="button" className={styles.textButton} onClick={() => void copyText(link)}>{copy.copy}</button>
                 {ready && <button type="button" className={styles.textButton} onClick={() => void copyText(quote, true)}>{copy.copyQuote}</button>}
                 {typeof navigator.share === 'function' && (
-                  <button type="button" className={styles.textButton} onClick={() => void share({ url: link, title: 'Disparity', text: ready?.art.quote })}>
+                  <button type="button" className={styles.textButton} onClick={() => void share({ url: link, title: 'Disparity', text: ready ? ready.art.quote + '\n' + callToAction : undefined })}>
                     {copy.share} ↗
                   </button>
                 )}

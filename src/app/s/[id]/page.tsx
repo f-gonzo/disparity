@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Home from '@/components/Home';
 import { approximateAdults, createReportId, formatShare } from '@/lib/contracts';
+import { atlasTopicArtwork } from '@/lib/atlas-topic-artwork';
 import { resolveShare } from '@/lib/share-data';
 import { metricLabel, shareCopy } from '@/lib/share-model';
 import { getSiteOrigin } from '@/lib/site';
@@ -14,14 +15,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!result) return { title: 'Disparity', robots: { index: false, follow: false } };
 
   const { state, primary, comparison, source } = result.report;
-  const title = metricLabel(state) + ' · ' + primary.name + (comparison ? ' / ' + comparison.name : '');
+  const topicArt = result.topic && atlasTopicArtwork(result.report, result.snapshot, result.topic);
+  const title = topicArt ? topicArt.title : metricLabel(state) + ' · ' + primary.name + (comparison ? ' / ' + comparison.name : '');
   const values = [primary, ...(comparison ? [comparison] : [])]
     .map((point) => point.name + ' ' + formatShare(point.equivalent == null ? point.share : point.equivalent / 100, state.locale) + (point.people == null ? '' : ' · ' + approximateAdults(point.people, state.locale)))
     .join(' · ');
   const copy = shareCopy(state.locale);
-  const description = (primary.equivalent == null ? copy.metric : copy.equivalent) + ' · ' + values + ' · ' + state.year + ' · ' + source;
+  const description = topicArt ? topicArt.quote : (primary.equivalent == null ? copy.metric : copy.equivalent) + ' · ' + values + ' · ' + state.year + ' · ' + source;
   const url = new URL('/s/' + id, getSiteOrigin()).href;
-  const image = new URL('/api/share/' + id + '/og?design=4', getSiteOrigin()).href;
+  const image = new URL('/api/share/' + id + '/og?design=5', getSiteOrigin()).href;
 
   return {
     title,
@@ -29,8 +31,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: url,
       languages: {
-        en: '/s/' + createReportId({ ...state, locale: 'en' }),
-        it: '/s/' + createReportId({ ...state, locale: 'it' }),
+        en: '/s/' + createReportId({ ...state, locale: 'en' }, result.topic),
+        it: '/s/' + createReportId({ ...state, locale: 'it' }, result.topic),
       },
     },
     openGraph: {
@@ -51,8 +53,8 @@ export default async function SharedPage({ params }: PageProps) {
   const result = resolveShare(id);
   if (!result) notFound();
 
-  const { report, snapshot } = result;
+  const { report, snapshot, topic } = result;
   const { state } = report;
-  const alternateHref = '/s/' + createReportId({ ...state, locale: state.locale === 'it' ? 'en' : 'it' });
-  return <Home locale={state.locale} initialState={state} snapshot={snapshot} alternateHref={alternateHref} />;
+  const alternateHref = '/s/' + createReportId({ ...state, locale: state.locale === 'it' ? 'en' : 'it' }, topic);
+  return <Home locale={state.locale} initialState={state} snapshot={snapshot} initialTopic={topic} alternateHref={alternateHref} />;
 }

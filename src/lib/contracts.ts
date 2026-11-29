@@ -5,8 +5,15 @@ export type Metric = 'top01' | 'top1';
 export const TERRITORIES = [
   'WO', 'US', 'CA', 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE',
   'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
-  'SI', 'ES', 'SE',
+  'SI', 'ES', 'SE', 'GB', 'CH', 'NO', 'IS', 'AU', 'NZ',
 ] as const;
+
+export const ATLAS_TOPICS = ['billionaires', 'ranking', 'breakdown', 'timeline', 'methodology', 'filings'] as const;
+export type AtlasTopic = typeof ATLAS_TOPICS[number];
+
+export function richestFraction(metric: Metric) {
+  return metric === 'top01' ? .001 : .01;
+}
 
 export interface WealthObservation {
   year: number;
@@ -101,11 +108,17 @@ export function wealthBrackets(observation: WealthObservation): Record<Bracket, 
   };
 }
 
-export function createReportId(state: ReportState): string {
+export function createReportId(state: ReportState, topic?: AtlasTopic): string {
   return [
     '1', state.locale, state.revision, state.territory, state.comparison ?? '_',
     state.year, state.metric,
-  ].join('.');
+  ].join('.') + (topic ? '~' + topic : '');
+}
+
+export function splitAtlasId(id: string) {
+  const [reportId, suffix, extra] = id.split('~');
+  const topic = ATLAS_TOPICS.find(value => value === suffix);
+  return extra === undefined && (suffix === undefined || topic) ? { reportId, topic } : null;
 }
 
 export function parseReportId(id: string): ReportState | null {

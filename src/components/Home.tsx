@@ -1,7 +1,7 @@
 import Atlas from "@/components/atlas/Atlas";
 import DocumentLocale from "@/components/DocumentLocale";
 import { getLatestSnapshot } from "@/lib/wealth-data";
-import { TERRITORIES, type Locale, type ReportState, type WealthSnapshot } from "@/lib/contracts";
+import { TERRITORIES, type AtlasTopic, type Locale, type ReportState, type WealthSnapshot } from "@/lib/contracts";
 import { leadingBillionaires } from "@/lib/billionaire-directory";
 
 const profiles = Object.fromEntries(TERRITORIES.map(code => [code, leadingBillionaires(code)]));
@@ -31,15 +31,15 @@ const methodCopy = {
   },
 };
 
-export default function Home({ locale, snapshot = getLatestSnapshot(), initialState, alternateHref }: {
-  locale: Locale; snapshot?: WealthSnapshot; initialState?: ReportState; alternateHref?: string;
+export default function Home({ locale, snapshot = getLatestSnapshot(), initialState, alternateHref, initialTopic }: {
+  locale: Locale; snapshot?: WealthSnapshot; initialState?: ReportState; alternateHref?: string; initialTopic?: AtlasTopic;
 }) {
   const copy = methodCopy[locale];
   return (
     <>
       <DocumentLocale locale={locale} />
       <Atlas snapshot={snapshot} locale={locale} initialState={initialState} fromShare={Boolean(initialState)}
-        profiles={profiles} alternateHref={alternateHref}
+        profiles={profiles} alternateHref={alternateHref} initialTopic={initialTopic}
         methodology={(
           <div className="atlas-method">
             <p>{copy.intro}</p>

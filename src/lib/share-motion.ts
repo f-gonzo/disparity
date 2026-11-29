@@ -13,3 +13,15 @@ export function shareMotion(time: number): { anchor: number; sweep: number; resu
     proof: smoothProgress(seconds, 2.25, 3.15),
   };
 }
+
+export function shareTypography(time: number) {
+  return {
+    logo: smoothProgress(time, 0, .66),
+    dot: smoothProgress(time, .27, .78),
+    map: smoothProgress(time, 0, 2.05),
+    title: smoothProgress(time, .13, .81),
+    subject: smoothProgress(time, .38, 1.07),
+    counts: smoothProgress(time, 1.65, 2.55),
+    action: smoothProgress(time, 2.34, 3.05),
+  };
+}
