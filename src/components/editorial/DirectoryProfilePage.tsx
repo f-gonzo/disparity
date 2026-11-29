@@ -27,7 +27,7 @@ export async function directoryMetadata({ params, searchParams }: DirectoryProfi
   const artwork = archiveArtwork(person, locale, territory, new URL(getSiteOrigin()).hostname);
   const title = person.name + ' | Disparity';
   const description = artwork?.quote;
-  const image = '/api/share/' + archiveShareId(person, locale, territory) + '/og?design=3';
+  const image = '/api/share/' + archiveShareId(person, locale, territory) + '/og?design=4';
   return {
     title, description,
     alternates: { canonical: path, languages: { en: archiveSharePath(id, 'en', territory), it: archiveSharePath(id, 'it', territory) } },

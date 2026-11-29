@@ -52,7 +52,7 @@ function selectableYears(snapshot: WealthSnapshot, territory: string, comparison
   return [...new Set(available)].sort((first, second) => first - second);
 }
 
-type AtlasPanel = 'distribution' | 'ranking' | 'filings' | 'methodology';
+type AtlasPanel = 'distribution' | 'ranking' | 'fortunes' | 'filings' | 'methodology';
 
 function Countries({ locale, value, territories, onChange }: {
   locale: Locale; value: string; territories: string[]; onChange: (value: string) => void;
@@ -135,11 +135,8 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
 function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[]; territory: string; locale: Locale }) {
   const it = locale === 'it';
   return (
-    <section className={styles.nearby}>
-      <div className={styles.nearbyTitle}>
-        <h3>{it ? 'I maggiori patrimoni' : 'Largest fortunes'}</h3>
-        <Link href={billionairesPath(locale) + (territory === 'WO' ? '' : '?country=' + territory) + '#billionaires'}>{it ? 'Tutti ↗' : 'View all ↗'}</Link>
-      </div>
+    <section className={styles.nearby} aria-labelledby="fortunes-territory">
+      <h3 className={styles.fortunesTerritory} id="fortunes-territory">{territoryName(territory, locale)}</h3>
       {people.length ? (
         <>
         <p className={styles.profileBasis}>{it ? '2025 · USD 2021 · adulti più poveri al mondo' : '2025 · 2021 USD · world’s poorest adults'}</p>
@@ -165,6 +162,9 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
         </ul>
         </>
       ) : <p>{it ? 'Nessun profilo censito per questo territorio.' : 'No fortunes recorded for this territory.'}</p>}
+      <Link className={styles.directoryLink} href={billionairesPath(locale) + (territory === 'WO' ? '' : '?country=' + territory) + '#billionaires'}>
+        {it ? 'Apri l’archivio dei miliardari' : 'Open the billionaire directory'} <span aria-hidden="true">↗</span>
+      </Link>
     </section>
   );
 }
@@ -178,7 +178,7 @@ function CountryRanking({ rows, locale, active, onPick }: {
     <ol className={styles.rankingRows}>
       {rows.map(({ code, value, adults }, index) => (
         <li key={code}>
-          <button type="button" aria-current={active === code ? 'true' : undefined} onClick={() => onPick(code)}>
+          <button type="submit" aria-current={active === code ? 'true' : undefined} onClick={() => onPick(code)}>
             <span className={styles.rankIndex}>{String(index + 1).padStart(2, '0')}</span>
             <span>{territoryName(code, locale)}</span>
             <span className={styles.rankValue}>
@@ -285,7 +285,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     function openHash() {
       const hash = window.location.hash.slice(1);
       if (hash === 'billionaires') window.location.replace(billionairesPath(locale) + '#billionaires');
-      if (hash === 'distribution' || hash === 'methodology' || hash === 'filings') setPanel(hash);
+      if (hash === 'distribution' || hash === 'ranking' || hash === 'fortunes' || hash === 'methodology' || hash === 'filings') setPanel(hash);
     }
     openHash();
     window.addEventListener('hashchange', openHash);
@@ -331,10 +331,10 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const panelTitle = {
     ranking: rankingTitle,
     distribution: it ? 'Chi possiede cosa?' : 'Who owns what?',
+    fortunes: it ? 'I maggiori patrimoni' : 'Largest fortunes',
     filings: it ? 'Depositi SEC' : 'SEC filings',
     methodology: it ? 'Come misuriamo la ricchezza' : 'How we measure wealth',
   };
-
   return (
     <div className={styles.atlas}>
       <a className="skip-link" href="#atlas">{it ? 'Vai all’atlante' : 'Skip to the atlas'}</a>
@@ -375,23 +375,15 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
               metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
             <div className={styles.figureActions}>
-              <button type="button" className={styles.breakdownButton} aria-haspopup="dialog" onClick={() => setPanel('distribution')}>
-                {it ? 'Ripartizione' : 'Breakdown'} <span aria-hidden="true">↗</span>
-              </button>
               <ShareButton state={selection} disabled={!hasComparableValues} />
             </div>
           </div>
-          <div className={styles.figureLedger}>
-            <section className={styles.ranking} aria-labelledby="ranking-heading">
-              <div className={styles.nearbyTitle}>
-                <h3 id="ranking-heading">{rankingTitle}</h3>
-                <button type="button" aria-haspopup="dialog" onClick={() => setPanel('ranking')}>{it ? 'Classifica ↗' : 'Full ranking ↗'}</button>
-              </div>
-              <p className={styles.profileBasis}>{rankingBasis}</p>
-              <CountryRanking rows={ranking.slice(0, 3)} locale={locale} active={territory} onPick={chooseTerritory} />
-              {!ranking.length && <p className={styles.profileBasis}>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
-            </section>
-            <NearbyProfiles people={profiles[territory] ?? []} territory={territory} locale={locale} />
+          <div className={styles.detailRail} role="group" aria-label={it ? 'Approfondisci' : 'Explore the figures'}>
+            <button type="button" aria-haspopup="dialog" onClick={() => setPanel('distribution')}>{it ? 'Ripartizione' : 'Breakdown'}</button>
+            <button type="button" aria-haspopup="dialog" aria-label={it ? 'Classifica dei paesi' : 'Country ranking'}
+              onClick={() => setPanel('ranking')}>{it ? 'Classifica' : 'Ranking'}</button>
+            <button type="button" aria-haspopup="dialog" aria-label={panelTitle.fortunes}
+              onClick={() => setPanel('fortunes')}>{it ? 'Patrimoni' : 'Fortunes'}</button>
           </div>
         </aside>
         <div className={styles.timelineArea}>
@@ -437,10 +429,13 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           {panel === 'ranking' && (
             <>
               <p className={styles.rankingCaption}>{territories.includes('CA') ? (it ? 'Canada, USA e UE' : 'Canada, US and EU') : (it ? 'USA e UE' : 'US and EU')} · {year} · {metricLabel({ metric, locale })}<br />{rankingBasis}</p>
-              <CountryRanking rows={ranking} locale={locale} active={territory} onPick={code => { chooseTerritory(code); setPanel(null); }} />
+              <form method="dialog">
+                <CountryRanking rows={ranking} locale={locale} active={territory} onPick={chooseTerritory} />
+              </form>
               {!ranking.length && <p>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
             </>
           )}
+          {panel === 'fortunes' && <NearbyProfiles people={profiles[territory] ?? []} territory={territory} locale={locale} />}
           {panel === 'filings' && <Filings locale={locale} />}
           {panel === 'methodology' && methodology}
         </SidePanel>

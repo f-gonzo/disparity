@@ -17,15 +17,19 @@ export default function SidePanel({ title, closeLabel, onClose, children }: {
     closeButton.current?.focus();
   }, [title]);
 
+  function close() {
+    dialog.current?.close();
+  }
+
   return (
     <dialog ref={dialog} className={styles.sidePanel} aria-labelledby={titleId}
       onClose={onClose} onClick={event => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
+        if (event.target === event.currentTarget) close();
       }}>
       <div className={styles.panelInterior}>
         <div className={styles.panelHeader}>
           <h2 id={titleId}>{title}</h2>
-          <button type="button" ref={closeButton} onClick={() => dialog.current?.close()} aria-label={closeLabel}>×</button>
+          <button type="button" ref={closeButton} onClick={close} aria-label={closeLabel}>×</button>
         </div>
         {children}
       </div>
