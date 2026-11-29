@@ -2,7 +2,7 @@
 
 Disparity puts individual billionaire fortunes in perspective by comparing them with the combined net wealth of adults, starting with the poorest. The wealth atlas is the English homepage at `/`, with an Italian edition at `/it`. The searchable Gapminder directory is at `/billionaires` and `/it/billionaires`.
 
-The interactive atlas uses annual World Inequality Database estimates for the world, Canada, the United States and the 27 European Union countries. Select a territory, open the historical timeline, or share a result as a Story, feed or wide PNG, an animated MP4 or a permanent link. Each media format supports a population grid, a proportional comparison or a front page design. The atlas also links to recent SEC Form 4 filings for Amazon, Meta and Nvidia insiders.
+The interactive atlas uses annual World Inequality Database estimates for the world and 35 countries across Europe, North America and Oceania. Pan or zoom the map, open the historical timeline from the year in the side panel, or share a result as a Story, feed or wide PNG, an animated MP4 or a permanent link. Each media format supports a population grid, a proportional comparison or a front page design. The atlas also links to recent SEC Form 4 filings for Amazon, Meta and Nvidia insiders.
 
 ## Run locally
 

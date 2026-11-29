@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { wordmark } from '@/lib/brand';
 import type { Locale } from '@/lib/contracts';
 import { aboutPath, atlasPath, billionairesPath, homePath } from '@/lib/site';
 import styles from './site-header.module.css';
@@ -13,7 +14,7 @@ export default function SiteHeader({ locale, section, alternateHref }: {
   return (
     <header className={styles.header} data-section={section}>
       <Link className={styles.brand} href={homePath(locale)} aria-label="Disparity">
-        DISPARITY<span>.</span>
+        {wordmark}<span>.</span>
       </Link>
       <nav aria-label={it ? 'Sezioni' : 'Sections'}>
         <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined}>{it ? 'Atlante' : 'Atlas'}</Link>

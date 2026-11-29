@@ -5,6 +5,7 @@ export interface SharePoint {
   share: number;
   equivalent?: number;
   people?: number;
+  richest?: number;
   estimated: boolean;
 }
 

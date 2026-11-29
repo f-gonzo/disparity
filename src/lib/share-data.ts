@@ -1,4 +1,4 @@
-import { equivalentAdults, parseReportId, territoryName, type ReportState, type WealthSnapshot } from './contracts';
+import { equivalentAdults, parseReportId, richestFraction, splitAtlasId, territoryName, type AtlasTopic, type ReportState, type WealthSnapshot } from './contracts';
 import { type SharePoint, type ShareReport } from './share-model';
 import { getSiteOrigin } from './site';
 import { getSnapshot } from './wealth-data';
@@ -8,8 +8,10 @@ export const shareCacheControl = 'public, max-age=86400, s-maxage=31536000, immu
 export function resolveShare(id: string): {
   report: ShareReport;
   snapshot: WealthSnapshot;
+  topic?: AtlasTopic;
 } | null {
-  const state = parseReportId(id);
+  const parsed = splitAtlasId(id);
+  const state = parsed && parseReportId(parsed.reportId);
   if (!state) return null;
 
   const snapshot = getSnapshot(state.revision);
@@ -21,6 +23,7 @@ export function resolveShare(id: string): {
 
   return {
     snapshot,
+    topic: parsed?.topic,
     report: {
       state,
       primary,
@@ -41,6 +44,7 @@ function getPoint(snapshot: WealthSnapshot, state: ReportState, territory: strin
     share,
     equivalent: observation?.equivalent?.[state.metric],
     people: equivalentAdults(observation, state.metric),
+    richest: observation?.adults === undefined ? undefined : observation.adults * richestFraction(state.metric),
     estimated: observation?.estimated === true,
   };
 }

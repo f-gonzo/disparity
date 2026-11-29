@@ -47,7 +47,7 @@ export async function makeVideo(
 
   signal.throwIfAborted();
   onProgress(null);
-  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=4&style=' + style, { signal });
+  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=5&style=' + style, { signal });
   if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
     throw new Error('Video export is unavailable.');
   }

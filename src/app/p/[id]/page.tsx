@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : (it ? `il ${fortunePercent(equivalent.percentile, locale)} degli adulti più poveri (circa ${fortuneCount(equivalent.count, locale)})` : `the poorest ${fortunePercent(equivalent.percentile, locale)} of adults (about ${fortuneCount(equivalent.count, locale)})`);
   const description = `${place} · ${it ? 'Patrimonio netto equivalente a' : 'Equivalent net wealth for'} ${population}. Forbes ${fortuneDate(locale, edition)} · WID ${edition.distribution.year}.`;
   const url = new URL(fortunePath(view), getSiteOrigin()).href;
-  const image = url + '/image?design=4';
+  const image = url + '/image?design=5';
 
   return {
     title, description,

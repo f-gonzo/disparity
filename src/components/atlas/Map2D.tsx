@@ -1,18 +1,19 @@
 'use client';
 
-import { useEffect, useRef, type PointerEvent } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import {
-  GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, graticule, mapCountries, mapView, smoothView,
+  GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, cameraView, graticule, mapCountries, smoothView,
   type MapRendererProps, type View,
 } from './geometry';
 
 type CountryShape = { code?: string; path: Path2D };
 
 export default function Map2D(props: MapRendererProps) {
-  const { colors, focus, selected, comparison, reduceMotion, zoom, onPick, onHover } = props;
+  const { colors, focus, selected, comparison, reduceMotion, camera, onPick, onHover } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const shapes = useRef<CountryShape[]>([]);
   const current = useRef<View | null>(null);
+  const gridShape = useRef<Path2D>(null);
 
   useEffect(() => {
     const element = canvas.current;
@@ -34,10 +35,13 @@ export default function Map2D(props: MapRendererProps) {
       });
     }
 
-    const grid = new Path2D();
-    for (const line of graticule) {
-      grid.moveTo(...line[0]);
-      for (const point of line.slice(1)) grid.lineTo(...point);
+    const grid = gridShape.current ?? new Path2D();
+    if (!gridShape.current) {
+      for (const line of graticule) {
+        grid.moveTo(...line[0]);
+        for (const point of line.slice(1)) grid.lineTo(...point);
+      }
+      gridShape.current = grid;
     }
 
     let frame = 0;
@@ -50,7 +54,7 @@ export default function Map2D(props: MapRendererProps) {
     function draw(time: number) {
       if (!ctx || !element) return;
       const before = current.current ?? target;
-      const moving = !reduceMotion && !atView(before, target);
+      const moving = !reduceMotion && !camera.direct && !atView(before, target);
       const view = moving ? smoothView(before, target, Math.min((time - previousTime) / 1000, 0.05)) : target;
       current.current = view;
       previousTime = time;
@@ -87,9 +91,11 @@ export default function Map2D(props: MapRendererProps) {
       width = element.clientWidth;
       height = element.clientHeight;
       pixelRatio = Math.min(window.devicePixelRatio || 1, 1.7);
-      element.width = Math.round(width * pixelRatio);
-      element.height = Math.round(height * pixelRatio);
-      target = mapView(width, height, focus, zoom);
+      const nextWidth = Math.round(width * pixelRatio);
+      const nextHeight = Math.round(height * pixelRatio);
+      if (element.width !== nextWidth) element.width = nextWidth;
+      if (element.height !== nextHeight) element.height = nextHeight;
+      target = cameraView(width, height, focus, camera);
       cancelAnimationFrame(frame);
       previousTime = performance.now();
       frame = requestAnimationFrame(draw);
@@ -102,9 +108,9 @@ export default function Map2D(props: MapRendererProps) {
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [colors, focus, selected, comparison, reduceMotion, zoom]);
+  }, [colors, focus, selected, comparison, reduceMotion, camera]);
 
-  function codeAt(event: PointerEvent<HTMLCanvasElement>) {
+  function codeAt(event: MouseEvent<HTMLCanvasElement>) {
     const target = event.currentTarget;
     const rect = target.getBoundingClientRect();
     const ctx = target.getContext('2d');
@@ -123,7 +129,7 @@ export default function Map2D(props: MapRendererProps) {
       aria-hidden="true"
       onPointerMove={event => onHover(codeAt(event))}
       onPointerLeave={() => onHover(null)}
-      onPointerUp={event => {
+      onClick={event => {
         const code = codeAt(event);
         if (code) onPick(code);
       }}

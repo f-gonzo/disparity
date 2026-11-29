@@ -1,5 +1,7 @@
 'use client';
 
+import ShareButton from '@/components/share/ShareButton';
+import { billionairesPath } from '@/lib/site';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
@@ -86,11 +88,18 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
           </div>
         </form>
       </div>
+      <div className={styles.directoryTools}>
       <div className={styles.resultsCount} role="status">
         {status === 'loading' ? (it ? 'Caricamento…' : 'Loading…') : status === 'error'
           ? (it ? 'Dati non disponibili. Riprova.' : 'Could not load results. Try again.')
           : query ? (it ? `${integer.format(page.total)} risultati per “${query}”` : `${integer.format(page.total)} results for “${query}”`)
             : (it ? `${integer.format(page.entries.length)} di ${integer.format(page.total)} voci` : `${integer.format(page.entries.length)} of ${integer.format(page.total)} entries`)}
+      </div>
+      <ShareButton target={{
+        id: `section.${locale}.directory.${country || 'WO'}`,
+        path: billionairesPath(locale) + (country ? '?country=' + encodeURIComponent(country) : '') + '#billionaires',
+        locale,
+      }} label={it ? 'Condividi archivio' : 'Share directory'} disabled={status === 'loading'} />
       </div>
       <div className={styles.ledgerWrap}>
         <table className={styles.ledger} aria-label={it ? 'Patrimoni dei miliardari nel 2025' : '2025 billionaire wealth'}>

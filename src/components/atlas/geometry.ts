@@ -1,5 +1,6 @@
 import { feature } from 'topojson-client';
 import countries from 'world-atlas/countries-50m.json';
+import { territoryAnchors } from '@/lib/geography';
 import type { Metric, TerritoryCode, WealthSnapshot } from '@/lib/contracts';
 
 type Point = [x: number, y: number];
@@ -12,22 +13,13 @@ export interface MapCountry {
 }
 
 const alphaCodes: Record<string, string> = {
-  '124': 'CA', '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
+  '036': 'AU', '352': 'IS', '554': 'NZ', '578': 'NO', '756': 'CH', '826': 'GB', '124': 'CA', '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
   '208': 'DK', '233': 'EE', '246': 'FI', '250': 'FR', '276': 'DE', '300': 'GR',
   '348': 'HU', '372': 'IE', '380': 'IT', '428': 'LV', '440': 'LT', '442': 'LU',
   '470': 'MT', '528': 'NL', '616': 'PL', '620': 'PT', '642': 'RO', '703': 'SK',
   '705': 'SI', '724': 'ES', '752': 'SE', '840': 'US',
 };
 
-const capitals: Record<string, Point> = {
-  CA: [-101, 58], AT: [16.37, 48.21], BE: [4.35, 50.85], BG: [23.32, 42.7], HR: [15.98, 45.81],
-  CY: [33.38, 35.17], CZ: [14.44, 50.08], DK: [12.57, 55.68], EE: [24.75, 59.44],
-  FI: [24.94, 60.17], FR: [2.35, 48.86], DE: [13.4, 52.52], GR: [23.73, 37.98],
-  HU: [19.04, 47.5], IE: [-6.26, 53.35], IT: [12.5, 41.9], LV: [24.11, 56.95],
-  LT: [25.28, 54.69], LU: [6.13, 49.61], MT: [14.51, 35.9], NL: [4.9, 52.37],
-  PL: [21.01, 52.23], PT: [-9.14, 38.72], RO: [26.1, 44.43], SK: [17.11, 48.15],
-  SI: [14.5, 46.05], ES: [-3.7, 40.42], SE: [18.07, 59.33], US: [-96, 39],
-};
 
 const topology = countries as unknown as Parameters<typeof feature>[0];
 const countryGeometry = topology.objects.countries;
@@ -110,7 +102,7 @@ export const mapCountries: MapCountry[] = mapFeatures.flatMap(({ id, geometry, p
 // Small states omitted at this map scale retain a visible, selectable mark.
 for (const code of ['CY', 'LU', 'MT']) {
   if (mapCountries.some(country => country.code === code)) continue;
-  const [x, y] = project(...capitals[code]);
+  const [x, y] = project(...territoryAnchors[code]);
   const ring = Array.from({ length: 13 }, (_, step): Point => {
     const angle = step * Math.PI / 6;
     return [x + 0.8 * Math.cos(angle), y + 0.8 * Math.sin(angle)];
@@ -155,11 +147,13 @@ export interface View {
   scale: number;
 }
 
+const focusScale: Record<string, number> = { CA: 1.38, US: 1.9, AU: 1.65, NO: 2.25 };
+
 export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
-  const target = capitals[focus];
+  const target = territoryAnchors[focus];
   const [x, y] = target ? project(...target) : project(width > 650 ? -37 : -43, 43);
   const baseScale = Math.max(0.01, Math.min((width - 12) / 179, (height - 12) / 103));
-  const zoomFactor = target ? (focus === 'CA' ? 1.38 : focus === 'US' ? 1.9 : 3.0) : 1;
+  const zoomFactor = target ? (focusScale[focus] ?? 3) : 1;
   return { x, y, scale: baseScale * zoom * zoomFactor };
 }
 
@@ -177,13 +171,22 @@ export function atView(current: View, target: View) {
     && Math.abs(target.scale - current.scale) < 0.001;
 }
 
+export type MapCamera = { zoom: number; x: number; y: number; direct: boolean };
+export const initialCamera: MapCamera = { zoom: 1, x: 0, y: 0, direct: false };
+export const minimumZoom = .48;
+export const maximumZoom = 5;
+export function cameraView(width: number, height: number, focus: string, camera: MapCamera): View {
+  const base = mapView(width, height, focus, camera.zoom);
+  return { x: base.x + camera.x, y: base.y + camera.y, scale: base.scale };
+}
+
 export interface MapRendererProps {
   colors: Record<string, string>;
   focus: TerritoryCode;
   selected: TerritoryCode;
   comparison: TerritoryCode | null;
   reduceMotion: boolean;
-  zoom: number;
+  camera: MapCamera;
   onPick: (code: TerritoryCode) => void;
   onHover: (code: TerritoryCode | null) => void;
 }

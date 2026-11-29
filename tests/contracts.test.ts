@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createReportId, parseReportId, TERRITORIES, wealthBrackets } from "../src/lib/contracts.ts";
+import { createReportId, parseReportId, richestFraction, splitAtlasId, TERRITORIES, wealthBrackets } from "../src/lib/contracts.ts";
 import type { ReportState } from "../src/lib/contracts.ts";
 
 const report: ReportState = {
@@ -14,8 +14,8 @@ test("a versioned link carries all the selections", () => {
   assert.deepEqual(parseReportId(createReportId(single)), single);
 });
 
-test("the atlas includes 27 EU states, Canada, the United States and a global aggregate", () => {
-  assert.equal(new Set(TERRITORIES).size, 30);
+test("the atlas includes 35 territories and a global aggregate", () => {
+  assert.equal(new Set(TERRITORIES).size, 36);
   assert.equal(TERRITORIES.includes("WO"), true);
   assert.equal(TERRITORIES.includes("US"), true);
   assert.equal(TERRITORIES.includes("CA"), true);
@@ -41,4 +41,11 @@ test("missing wealth addresses only the derived groups that depend on it", () =>
     wealthBrackets({ year: 2024, top01: null, top1: 0.25, top10: 0.75, bottom50: null }),
     { top01: null, next09: null, next9: 0.5, middle40: null, bottom50: null },
   );
+});
+
+test("topic links keep the report identifier and select a known section", () => {
+  assert.deepEqual(splitAtlasId(createReportId(report, "ranking")), { reportId: createReportId(report), topic: "ranking" });
+  assert.equal(splitAtlasId(createReportId(report) + "~unknown"), null);
+  assert.equal(richestFraction("top01"), .001);
+  assert.equal(richestFraction("top1"), .01);
 });

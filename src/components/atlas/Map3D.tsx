@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo, useRef } from 'react';
 import { BufferGeometry, Float32BufferAttribute, OrthographicCamera, Path, Shape, ShapeGeometry } from 'three';
 import {
-  GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, graticule, mapCountries, mapView, smoothView,
+  GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, cameraView, graticule, mapCountries, smoothView,
   type MapCountry, type MapRendererProps, type View,
 } from './geometry';
 
@@ -16,15 +16,15 @@ function cameraPosition(camera: OrthographicCamera, view: View) {
   camera.updateProjectionMatrix();
 }
 
-function CameraRig({ focus, zoom, reduceMotion }: Pick<MapRendererProps, 'focus' | 'zoom' | 'reduceMotion'>) {
+function CameraRig({ focus, camera: position, reduceMotion }: Pick<MapRendererProps, 'focus' | 'camera' | 'reduceMotion'>) {
   const { camera, size, invalidate } = useThree();
   const current = useRef<View | null>(null);
-  const target = mapView(size.width, size.height, focus, zoom);
+  const target = cameraView(size.width, size.height, focus, position);
 
   useFrame((_, delta) => {
     if (!(camera instanceof OrthographicCamera)) return;
     const before = current.current ?? target;
-    const moving = !reduceMotion && !atView(before, target);
+    const moving = !reduceMotion && !position.direct && !atView(before, target);
     const view = moving ? smoothView(before, target, Math.min(delta, 0.05)) : target;
     current.current = view;
     cameraPosition(camera, view);
@@ -70,7 +70,7 @@ function Scene({ onLost, ...props }: MapRendererProps & { onLost: () => void }) 
     const boundaries = createLines(mapCountries.flatMap(country => country.polygons.flat()));
     return { land, grid, boundaries };
   }, []);
-  const { focus, colors, comparison, selected, onPick, onHover, zoom, reduceMotion } = props;
+  const { focus, colors, comparison, selected, onPick, onHover, camera, reduceMotion } = props;
   const selection = useMemo(() => createLines(mapCountries.flatMap(country => (
     country.code === selected || country.code === comparison ? country.polygons.flat() : []
   ))), [selected, comparison]);
@@ -89,7 +89,7 @@ function Scene({ onLost, ...props }: MapRendererProps & { onLost: () => void }) 
 
   return (
     <>
-      <CameraRig focus={focus} zoom={zoom} reduceMotion={reduceMotion} />
+      <CameraRig focus={focus} camera={camera} reduceMotion={reduceMotion} />
       <lineSegments geometry={geometry.grid} position={[0, 0, -2]}>
         <lineBasicMaterial color={GRID} />
       </lineSegments>
