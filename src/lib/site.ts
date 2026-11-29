@@ -11,25 +11,28 @@ export function homePath(locale: Locale): string {
   return locale === "it" ? "/it" : "/";
 }
 
-export function homeMetadata(locale: Locale): Metadata {
-  const title = locale === "it" ? "Disparity — Atlante della ricchezza" : "Disparity — The wealth atlas";
-  const description = locale === "it"
-    ? "Esplora chi possiede la ricchezza del mondo, confronta i paesi e condividi quello che scopri."
-    : "Explore who owns the world’s wealth, compare countries, and share what you find.";
-  const path = homePath(locale);
+export function atlasPath(locale: Locale): string {
+  return locale === 'it' ? '/it/atlas' : '/atlas';
+}
+
+export function homeMetadata(locale: Locale, atlas = false): Metadata {
+  const it = locale === 'it';
+  const route = atlas ? atlasPath : homePath;
+  const title = atlas
+    ? (it ? 'Atlante della ricchezza | Disparity' : 'The wealth atlas | Disparity')
+    : (it ? 'Disparity | La ricchezza di uno' : 'Disparity | One man’s wealth');
+  const description = atlas
+    ? (it ? 'Esplora la distribuzione della ricchezza e confronta il mondo, gli Stati Uniti e i paesi UE.'
+      : 'Explore wealth inequality across the world, the United States and the EU.')
+    : (it ? 'Quanto vale una fortuna rispetto a quella degli adulti più poveri del mondo? Esplora il confronto e l’archivio dei miliardari.'
+      : 'How much of the world’s poorest population does one fortune equal? Explore the comparison and the billionaire directory.');
+  const path = route(locale);
 
   return {
     title,
     description,
-    alternates: { canonical: path, languages: { en: "/", it: "/it", "x-default": "/" } },
-    openGraph: {
-      title,
-      description,
-      url: path,
-      locale: locale === "it" ? "it_IT" : "en_US",
-      type: "website",
-      siteName: "Disparity",
-    },
-    twitter: { card: "summary_large_image", title, description },
+    alternates: { canonical: path, languages: { en: route('en'), it: route('it'), 'x-default': route('en') } },
+    openGraph: { title, description, url: path, locale: it ? 'it_IT' : 'en_US', type: 'website', siteName: 'Disparity' },
+    twitter: { card: 'summary_large_image', title, description },
   };
 }

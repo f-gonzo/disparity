@@ -1,8 +1,8 @@
-import Home from "@/components/Home";
+import EditorialHome from "@/components/editorial/EditorialHome";
 import { homeMetadata } from "@/lib/site";
 
 export const metadata = homeMetadata("en");
 
 export default function Page() {
-  return <Home locale="en" />;
+  return <EditorialHome locale="en" />;
 }

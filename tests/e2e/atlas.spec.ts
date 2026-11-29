@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 test("compare two countries, export a PNG and reopen the pinned view", async ({ page, request }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Who owns it all?" })).toBeVisible();
+  await page.goto("/atlas");
+  await expect(page.getByRole("heading", { level: 1, name: "The wealth atlas" })).toBeVisible();
   await page.getByRole("combobox", { name: "Territory" }).selectOption("US");
   await page.getByRole("combobox", { name: "Compare" }).selectOption("IT");
   await page.getByRole("button", { name: "Top 1%", exact: true }).click();
@@ -35,7 +35,7 @@ test("compare two countries, export a PNG and reopen the pinned view", async ({ 
 });
 
 test("creates a playable server-side MP4 within the delivery budget", async ({ page, request }) => {
-  await page.goto("/");
+  await page.goto("/atlas");
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
@@ -50,9 +50,9 @@ test("creates a playable server-side MP4 within the delivery budget", async ({ p
 test("mobile Italian view keeps filters, timeline and data available with reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/it");
+  await page.goto("/it/atlas");
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
-  await expect(page.getByRole("heading", { level: 1, name: "Chi ha tutto?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Atlante della ricchezza" })).toBeVisible();
   await page.getByRole("combobox", { name: "Territorio" }).selectOption("FR");
   await expect(page.getByRole("heading", { name: "Francia", exact: true })).toBeVisible();
   await expect(page.getByRole("slider", { name: "Anno di riferimento" })).toBeEnabled();
@@ -61,7 +61,7 @@ test("mobile Italian view keeps filters, timeline and data available with reduce
 
 test("opens a super-rich profile, compares from the bottom up and exports a pinned story", async ({ page, request }) => {
   await page.goto("/it");
-  const card = page.getByRole("button", { name: /Elon Musk.*869 mld/ });
+  const card = page.getByRole("button", { name: "Verifica e condividi" });
   await card.click();
   const dialog = page.getByRole("dialog", { name: "Elon Musk" });
   await expect(dialog.getByText("2,35 miliardi", { exact: true })).toBeVisible();
@@ -90,4 +90,23 @@ test("opens a super-rich profile, compares from the bottom up and exports a pinn
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Ripartizione" }).click();
   await expect(page.getByRole("dialog", { name: "Chi possiede cosa?" })).toBeVisible();
+});
+
+test("opens in English and searches the full billionaire archive", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/One man\.\s*As rich as the\s*poorest 43%\./);
+  await expect(page.getByRole("link", { name: "Atlas", exact: true })).toHaveAttribute("href", "/atlas");
+  await page.getByRole("link", { name: "See the billionaires" }).click();
+  await expect(page.getByText("24 of 4,119 entries")).toBeVisible();
+  await page.getByRole("button", { name: "Show more names" }).click();
+  await expect(page.getByText("48 of 4,119 entries")).toBeVisible();
+
+  const search = page.getByRole("searchbox", { name: "Find a name" });
+  await search.fill("Françoise Bettencourt");
+  await search.press("Enter");
+  await expect(page.getByRole("row").filter({ hasText: "Francoise Bettencourt" }).first()).toBeVisible();
+
+  await search.clear();
+  await expect(page.getByText("24 of 4,119 entries")).toBeVisible();
 });

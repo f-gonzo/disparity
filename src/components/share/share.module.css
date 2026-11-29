@@ -5,10 +5,10 @@
   gap: 18px;
   min-height: 44px;
   padding: 0 15px;
-  border: 1px solid #dafa57;
+  border: 1px solid #fe4d2b;
   border-radius: 5px;
-  background: #dafa57;
-  color: #131919;
+  background: #fe4d2b;
+  color: #1a120e;
   cursor: pointer;
   font: inherit;
   font-size: .84rem;
@@ -17,8 +17,8 @@
 }
 
 .trigger:hover:not(:disabled) {
-  background: #eaff9d;
-  border-color: #eaff9d;
+  background: #ff8061;
+  border-color: #ff8061;
 }
 
 .trigger:disabled {
@@ -30,14 +30,14 @@
   width: min(620px, calc(100% - 24px));
   max-height: calc(100dvh - 28px);
   padding: 0;
-  border: 1px solid #50617e;
+  border: 1px solid #715344;
   border-radius: 3px;
-  background: #121b2c;
-  color: #f2f6ff;
+  background: #241b16;
+  color: #e7e0d3;
 }
 
 .dialog::backdrop {
-  background: #040813ad;
+  background: #130b07ad;
   backdrop-filter: blur(3px);
 }
 
@@ -63,7 +63,7 @@
 .close {
   flex: 0 0 44px;
   min-height: 44px;
-  border: 1px solid #50617e;
+  border: 1px solid #715344;
   border-radius: 5px;
   background: transparent;
   color: inherit;
@@ -83,9 +83,9 @@
   display: grid;
   align-items: center;
   aspect-ratio: 9 / 16;
-  border: 1px solid #354665;
-  background: #1c2b43;
-  color: #bac9e5;
+  border: 1px solid #614638;
+  background: #4b3025;
+  color: #d6bfab;
   text-align: center;
   font-size: .76rem;
 }
@@ -125,7 +125,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 0 12px;
-  border: 1px solid #50617e;
+  border: 1px solid #715344;
   border-radius: 5px;
   background: transparent;
   color: inherit;
@@ -138,7 +138,7 @@
 }
 
 .action:hover:not(:disabled) {
-  background: #253756;
+  background: #52382c;
 }
 
 .action:disabled {
@@ -150,7 +150,7 @@
   display: grid;
   gap: 5px;
   padding-top: 12px;
-  border-top: 1px solid #354665;
+  border-top: 1px solid #614638;
 }
 
 .link label {
@@ -163,9 +163,9 @@
   width: 100%;
   height: 35px;
   padding: 0 8px;
-  border: 1px solid #50617e;
+  border: 1px solid #715344;
   border-radius: 5px;
-  background: #0b1424;
+  background: #211711;
   color: inherit;
   font: inherit;
   font-size: .75rem;
@@ -184,7 +184,7 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #dafa57;
+  color: #fe4d2b;
   cursor: pointer;
   font: inherit;
   font-size: .8rem;
@@ -197,7 +197,7 @@
 .status {
   min-height: 1.1rem;
   margin: 0;
-  color: #bac9e5;
+  color: #d6bfab;
   font-size: .75rem;
 }
 

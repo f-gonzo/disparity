@@ -50,3 +50,22 @@ Fortune links contain the edition, person, locale and territory. Retain the refe
 | Sergey Brin | [Steve Jurvetson](https://commons.wikimedia.org/wiki/File:Sergey_Brin_Ted_2010_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
 
 Portraits are resized for delivery and cropped in the interface. The image licenses also cover the corresponding resized files.
+
+## Billionaire directory
+
+The directory includes all 4,119 records in the 2025 slice of [Gapminder’s Billionaires Dataset](https://www.gapminder.org/data/documentation/billionaires-dataset/), compiled from Forbes and Hurun. The `worth` field is in millions of constant 2021 US dollars. The archive preserves Gapminder’s listed people and family groupings. Disparity ranks entries by the published value, with shared ranks for equal values, and displays the publisher’s country and source of wealth where available. This archive and the 1 November 2026 editorial comparison use different reference dates and dollar bases.
+
+Input files `ddf--entities--person.csv` and `ddf--datapoints--worth--by--person--time.csv` come from [the Open Numbers source revision](https://github.com/open-numbers/ddf--gapminder--billionaires/tree/23e1da4141d07d21ae24565d2d992a6e8eabd087). Open Numbers publishes its datasets under [CC BY 4.0](https://open-numbers.github.io/). Run `python3 scripts/import-billionaire-directory.py /path/to/csvs` to regenerate the directory.
+
+Additional photographs in the directory are resized and displayed in monochrome, with the following attribution.
+
+| Portrait | Attribution and license |
+| --- | --- |
+| Mark Zuckerberg | [Anthony Quintano](https://commons.wikimedia.org/wiki/File:Mark_Zuckerberg_2019_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Larry Ellison | [Oracle PR / Hartmann Studios](https://commons.wikimedia.org/wiki/File:Larry_Ellison_2016.png), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Bernard Arnault | [Jérémy Barande / École polytechnique Université Paris-Saclay](https://commons.wikimedia.org/wiki/File:Bernard_Arnault_(2)_-_2017_(cropped).jpg), [CC BY-SA 2.0](https://creativecommons.org/licenses/by-sa/2.0/) |
+| Warren Buffett | [U.S. International Trade Administration](https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg), public domain |
+| Steve Ballmer | [Eric Garcetti](https://commons.wikimedia.org/wiki/File:Steve_Ballmer_2014.jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| Bill Gates | [Simon Dawson / No. 10 Downing Street](https://commons.wikimedia.org/wiki/File:Bill_Gates_in_2023_MSC_summit_(52695822752)_(cropped).jpg), [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+
+The lead scan effect uses the existing Trevor Cokley photograph listed above. Barlow Condensed is provided under the [SIL Open Font License](../public/fonts/barlow-condensed-OFL.txt).

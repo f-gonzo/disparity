@@ -18,12 +18,12 @@ export type StoryContext = Pick<
   | 'stroke' | 'strokeStyle' | 'lineWidth' | 'textAlign' | 'textBaseline'
 >;
 
-const INK = '#f4f6ff';
-const ACCENT = '#dafa57';
-const PAPER = '#0d1424';
-const ON_ACCENT = '#141c24';
-const SECONDARY = '#aabbef';
-const FAINT = '#354865';
+const INK = '#e7e0d3';
+const ACCENT = '#fe4d2b';
+const PAPER = '#161310';
+const ON_ACCENT = '#1a120e';
+const SECONDARY = '#e2b29d';
+const FAINT = '#59493d';
 
 export function drawStory(
   context: StoryContext,

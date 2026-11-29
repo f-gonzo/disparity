@@ -1,8 +1,8 @@
 # Disparity
 
-Disparity is an interactive atlas of personal wealth inequality. Explore the world, the United States, and the 27 European Union countries. Compare two territories in the same year, play the historical series, and turn a result into a vertical PNG or MP4 with a permanent link.
+Disparity puts individual billionaire fortunes in perspective by comparing them with the combined net wealth of adults, starting with the poorest. The English homepage is at `/`, with an Italian edition at `/it`. Both include the searchable Gapminder billionaire directory.
 
-The atlas uses annual World Inequality Database estimates. A separate view shows recent SEC Form 4 transactions filed by Amazon, Meta, and Nvidia insiders. The English home is at `/` and the Italian home is at `/it`.
+The interactive atlas at `/atlas` and `/it/atlas` uses annual World Inequality Database estimates for the world, the United States and the 27 European Union countries. Compare territories, play the historical series, or share a result as a vertical PNG, MP4 or permanent link. The atlas also links to recent SEC Form 4 filings for Amazon, Meta and Nvidia insiders.
 
 ## Run locally
 

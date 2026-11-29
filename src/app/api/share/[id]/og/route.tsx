@@ -14,21 +14,21 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
 
   return new ImageResponse(
     <div style={{
-      background: '#0d1424', color: '#f4f6ff', display: 'flex', flexDirection: 'column',
+      background: '#161310', color: '#e7e0d3', display: 'flex', flexDirection: 'column',
       width: '100%', height: '100%', padding: '46px 64px 42px',
     }}>
       <div style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        fontSize: 34, fontWeight: 700, paddingBottom: 24, borderBottom: '2px solid #394d6d',
+        fontSize: 34, fontWeight: 700, paddingBottom: 24, borderBottom: '2px solid #59493d',
       }}>
         <span style={{ display: 'flex', alignItems: 'center' }}>
-          <span style={{ display: 'flex', width: 22, height: 22, borderRadius: '50%', background: '#dafa57', marginRight: 16 }} />
+          <span style={{ display: 'flex', width: 22, height: 22, borderRadius: '50%', background: '#fe4d2b', marginRight: 16 }} />
           Disparity
         </span>
-        <span style={{ color: '#b4c5f7', fontSize: 25 }}>{state.year}</span>
+        <span style={{ color: '#e2b29d', fontSize: 25 }}>{state.year}</span>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, paddingTop: 27 }}>
-        <div style={{ display: 'flex', color: '#b4c5f7', fontSize: 20, fontWeight: 700, letterSpacing: 2 }}>
+        <div style={{ display: 'flex', color: '#e2b29d', fontSize: 20, fontWeight: 700, letterSpacing: 2 }}>
           {copy.metric.toUpperCase()}
         </div>
         <div style={{ display: 'flex', marginTop: 8, fontSize: 42, fontWeight: 700 }}>{metricLabel(state)}</div>
@@ -36,8 +36,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
           {points.map((point, index) => (
             <div key={point.name} style={{
               display: 'flex', flexDirection: 'column', justifyContent: 'center', flex: 1,
-              minWidth: 0, height: 205, padding: '15px 30px', color: '#141c24',
-              background: index === 0 ? '#dafa57' : '#b4c5f7',
+              minWidth: 0, height: 205, padding: '15px 30px', color: '#1a120e',
+              background: index === 0 ? '#fe4d2b' : '#e2b29d',
             }}>
               <span style={{ display: 'flex', fontSize: 30 }}>
                 {point.estimated ? point.name + copy.estimateMarker : point.name}
@@ -51,7 +51,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       </div>
       <div style={{
         display: 'flex', justifyContent: 'space-between',
-        borderTop: '2px solid #394d6d', paddingTop: 17, fontSize: 19, color: '#b4c5f7',
+        borderTop: '2px solid #59493d', paddingTop: 17, fontSize: 19, color: '#e2b29d',
       }}>
         <span>{copy.source + ' · ' + source}</span>
         {points.some((point) => point.estimated) && <span>{copy.estimateMarker + ' ' + copy.estimated}</span>}
