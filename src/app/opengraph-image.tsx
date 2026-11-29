@@ -1,13 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { formatShare } from '@/lib/contracts';
+import { approximateAdults, equivalentAdults, formatShare } from '@/lib/contracts';
 import { getLatestSnapshot } from '@/lib/wealth-data';
 
 const world = getLatestSnapshot().territories.WO.at(-1);
 const percentage = world?.equivalent?.top01;
 const metric = percentage === undefined ? null : formatShare(percentage / 100, 'en');
-export const alt = metric ? 'The top 0.1% hold as much net wealth as the poorest ' + metric + ' of adults worldwide.' : 'The Disparity wealth atlas';
+const people = equivalentAdults(world, 'top01');
+export const alt = metric ? 'The top 0.1% match the poorest ' + metric + ' worldwide' + (people ? ' · ' + approximateAdults(people, 'en') : '') : 'The Disparity wealth atlas';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

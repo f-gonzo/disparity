@@ -3,7 +3,7 @@ export type Locale = 'en' | 'it';
 export type Metric = 'top01' | 'top1';
 
 export const TERRITORIES = [
-  'WO', 'US', 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE',
+  'WO', 'US', 'CA', 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE',
   'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK',
   'SI', 'ES', 'SE',
 ] as const;
@@ -15,6 +15,7 @@ export interface WealthObservation {
   top10: number | null;
   bottom50: number | null;
   estimated?: boolean;
+  adults?: number;
   equivalent?: Partial<Record<Metric, number>>;
 }
 
@@ -71,6 +72,19 @@ export function formatShare(value: number, locale: Locale): string {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
   }).format(value);
+}
+
+export function equivalentAdults(observation: WealthObservation | undefined, metric: Metric) {
+  const percentile = observation?.equivalent?.[metric];
+  return observation?.adults !== undefined && percentile !== undefined ? observation.adults * percentile / 100 : undefined;
+}
+
+export function formatAdultCount(count: number, locale: Locale) {
+  return new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(count);
+}
+
+export function approximateAdults(count: number, locale: Locale) {
+  return (locale === 'it' ? 'circa ' : 'about ') + formatAdultCount(count, locale) + (locale === 'it' ? ' adulti' : ' adults');
 }
 
 export const BRACKETS = ['top01', 'next09', 'next9', 'middle40', 'bottom50'] as const;

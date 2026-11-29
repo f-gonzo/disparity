@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react';
-import { formatShare, territoryName, type Locale, type Metric, type WealthSnapshot } from '@/lib/contracts';
+import { approximateAdults, equivalentAdults, formatShare, territoryName, type Locale, type Metric, type WealthSnapshot } from '@/lib/contracts';
 import Map2D from './Map2D';
 import { NO_DATA, PALETTE, thresholds, type MapRendererProps } from './geometry';
 import styles from './atlas.module.css';
@@ -35,7 +35,7 @@ interface MapStageProps extends Omit<MapRendererProps, 'onHover'> {
   onReset: () => void;
 }
 
-export default function MapStage({ snapshot, language, metric, year, equivalence, onZoom, onReset, ...renderProps }: MapStageProps) {
+export default function MapStage({ snapshot, language, metric, year, equivalence, onZoom, onReset, onPick, ...renderProps }: MapStageProps) {
   const [enhanced, setEnhanced] = useState(false);
   const [render3D, setRender3D] = useState(false);
   const [hover, setHover] = useState<string | null>(null);
@@ -43,6 +43,7 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
   const label = metric === 'top01' ? (it ? 'Top 0,1%' : 'Top 0.1%') : 'Top 1%';
   const hoveredRow = hover === null ? undefined : snapshot.territories[hover]?.find(row => row.year === year);
   const hoveredValue = equivalence ? (hoveredRow?.equivalent?.[metric] ?? NaN) / 100 : hoveredRow?.[metric];
+  const people = equivalence ? equivalentAdults(hoveredRow, metric) : undefined;
   const legend = thresholds(metric, equivalence);
   const caption = equivalence ? (it ? '% degli adulti più poveri' : '% of the poorest adults') : (it ? 'Quota di ricchezza' : 'Share of wealth');
 
@@ -59,6 +60,9 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
   }, []);
 
   const enableWebGL = useCallback(() => setEnhanced(true), []);
+  const pickAvailable = useCallback((code: string) => {
+    if (Object.hasOwn(snapshot.territories, code)) onPick(code);
+  }, [snapshot, onPick]);
   const disableWebGL = useCallback(() => {
     setRender3D(false);
     setEnhanced(false);
@@ -69,12 +73,12 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
       <div className={styles.mapBackdrop} aria-hidden="true" />
       <div className={styles.mapLayers} onPointerLeave={() => setHover(null)}>
         <div className={styles.mapLayer} hidden={enhanced}>
-          <Map2D {...renderProps} onHover={setHover} />
+          <Map2D {...renderProps} onHover={setHover} onPick={pickAvailable} />
         </div>
         {render3D && (
           <div className={styles.mapLayer} style={{ opacity: enhanced ? 1 : 0, pointerEvents: enhanced ? 'auto' : 'none' }}>
             <MapBoundary onError={disableWebGL}>
-              <Map3D {...renderProps} onHover={setHover} onReady={enableWebGL} onLost={disableWebGL} />
+              <Map3D {...renderProps} onHover={setHover} onPick={pickAvailable} onReady={enableWebGL} onLost={disableWebGL} />
             </MapBoundary>
           </div>
         )}
@@ -100,6 +104,7 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
         <div className={styles.mapTooltip} aria-hidden="true">
           <span>{territoryName(hover, language)}</span>
           <strong>{typeof hoveredValue === 'number' && Number.isFinite(hoveredValue) ? formatShare(hoveredValue, language) : (it ? 'Nessun dato' : 'No data')}</strong>
+          {people !== undefined && <span>{approximateAdults(people, language)}</span>}
         </div>
       )}
 

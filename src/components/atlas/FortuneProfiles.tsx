@@ -46,7 +46,7 @@ export function FortuneDetails({ view, onTerritory }: {
             <div className={styles.equivalenceStat} aria-live="polite">
               <strong>{equivalent.exceedsTotal ? '100%' : fortuneCount(equivalent.count, locale)}</strong>
               <span>{equivalent.exceedsTotal
-                ? (it ? 'degli adulti' : 'of adults')
+                ? (it ? `degli adulti (circa ${fortuneCount(equivalent.count, locale)})` : `of adults (about ${fortuneCount(equivalent.count, locale)})`)
                 : (it ? 'di adulti, circa' : 'adults, approximately')}</span>
               <p>{equivalent.exceedsTotal
                 ? (it ? 'La fortuna supera il patrimonio netto complessivo di tutti gli adulti del territorio.' : 'This fortune exceeds the combined net wealth of all adults in this territory.')

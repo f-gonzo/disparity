@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
 import type { Artwork } from './share-artwork';
-import { ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, STORY_FONT, type ArtworkFormat, type ArtworkPicture } from './share-story';
+import { ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, SERIF_FONT, STORY_FONT, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from './share-story';
 
 let fontsRegistered = false;
 
@@ -11,6 +11,7 @@ export async function artworkCanvas(art: Artwork, width: number, height: number)
     const resolve = createRequire(join(process.cwd(), 'package.json')).resolve;
     GlobalFonts.registerFromPath(resolve('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'), STORY_FONT);
     GlobalFonts.registerFromPath(join(process.cwd(), 'public/fonts/barlow-condensed-800.ttf'), DISPLAY_FONT);
+    GlobalFonts.registerFromPath(resolve('@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2'), SERIF_FONT);
     fontsRegistered = true;
   }
   const canvas = createCanvas(width, height);
@@ -24,15 +25,15 @@ export async function artworkCanvas(art: Artwork, width: number, height: number)
   return {
     canvas,
     context,
-    draw(format: ArtworkFormat, time?: number) {
-      drawArtwork(context as unknown as Parameters<typeof drawArtwork>[0], width, height, art, format, picture, time);
+    draw(format: ArtworkFormat, time?: number, style?: ArtworkStyle) {
+      drawArtwork(context as unknown as Parameters<typeof drawArtwork>[0], width, height, art, format, picture, time, style);
     },
   };
 }
 
-export async function renderArtworkPng(art: Artwork, format: ArtworkFormat) {
+export async function renderArtworkPng(art: Artwork, format: ArtworkFormat, style?: ArtworkStyle) {
   const { width, height } = ARTWORK_FORMATS[format];
   const { canvas, draw } = await artworkCanvas(art, width, height);
-  draw(format);
+  draw(format, undefined, style);
   return new Uint8Array(await canvas.encode('png'));
 }

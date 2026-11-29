@@ -1,4 +1,5 @@
 import { featuredArtwork } from '@/lib/share-artwork';
+import { readArtworkStyle } from '@/lib/share-story';
 import { renderArtworkPng } from '@/lib/share-canvas';
 import { resolveFortune } from '@/lib/fortunes';
 import { getSiteOrigin } from '@/lib/site';
@@ -12,7 +13,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
   if (!artwork) return new Response(null, { status: 404 });
 
   const story = new URL(request.url).searchParams.get('format') === 'story';
-  const image = await renderArtworkPng(artwork, story ? 'story' : 'wide');
+  const style = readArtworkStyle(new URL(request.url).searchParams.get('style')) ?? 'frontpage';
+  const image = await renderArtworkPng(artwork, story ? 'story' : 'wide', style);
   const headers: Record<string, string> = {
     'Content-Type': 'image/png',
     'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',

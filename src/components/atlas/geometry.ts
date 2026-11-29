@@ -1,5 +1,5 @@
 import { feature } from 'topojson-client';
-import countries from 'world-atlas/countries-110m.json';
+import countries from 'world-atlas/countries-50m.json';
 import type { Metric, TerritoryCode, WealthSnapshot } from '@/lib/contracts';
 
 type Point = [x: number, y: number];
@@ -12,7 +12,7 @@ export interface MapCountry {
 }
 
 const alphaCodes: Record<string, string> = {
-  '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
+  '124': 'CA', '040': 'AT', '056': 'BE', '100': 'BG', '191': 'HR', '196': 'CY', '203': 'CZ',
   '208': 'DK', '233': 'EE', '246': 'FI', '250': 'FR', '276': 'DE', '300': 'GR',
   '348': 'HU', '372': 'IE', '380': 'IT', '428': 'LV', '440': 'LT', '442': 'LU',
   '470': 'MT', '528': 'NL', '616': 'PL', '620': 'PT', '642': 'RO', '703': 'SK',
@@ -20,7 +20,7 @@ const alphaCodes: Record<string, string> = {
 };
 
 const capitals: Record<string, Point> = {
-  AT: [16.37, 48.21], BE: [4.35, 50.85], BG: [23.32, 42.7], HR: [15.98, 45.81],
+  CA: [-101, 58], AT: [16.37, 48.21], BE: [4.35, 50.85], BG: [23.32, 42.7], HR: [15.98, 45.81],
   CY: [33.38, 35.17], CZ: [14.44, 50.08], DK: [12.57, 55.68], EE: [24.75, 59.44],
   FI: [24.94, 60.17], FR: [2.35, 48.86], DE: [13.4, 52.52], GR: [23.73, 37.98],
   HU: [19.04, 47.5], IE: [-6.26, 53.35], IT: [12.5, 41.9], LV: [24.11, 56.95],
@@ -127,10 +127,10 @@ export const graticule: Point[][] = [
   )),
 ];
 
-export const PALETTE = ['#775039', '#9a5d49', '#bc6d4e', '#df7b55', '#fe4d2b'];
-export const NO_DATA = '#382c23';
-export const GRID = '#634a37';
-export const OUTLINE = '#7c5c47';
+export const PALETTE = ['#725349', '#98634f', '#b46b52', '#e28663', '#ff6846'];
+export const NO_DATA = '#363439';
+export const GRID = '#796860';
+export const OUTLINE = '#8f7569';
 export const HIGHLIGHT = '#ffdac6';
 
 export function thresholds(metric: Metric, equivalence: boolean) {
@@ -157,9 +157,9 @@ export interface View {
 
 export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
   const target = capitals[focus];
-  const [x, y] = target ? project(...target) : project(-43, 43);
+  const [x, y] = target ? project(...target) : project(width > 650 ? -37 : -43, 43);
   const baseScale = Math.max(0.01, Math.min((width - 12) / 179, (height - 12) / 103));
-  const zoomFactor = target ? (focus === 'US' ? 1.9 : 3.0) : 1;
+  const zoomFactor = target ? (focus === 'CA' ? 1.38 : focus === 'US' ? 1.9 : 3.0) : 1;
   return { x, y, scale: baseScale * zoom * zoomFactor };
 }
 

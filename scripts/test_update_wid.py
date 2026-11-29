@@ -34,7 +34,7 @@ class WidImportTests(unittest.TestCase):
         self.assertTrue(second['estimated'])
 
     def test_equivalent_crossing_carries_negative_wealth_forward(self):
-        shares = ['US;shweal992j;p99.9p100;2024;0.2;1']
+        shares = ['US;shweal992j;p99.9p100;2024;0.2;1', 'US;npopul992i;p0p100;2024;702100;5']
         distribution = [
             f'US;ahweal992j;{bucket};2024;{-200 if index == 0 else 100};1'
             for index, bucket in enumerate(update_wid.BUCKETS)
@@ -42,6 +42,7 @@ class WidImportTests(unittest.TestCase):
         averages = ['US;ahweal992j;p0p100;2024;97;1', *distribution]
         row, = update_wid.read_series(io.StringIO(HEADER + '\n'.join(shares + averages)), 'US')
         self.assertEqual(row['equivalent'], {'top01': 22.4})
+        self.assertEqual(row['adults'], 702100)
 
     def test_identical_duplicates_are_harmless_and_conflicts_fail(self):
         row = 'US;shweal992j;p99.9p100;2024;0.2;1\n'

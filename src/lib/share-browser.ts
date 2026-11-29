@@ -1,28 +1,29 @@
 import type { Artwork } from './share-artwork';
 import {
-  ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT,
-  VIDEO_FPS, VIDEO_SECONDS, VIDEO_BITRATE, VIDEO_MAX_BYTES, type ArtworkFormat, type ArtworkPicture,
+  ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, SERIF_FONT, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT,
+  VIDEO_FPS, VIDEO_SECONDS, VIDEO_BITRATE, VIDEO_MAX_BYTES, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle,
 } from './share-story';
 
 export async function loadArtwork(art: Artwork): Promise<ArtworkPicture | undefined> {
   const picture = art.portrait ? new Image() : null;
   if (picture) picture.src = '/portraits/' + art.portrait!.id + '.jpg';
-  const [, , decoded] = await Promise.allSettled([
+  const [, , , decoded] = await Promise.allSettled([
     document.fonts.load('800 64px "' + DISPLAY_FONT + '"'),
+    document.fonts.load('400 24px "' + SERIF_FONT + '"'),
     document.fonts.load('700 24px "' + STORY_FONT + '"'),
     picture?.decode(),
   ]);
   if (picture && decoded.status === 'fulfilled') return { image: picture, width: picture.naturalWidth, height: picture.naturalHeight };
 }
 
-export async function makePng(art: Artwork, format: ArtworkFormat, picture?: ArtworkPicture): Promise<Blob> {
+export async function makePng(art: Artwork, format: ArtworkFormat, style: ArtworkStyle, picture?: ArtworkPicture): Promise<Blob> {
   const canvas = document.createElement('canvas');
   const { width, height } = ARTWORK_FORMATS[format];
   canvas.width = width;
   canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is unavailable.');
-  drawArtwork(context, width, height, art, format, picture);
+  drawArtwork(context, width, height, art, format, picture, VIDEO_SECONDS, style);
 
   return new Promise((resolve, reject) => {
     canvas.toBlob(image => {
@@ -33,11 +34,11 @@ export async function makePng(art: Artwork, format: ArtworkFormat, picture?: Art
 }
 
 export async function makeVideo(
-  art: Artwork, picture: ArtworkPicture | undefined, id: string, signal: AbortSignal, onProgress: (fraction: number | null) => void,
+  art: Artwork, picture: ArtworkPicture | undefined, style: ArtworkStyle, id: string, signal: AbortSignal, onProgress: (fraction: number | null) => void,
 ): Promise<Blob> {
   if (typeof VideoEncoder !== 'undefined') {
     try {
-      const local = await encodeVideo(art, picture, signal, onProgress);
+      const local = await encodeVideo(art, picture, style, signal, onProgress);
       if (local && local.size <= VIDEO_MAX_BYTES) return local;
     } catch (error) {
       if (signal.aborted) throw error;
@@ -46,14 +47,14 @@ export async function makeVideo(
 
   signal.throwIfAborted();
   onProgress(null);
-  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=2', { signal });
+  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=3&style=' + style, { signal });
   if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
     throw new Error('Video export is unavailable.');
   }
   return response.blob();
 }
 
-async function encodeVideo(art: Artwork, picture: ArtworkPicture | undefined, signal: AbortSignal,
+async function encodeVideo(art: Artwork, picture: ArtworkPicture | undefined, style: ArtworkStyle, signal: AbortSignal,
   onProgress: (fraction: number) => void): Promise<Blob | null> {
   const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, canEncodeVideo } = await import('mediabunny');
   const supported = await canEncodeVideo('avc', {
@@ -78,7 +79,7 @@ async function encodeVideo(art: Artwork, picture: ArtworkPicture | undefined, si
     await output.start();
     for (let frame = 0; frame < frameCount; frame += 1) {
       signal.throwIfAborted();
-      drawArtwork(context, VIDEO_WIDTH, VIDEO_HEIGHT, art, 'story', picture, frame / VIDEO_FPS);
+      drawArtwork(context, VIDEO_WIDTH, VIDEO_HEIGHT, art, 'story', picture, frame / VIDEO_FPS, style);
       await source.add(frame / VIDEO_FPS, 1 / VIDEO_FPS);
       if (frame % 12 === 0) {
         onProgress(frame / frameCount);

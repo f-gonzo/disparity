@@ -12,8 +12,9 @@ const directory: BillionaireRow[] = rows.map(([id, name, rawWorth, country, busi
   const millions = Number(rawWorth);
   if (millions !== previous) rank = index + 1;
   previous = millions;
+  const equivalence = archiveEquivalent(millions, 'WO');
   return { id: String(id), name: String(name), millions, country: directoryCountry(String(country)), business: String(business), portrait: String(portrait), industry: String(industry), company: String(company), rank,
-    worldEquivalent: archiveEquivalent(millions, 'WO')?.percentile ?? null };
+    worldEquivalent: equivalence?.percentile ?? null, worldPeople: equivalence?.count ?? null };
 });
 
 const names = directory.map(entry => normalize(entry.name));

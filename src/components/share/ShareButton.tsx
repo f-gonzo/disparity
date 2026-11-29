@@ -3,10 +3,11 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { createReportId, type Locale, type ReportState } from '@/lib/contracts';
 import type { Artwork } from '@/lib/share-artwork';
-import { ARTWORK_FORMATS, drawArtwork, VIDEO_SECONDS, type ArtworkFormat, type ArtworkPicture } from '@/lib/share-story';
+import { ARTWORK_FORMATS, ARTWORK_STYLES, drawArtwork, VIDEO_SECONDS, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from '@/lib/share-story';
 import styles from './share.module.css';
 
 type ExportKind = ArtworkFormat | 'motion';
+type Variant = `${ArtworkStyle}-${ExportKind}`;
 type MediaFile = { file: File; url: string };
 type Target = { id: string; path: string; locale: Locale };
 
@@ -40,8 +41,9 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const link = new URL(path, window.location.origin).href;
   const [ready, setReady] = useState<{ art: Artwork; picture?: ArtworkPicture } | null>(null);
   const [kind, setKind] = useState<ExportKind>('story');
+  const [artStyle, setArtStyle] = useState<ArtworkStyle>('frontpage');
   const [replay, setReplay] = useState(0);
-  const [media, setMedia] = useState<Partial<Record<ExportKind, MediaFile>>>({});
+  const [media, setMedia] = useState<Partial<Record<Variant, MediaFile>>>({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
@@ -50,7 +52,8 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const dimensions = ARTWORK_FORMATS[layout];
   const previewWidth = layout === 'wide' ? 600 : 432;
   const previewHeight = Math.round(previewWidth / dimensions.width * dimensions.height);
-  const asset = media[kind];
+  const variant = `${artStyle}-${kind}` as const;
+  const asset = media[variant];
   const fileType = kind === 'motion' ? 'MP4' : 'PNG';
 
   useEffect(() => {
@@ -61,7 +64,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
 
     async function load() {
       try {
-        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=2', { signal: abort.signal });
+        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=3', { signal: abort.signal });
         if (!response.ok) throw new Error('Share report is unavailable.');
         const art: Artwork = await response.json();
         const { loadArtwork } = await import('@/lib/share-browser');
@@ -88,7 +91,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
     const context = element?.getContext('2d');
     if (!ready || !element || !context) return;
     if (kind !== 'motion' || (!replay && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-      drawArtwork(context, element.width, element.height, ready.art, layout, ready.picture);
+      drawArtwork(context, element.width, element.height, ready.art, layout, ready.picture, VIDEO_SECONDS, artStyle);
       return;
     }
 
@@ -97,11 +100,11 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
     function animate(now: number) {
       if (!element || !context || !ready) return;
       const seconds = Math.min(VIDEO_SECONDS, (now - started) / 1000);
-      drawArtwork(context, element.width, element.height, ready.art, 'story', ready.picture, seconds);
+      drawArtwork(context, element.width, element.height, ready.art, 'story', ready.picture, seconds, artStyle);
       if (seconds < VIDEO_SECONDS) frame = requestAnimationFrame(animate);
     }
     return () => cancelAnimationFrame(frame);
-  }, [ready, kind, layout, replay]);
+  }, [ready, kind, layout, replay, artStyle]);
 
   async function copyText(text: string, quote = false) {
     try {
@@ -140,15 +143,15 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
     try {
       const { makePng, makeVideo } = await import('@/lib/share-browser');
       const content = kind === 'motion'
-        ? await makeVideo(ready.art, ready.picture, id, abort.signal, setProgress)
-        : await makePng(ready.art, kind, ready.picture);
+        ? await makeVideo(ready.art, ready.picture, artStyle, id, abort.signal, setProgress)
+        : await makePng(ready.art, kind, artStyle, ready.picture);
       abort.signal.throwIfAborted();
-      const file = new File([content], 'disparity-' + id + '-' + kind + '.' + fileType.toLowerCase(), {
+      const file = new File([content], 'disparity-' + id + '-' + variant + '.' + fileType.toLowerCase(), {
         type: kind === 'motion' ? 'video/mp4' : 'image/png',
       });
       const url = URL.createObjectURL(file);
       assetUrls.current.add(url);
-      setMedia(previous => ({ ...previous, [kind]: { file, url } }));
+      setMedia(previous => ({ ...previous, [variant]: { file, url } }));
       setMessage(copy.ready);
       requestAnimationFrame(() => dialog.current?.querySelector<HTMLAnchorElement>('a[download]')?.focus());
     } catch {
@@ -180,6 +183,17 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
             {!ready && <span>{message || copy.loading}</span>}
           </div>
           <div className={styles.actions}>
+            <div className={styles.styleGroup} role="group" aria-label={copy.design}>
+              <p>{copy.design}</p>
+              <div className={styles.styleOptions}>
+                {ARTWORK_STYLES.map(option => (
+                  <button key={option} type="button" data-style={option} aria-pressed={artStyle === option} disabled={busy}
+                    onClick={() => { setArtStyle(option); setReplay(0); setMessage(''); }}>
+                    <i aria-hidden="true" />{copy[option]}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className={styles.formats} role="group" aria-label={copy.format}>
               {kinds.map(option => (
                 <button key={option} type="button" aria-pressed={kind === option} disabled={busy} onClick={() => {
@@ -234,6 +248,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
 const labels = {
   en: {
     share: 'Share', title: 'Share this view', close: 'Close sharing', preview: 'Share artwork preview',
+    design: 'Design', field: 'Population grid', scale: 'Unequal scale', frontpage: 'Front page',
     loading: 'Loading preview…', unavailable: 'This view is unavailable.', format: 'Export format',
     story: 'Story', poster: 'Feed poster', wide: 'Wide card', motion: 'Motion',
     create: 'Create', download: 'Download', link: 'Link to this view', copy: 'Copy link',
@@ -244,6 +259,7 @@ const labels = {
   },
   it: {
     share: 'Condividi', title: 'Condividi questa vista', close: 'Chiudi condivisione', preview: 'Anteprima del contenuto',
+    design: 'Stile', field: 'Griglia', scale: 'Proporzioni', frontpage: 'Prima pagina',
     loading: 'Caricamento anteprima…', unavailable: 'Questa vista non è disponibile.', format: 'Formato di esportazione',
     story: 'Story', poster: 'Poster per il feed', wide: 'Card orizzontale', motion: 'Video',
     create: 'Crea', download: 'Scarica', link: 'Link a questa vista', copy: 'Copia link',

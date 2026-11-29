@@ -14,10 +14,11 @@ test("a versioned link carries all the selections", () => {
   assert.deepEqual(parseReportId(createReportId(single)), single);
 });
 
-test("the atlas includes 27 EU states, the United States and a global aggregate", () => {
-  assert.equal(new Set(TERRITORIES).size, 29);
+test("the atlas includes 27 EU states, Canada, the United States and a global aggregate", () => {
+  assert.equal(new Set(TERRITORIES).size, 30);
   assert.equal(TERRITORIES.includes("WO"), true);
   assert.equal(TERRITORIES.includes("US"), true);
+  assert.equal(TERRITORIES.includes("CA"), true);
 });
 
 test("report links reject invalid revisions, locations and periods", () => {
