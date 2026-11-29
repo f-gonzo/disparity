@@ -127,11 +127,11 @@ export const graticule: Point[][] = [
   )),
 ];
 
-export const PALETTE = ['#36558d', '#596ec0', '#818fef', '#b1c98a', '#dafa57'];
-export const NO_DATA = '#202e4b';
-export const GRID = '#304366';
-export const OUTLINE = '#526789';
-export const HIGHLIGHT = '#f0ffd0';
+export const PALETTE = ['#775039', '#9a5d49', '#bc6d4e', '#df7b55', '#fe4d2b'];
+export const NO_DATA = '#382c23';
+export const GRID = '#634a37';
+export const OUTLINE = '#7c5c47';
+export const HIGHLIGHT = '#ffdac6';
 
 export function thresholds(metric: Metric) {
   return metric === 'top01' ? [5, 10, 15, 20] : [15, 20, 25, 30];

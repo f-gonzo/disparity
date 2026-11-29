@@ -3,9 +3,9 @@
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import ShareButton from '@/components/share/ShareButton';
 import Filings from '@/components/Filings';
-import { FORTUNES, fortuneAmount, fortuneDate, hasFortuneTerritory, type Fortune, type FortuneView } from '@/lib/fortunes';
+import type { FortuneView } from '@/lib/fortunes';
 import AtlasNavigation, { type AtlasPanel } from './AtlasNavigation';
-import { FortuneDetails, FortuneShelf } from './FortuneProfiles';
+import { FortuneDetails } from './FortuneProfiles';
 import SidePanel from './SidePanel';
 import {
   BRACKETS, TERRITORIES, formatShare, territoryName, wealthBrackets,
@@ -239,9 +239,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const [focus, setFocus] = useState<TerritoryCode>(() => initialState?.comparison ? 'WO' : initialState?.territory ?? 'WO');
   const [playing, setPlaying] = useState(false);
   const [panel, setPanel] = useState<AtlasPanel | 'person' | null>(initialFortune ? 'person' : null);
-  const [fortune, setFortune] = useState<FortuneView>(() => initialFortune ?? {
-    person: FORTUNES.people[0], territory: 'WO', edition: FORTUNES.edition, locale,
-  });
+  const [fortune, setFortune] = useState(initialFortune);
   const reduceMotion = useSyncExternalStore(observeMotion, reducedMotion, staticMotion);
   const { territory, comparison, metric, year } = selection;
   const it = locale === 'it';
@@ -267,17 +265,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     if (initialFortune) return;
     function openHash() {
       const hash = window.location.hash.slice(1);
-      if (hash === 'distribution' || hash === 'methodology' || hash === 'filings' || hash === 'fortunes') setPanel(hash);
+      if (hash === 'distribution' || hash === 'methodology' || hash === 'filings') setPanel(hash);
     }
     openHash();
     window.addEventListener('hashchange', openHash);
     return () => window.removeEventListener('hashchange', openHash);
   }, [initialFortune]);
-
-  function openPerson(next: Fortune, scope = territory) {
-    setFortune({ person: next, territory: hasFortuneTerritory(scope) ? scope : 'WO', edition: FORTUNES.edition, locale });
-    setPanel('person');
-  }
 
   function choose(next: Pick<ReportState, 'territory' | 'comparison' | 'metric'>) {
     setPlaying(false);
@@ -316,8 +309,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
 
   const panelTitle = {
     distribution: it ? 'Chi possiede cosa?' : 'Who owns what?',
-    fortunes: it ? 'I superricchi' : 'The ultra-rich',
-    person: fortune.person.name,
+    person: fortune?.person.name,
     filings: it ? 'Depositi SEC' : 'SEC filings',
     methodology: it ? 'Come misuriamo la ricchezza' : 'How we measure wealth',
   };
@@ -325,7 +317,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   return (
     <div className={styles.atlas}>
       <a className="skip-link" href="#atlas">{it ? 'Vai all’atlante' : 'Skip to the atlas'}</a>
-      <AtlasNavigation locale={locale} alternateHref={alternateHref} onOpen={setPanel} />
+      <AtlasNavigation locale={locale} alternateHref={alternateHref} />
       <main className={styles.workspace} id="atlas" lang={locale}>
         <MapStage
             snapshot={snapshot}
@@ -343,8 +335,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             onReset={() => chooseTerritory('WO')}
         />
         <header className={styles.intro}>
-          <p className={styles.eyebrow}><span />{it ? 'Atlante globale della ricchezza' : 'Global wealth atlas'}</p>
-          <h1>{it ? <>Chi ha<br /> <em>tutto?</em></> : <>Who owns<br /> <em>it all?</em></>}</h1>
+          <h1>{it ? <>Atlante della<br /> <em>ricchezza</em></> : <>The wealth<br /> <em>atlas</em></>}</h1>
         </header>
 
         <div className={styles.toolbar}>
@@ -396,11 +387,15 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           </label>
           <output className={styles.yearOutput}>{year}</output>
         </div>
-        <FortuneShelf locale={locale} onPick={openPerson} />
+        <footer className={styles.atlasSources}>
+          <a href={snapshot.source.url}>{snapshot.source.name} ↗</a>
+          <button type="button" aria-haspopup="dialog" onClick={() => setPanel('methodology')}>{it ? 'Metodo' : 'Methodology'}</button>
+          <button type="button" aria-haspopup="dialog" onClick={() => setPanel('filings')}>{it ? 'Depositi SEC' : 'SEC filings'}</button>
+        </footer>
       </main>
 
       {panel && (
-        <SidePanel title={panelTitle[panel]} closeLabel={it ? 'Chiudi pannello' : 'Close panel'} onClose={() => setPanel(null)}>
+        <SidePanel title={panelTitle[panel] ?? ''} closeLabel={it ? 'Chiudi pannello' : 'Close panel'} onClose={() => setPanel(null)}>
           {panel === 'distribution' && (
             <>
               <Distribution locale={locale} territory={territory} comparison={comparison} year={year}
@@ -411,20 +406,8 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
               </div>
             </>
           )}
-          {panel === 'fortunes' && (
-            <div className={styles.roster}>
-              <p><a href={FORTUNES.source}>Forbes</a> · <time dateTime={FORTUNES.date}>{fortuneDate(locale)}</time></p>
-              <ol>
-                {FORTUNES.people.map(item => (
-                  <li key={item.id}>
-                    <button type="button" onClick={() => openPerson(item)}><span>{item.name}</span><strong>{fortuneAmount(item.billions, locale)}</strong><span aria-hidden="true">↗</span></button>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
-          {panel === 'person' && <FortuneDetails key={fortune.person.id} view={fortune}
-            onTerritory={code => setFortune(current => ({ ...current, territory: code }))} />}
+          {panel === 'person' && fortune && <FortuneDetails view={fortune}
+            onTerritory={code => setFortune({ ...fortune, territory: code })} />}
           {panel === 'filings' && <Filings locale={locale} />}
           {panel === 'methodology' && methodology}
         </SidePanel>

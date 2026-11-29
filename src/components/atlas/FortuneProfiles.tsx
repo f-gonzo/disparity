@@ -2,48 +2,10 @@
 
 import Image from 'next/image';
 import { useState, type CSSProperties } from 'react';
-import { TERRITORIES, territoryName, type Locale } from '@/lib/contracts';
-import { FORTUNES, fortuneAmount, fortuneCount, fortuneDate, fortuneEdition, fortunePath, fortunePercent, hasFortuneTerritory,
-  wealthEquivalent, type Fortune, type FortuneView } from '@/lib/fortunes';
+import { TERRITORIES, territoryName } from '@/lib/contracts';
+import { fortuneAmount, fortuneCount, fortuneDate, fortuneEdition, fortunePath, fortunePercent, hasFortuneTerritory,
+  wealthEquivalent, type FortuneView } from '@/lib/fortunes';
 import styles from './atlas.module.css';
-
-export function FortuneShelf({ locale, onPick }: { locale: Locale; onPick: (person: Fortune, territory?: string) => void }) {
-  const it = locale === 'it';
-  const lead = FORTUNES.people[0];
-  const global = wealthEquivalent(lead.billions, 'WO');
-  return (
-    <section className={styles.fortuneShelf} id="fortunes" aria-labelledby="fortune-shelf-title">
-      <header className={styles.shelfHeader}>
-        <div><span className={styles.shelfSignal} aria-hidden="true" /><h2 id="fortune-shelf-title">{it ? 'I superricchi' : 'The ultra-rich'}</h2></div>
-        <a href={FORTUNES.source}>FORBES · <time dateTime={FORTUNES.date}>{fortuneDate(locale)}</time> ↗</a>
-      </header>
-      {global && !global.exceedsTotal && (
-        <button type="button" className={styles.shelfLead} onClick={() => onPick(lead, 'WO')} aria-haspopup="dialog">
-          <strong>{lead.name}</strong>
-          <span aria-hidden="true">≈</span>
-          <span>{it ? `${fortuneCount(global.count, locale)} di adulti` : `${fortuneCount(global.count, locale)} adults`}</span>
-          <small>{it ? 'Patrimonio netto cumulato dai più poveri' : 'Combined net wealth from the poorest up'}</small>
-          <span aria-hidden="true">↗</span>
-        </button>
-      )}
-      <div className={styles.fortuneCards}>
-        {FORTUNES.people.map((person, index) => (
-          <button type="button" key={person.id} className={styles.fortuneCard} onClick={() => onPick(person)} aria-haspopup="dialog">
-            <div className={styles.cardPortrait}>
-              <Image src={`/portraits/${person.id}.jpg`} alt="" fill loading={index < 2 ? 'eager' : 'lazy'} sizes="(max-width: 700px) 60px, 82px" />
-            </div>
-            <div className={styles.cardCopy}>
-              <span className={styles.rank}>#{String(index + 1).padStart(2, '0')}</span>
-              <span className={styles.cardName}>{person.name}</span>
-              <strong>{fortuneAmount(person.billions, locale)}</strong>
-            </div>
-            <span className={styles.cardArrow} aria-hidden="true">↗</span>
-          </button>
-        ))}
-      </div>
-    </section>
-  );
-}
 
 export function FortuneDetails({ view, onTerritory }: {
   view: FortuneView; onTerritory: (code: string) => void;
