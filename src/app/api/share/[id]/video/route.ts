@@ -1,4 +1,5 @@
-import { resolveShare, shareCacheControl } from '@/lib/share-data';
+import { shareCacheControl } from '@/lib/share-data';
+import { resolveArtwork } from '@/lib/share-artwork-data';
 import { renderMp4 } from '@/lib/share-video';
 
 export const runtime = 'nodejs';
@@ -11,7 +12,7 @@ let active = 0;
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const result = resolveShare(id);
+  const result = resolveArtwork(id);
   if (!result) return Response.json({ error: 'Report unavailable.' }, { status: 404 });
 
   const address = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || 'local';
@@ -24,13 +25,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   active += 1;
   try {
-    const video = await renderMp4(result.report);
+    const video = await renderMp4(result);
     return new Response(video, {
       headers: {
         'Content-Type': 'video/mp4',
         'Content-Length': String(video.byteLength),
         'Cache-Control': shareCacheControl,
-        'Content-Disposition': 'attachment; filename="disparity-' + result.report.state.year + '.mp4"',
+        'Content-Disposition': 'attachment; filename="disparity-' + id + '.mp4"',
       },
     });
   } catch (error) {

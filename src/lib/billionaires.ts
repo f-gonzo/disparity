@@ -10,6 +10,7 @@ export type BillionaireRow = {
   industry: string;
   company: string;
   rank: number;
+  worldEquivalent: number | null;
 };
 
 export const DIRECTORY_PAGE_SIZE = 24;

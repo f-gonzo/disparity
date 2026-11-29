@@ -1,7 +1,9 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
+import ShareButton from '@/components/share/ShareButton';
+import { fortuneShareId } from '@/lib/share-artwork';
 import { TERRITORIES, territoryName } from '@/lib/contracts';
 import { fortuneAmount, fortuneCount, fortuneDate, fortuneEdition, fortunePath, fortunePercent, hasFortuneTerritory,
   wealthEquivalent, type FortuneView } from '@/lib/fortunes';
@@ -15,20 +17,8 @@ export function FortuneDetails({ view, onTerritory }: {
   const edition = fortuneEdition(view.edition);
   const equivalent = wealthEquivalent(person.billions, territory, edition);
   const path = fortunePath(view);
-  const [linkStatus, setLinkStatus] = useState('');
-  const [copyFallback, setCopyFallback] = useState(false);
   const scopes = TERRITORIES.filter(code => code !== 'WO' && hasFortuneTerritory(code, edition))
     .map(code => [code, territoryName(code, locale)] as const).sort((a, b) => a[1].localeCompare(b[1], locale));
-
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(new URL(path, window.location.origin).href);
-      setLinkStatus(it ? 'Link copiato.' : 'Link copied.');
-    } catch {
-      setCopyFallback(true);
-      setLinkStatus(it ? 'Seleziona il link qui sotto per copiarlo.' : 'Select the link below to copy it.');
-    }
-  }
 
   return (
     <div className={styles.fortuneDetails}>
@@ -46,7 +36,7 @@ export function FortuneDetails({ view, onTerritory }: {
         <div className={styles.equivalenceTop}>
           <h3>{it ? 'Dai più poveri in su' : 'From the poorest up'}</h3>
           <select aria-label={it ? 'Popolazione di confronto' : 'Population for comparison'} value={territory}
-            onChange={event => { setLinkStatus(''); setCopyFallback(false); onTerritory(event.target.value); }}>
+            onChange={event => onTerritory(event.target.value)}>
             <option value="WO">{territoryName('WO', locale)}</option>
             {scopes.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
           </select>
@@ -69,13 +59,9 @@ export function FortuneDetails({ view, onTerritory }: {
           </>
         )}
       </div>
-      <div className={styles.profileActions}>
-        <button type="button" onClick={copyLink}>{it ? 'Copia link' : 'Copy link'} <span aria-hidden="true">↗</span></button>
-        <a download href={`${path}/image?format=story`}>{it ? 'Scarica Story PNG' : 'Download Story PNG'} <span aria-hidden="true">↓</span></a>
+      <div className={styles.profileShare}>
+        <ShareButton target={{ id: fortuneShareId(view), path, locale }} />
       </div>
-      <p className={styles.profileStatus} role="status">{linkStatus}</p>
-      {copyFallback && <input className={styles.profileLink} aria-label={it ? 'Link al confronto' : 'Link to this comparison'}
-        readOnly value={typeof window === 'undefined' ? path : new URL(path, window.location.origin).href} onFocus={event => event.currentTarget.select()} />}
       <details className={styles.profileMethod}>
         <summary>{it ? 'Metodo, fonti e foto' : 'Method, sources and photo'}</summary>
         <p>{it

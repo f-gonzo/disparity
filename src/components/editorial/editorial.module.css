@@ -286,3 +286,11 @@
   .search { gap: 6px; }
   .countryFilter { flex-basis: 116px; }
 }
+
+.ledgerEquivalent {
+  display: block;
+  margin-top: 4px;
+  color: #7d2e1d;
+  font: 700 clamp(.58rem, 1.15vw, .77rem)/1.25 var(--label);
+  white-space: normal;
+}

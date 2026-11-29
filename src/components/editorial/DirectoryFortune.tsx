@@ -5,18 +5,17 @@ import Link from 'next/link';
 import { useState, type CSSProperties } from 'react';
 import { TERRITORIES, territoryName, type Locale } from '@/lib/contracts';
 import { directoryCountryName, directoryWorth, DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
-import { FORTUNES, fortuneCount, fortunePath, fortunePercent, wealthEquivalent } from '@/lib/fortunes';
+import { archiveEquivalent, FORTUNES, fortuneCount, fortunePath, fortunePercent } from '@/lib/fortunes';
+import ShareButton from '@/components/share/ShareButton';
+import { archiveShareId, archiveSharePath } from '@/lib/share-artwork';
 import atlas from '@/components/atlas/atlas.module.css';
 import styles from './profile.module.css';
 
-// US CPI-U annual averages put the two monetary estimates on the WID curve's dollar basis.
-const archiveToWid = 313.689 / 270.970;
-
-export default function DirectoryFortune({ entry, locale }: { entry: BillionaireRow; locale: Locale }) {
+export default function DirectoryFortune({ entry, locale, initialScope }: { entry: BillionaireRow; locale: Locale; initialScope: string }) {
   const it = locale === 'it';
-  const [territory, setTerritory] = useState('WO');
+  const [territory, setTerritory] = useState(initialScope);
   const featured = FORTUNES.people.find(person => person.id === entry.portrait);
-  const result = wealthEquivalent(entry.millions / 1000 * archiveToWid, territory)!;
+  const result = archiveEquivalent(entry.millions, territory)!;
   const scopes = TERRITORIES.filter(code => code !== 'WO')
     .map(code => [code, territoryName(code, locale)] as const).sort((first, second) => first[1].localeCompare(second[1], locale));
 
@@ -56,6 +55,9 @@ export default function DirectoryFortune({ entry, locale }: { entry: Billionaire
           <a href="https://wid.world/data/">WID 2024</a>
           <a href="https://www.bls.gov/cpi/tables/supplemental-files/historical-cpi-u-202412.pdf">CPI-U ↗</a>
         </p>
+      </div>
+      <div className={atlas.profileShare}>
+        <ShareButton target={{ id: archiveShareId(entry, locale, territory), path: archiveSharePath(entry.id, locale, territory), locale }} />
       </div>
       <section className={styles.archiveDetails}>
         <dl>

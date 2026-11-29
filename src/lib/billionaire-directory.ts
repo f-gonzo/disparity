@@ -1,5 +1,6 @@
 import rows from '../../data/billionaires/gapminder-2025.json';
 import { directoryCountry, DIRECTORY_PAGE_SIZE, type BillionaireRow } from './billionaires';
+import { archiveEquivalent } from './fortunes';
 
 function normalize(value: string) {
   return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
@@ -11,7 +12,8 @@ const directory: BillionaireRow[] = rows.map(([id, name, rawWorth, country, busi
   const millions = Number(rawWorth);
   if (millions !== previous) rank = index + 1;
   previous = millions;
-  return { id: String(id), name: String(name), millions, country: directoryCountry(String(country)), business: String(business), portrait: String(portrait), industry: String(industry), company: String(company), rank };
+  return { id: String(id), name: String(name), millions, country: directoryCountry(String(country)), business: String(business), portrait: String(portrait), industry: String(industry), company: String(company), rank,
+    worldEquivalent: archiveEquivalent(millions, 'WO')?.percentile ?? null };
 });
 
 const names = directory.map(entry => normalize(entry.name));

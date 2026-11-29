@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import ProfileLayout from '@/components/editorial/ProfileLayout';
 import FeaturedFortune from '@/components/editorial/FeaturedFortune';
 import { territoryName } from '@/lib/contracts';
-import { fortuneEdition, fortuneAmount, fortuneCount, fortuneDate, fortunePath, resolveFortune, wealthEquivalent } from '@/lib/fortunes';
+import { fortuneEdition, fortuneAmount, fortuneCount, fortuneDate, fortunePath, fortunePercent, resolveFortune, wealthEquivalent } from '@/lib/fortunes';
 import { getSiteOrigin } from '@/lib/site';
 
 type Props = { params: Promise<{ id: string }> };
@@ -21,10 +21,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${person.name} · ${fortuneAmount(person.billions, locale)} | Disparity`;
   const population = equivalent.exceedsTotal
     ? (it ? 'oltre l’intera popolazione adulta' : 'more than the entire adult population')
-    : (it ? `circa ${fortuneCount(equivalent.count, locale)} di adulti, dai più poveri in su` : `about ${fortuneCount(equivalent.count, locale)} adults, starting from the poorest`);
+    : (it ? `il ${fortunePercent(equivalent.percentile, locale)} degli adulti più poveri (circa ${fortuneCount(equivalent.count, locale)})` : `the poorest ${fortunePercent(equivalent.percentile, locale)} of adults (about ${fortuneCount(equivalent.count, locale)})`);
   const description = `${place} · ${it ? 'Patrimonio netto equivalente a' : 'Equivalent net wealth for'} ${population}. Forbes ${fortuneDate(locale, edition)} · WID ${edition.distribution.year}.`;
   const url = new URL(fortunePath(view), getSiteOrigin()).href;
-  const image = url + '/image';
+  const image = url + '/image?design=2';
 
   return {
     title, description,

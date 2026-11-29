@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import { directoryCountryName, directoryProfilePath, directoryWorth, DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
+import { fortunePercent } from '@/lib/fortunes';
 import type { Locale } from '@/lib/contracts';
 import styles from './editorial.module.css';
 
@@ -95,7 +96,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
         <table className={styles.ledger} aria-label={it ? 'Patrimoni dei miliardari nel 2025' : '2025 billionaire wealth'}>
           <thead>
             <tr><th scope="col">#</th><th scope="col">{it ? 'Nome' : 'Name'}</th><th scope="col">{it ? 'Origine della ricchezza' : 'Source of wealth'}</th>
-              <th scope="col">{it ? 'Patrimonio · USD 2021' : 'Net worth · 2021 USD'}</th></tr>
+              <th scope="col">{it ? 'Patrimonio · % più povero' : 'Net worth · poorest %'}</th></tr>
           </thead>
           <tbody>
             {page.entries.map(person => {
@@ -114,7 +115,12 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
                     </div>
                   </th>
                   <td>{person.business || '—'}</td>
-                  <td>{directoryWorth(person.millions, locale)}</td>
+                  <td>
+                    {directoryWorth(person.millions, locale)}
+                    {person.worldEquivalent != null && <small className={styles.ledgerEquivalent}>
+                      {it ? `il ${fortunePercent(person.worldEquivalent, locale)} più povero` : `poorest ${fortunePercent(person.worldEquivalent, locale)}`}
+                    </small>}
+                  </td>
                 </tr>
               );
             })}
@@ -126,7 +132,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
           {it ? 'Mostra altri nomi' : 'Show more names'} <span aria-hidden="true">↓</span>
         </button>
       )}
-      <p className={styles.directorySource}>{it ? 'Patrimoni espressi in dollari costanti del 2021.' : 'Net worth in constant 2021 US dollars.'} <a href={DIRECTORY_SOURCE}>{it ? 'Dati e metodo Gapminder' : 'Gapminder data and methodology'} ↗</a></p>
+      <p className={styles.directorySource}>{it ? 'Patrimoni in dollari costanti del 2021. Le percentuali indicano quanti adulti, dai più poveri al mondo in su, detengono insieme lo stesso patrimonio (WID 2024).' : 'Net worth in constant 2021 US dollars. Percentages show how many of the world’s poorest adults hold the same net wealth combined (WID 2024).'} <a href={DIRECTORY_SOURCE}>{it ? 'Dati e metodo Gapminder' : 'Gapminder data and methodology'} ↗</a></p>
     </section>
   );
 }
