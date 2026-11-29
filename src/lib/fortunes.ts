@@ -82,6 +82,11 @@ export function fortunePercent(percentile: number, locale: Locale) {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: decimals }).format(percentile) + '%';
 }
 
+export function archiveEquivalent(millions: number, territory: string) {
+  // Annual US CPI-U averages convert Gapminder's 2021 dollars to the WID curve's 2024 dollars.
+  return wealthEquivalent(millions / 1000 * (313.689 / 270.970), territory);
+}
+
 export function fortunePath({ edition, person, territory, locale }: FortuneView) {
   return `/p/${edition}.${locale}.${person.id}.${territory}`;
 }

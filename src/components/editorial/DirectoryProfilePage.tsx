@@ -1,16 +1,47 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { directoryPerson } from '@/lib/billionaire-directory';
-import { directoryProfilePath } from '@/lib/billionaires';
 import type { Locale } from '@/lib/contracts';
+import { hasFortuneTerritory } from '@/lib/fortunes';
+import { archiveArtwork, archiveShareId, archiveSharePath } from '@/lib/share-artwork';
+import { getSiteOrigin } from '@/lib/site';
 import DirectoryFortune from './DirectoryFortune';
 import ProfileLayout from './ProfileLayout';
 
-export default function DirectoryProfilePage({ id, locale }: { id: string; locale: Locale }) {
+export type DirectoryProfileProps = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ scope?: string | string[] }>;
+};
+
+export function directoryScope(value: string | string[] | undefined) {
+  return typeof value === 'string' && hasFortuneTerritory(value) ? value : 'WO';
+}
+
+export async function directoryMetadata({ params, searchParams }: DirectoryProfileProps, locale: Locale): Promise<Metadata> {
+  const [{ id }, { scope }] = await Promise.all([params, searchParams]);
+  const person = directoryPerson(id);
+  if (!person) return { robots: { index: false, follow: false } };
+
+  const territory = directoryScope(scope);
+  const path = archiveSharePath(id, locale, territory);
+  const artwork = archiveArtwork(person, locale, territory, new URL(getSiteOrigin()).hostname);
+  const title = person.name + ' | Disparity';
+  const description = artwork?.quote;
+  const image = '/api/share/' + archiveShareId(person, locale, territory) + '/og?design=2';
+  return {
+    title, description,
+    alternates: { canonical: path, languages: { en: archiveSharePath(id, 'en', territory), it: archiveSharePath(id, 'it', territory) } },
+    openGraph: { title, description, url: path, type: 'website', images: [{ url: image, width: 1200, height: 630, alt: description }] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  };
+}
+
+export default function DirectoryProfilePage({ id, locale, scope }: { id: string; locale: Locale; scope: string }) {
   const person = directoryPerson(id);
   if (!person) notFound();
   return (
-    <ProfileLayout locale={locale} name={person.name} alternateHref={directoryProfilePath(id, locale === 'en' ? 'it' : 'en')}>
-      <DirectoryFortune entry={person} locale={locale} />
+    <ProfileLayout locale={locale} name={person.name} alternateHref={archiveSharePath(id, locale === 'en' ? 'it' : 'en', scope)}>
+      <DirectoryFortune key={id + scope} entry={person} locale={locale} initialScope={scope} />
     </ProfileLayout>
   );
 }

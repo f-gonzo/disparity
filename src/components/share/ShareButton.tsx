@@ -1,63 +1,77 @@
 'use client';
 
 import { useEffect, useId, useRef, useState } from 'react';
-import { createReportId, formatShare, type Locale, type ReportState } from '@/lib/contracts';
-import { metricLabel, type ShareReport } from '@/lib/share-model';
-import { drawStory } from '@/lib/share-story';
+import { createReportId, type Locale, type ReportState } from '@/lib/contracts';
+import type { Artwork } from '@/lib/share-artwork';
+import { ARTWORK_FORMATS, drawArtwork, VIDEO_SECONDS, type ArtworkFormat, type ArtworkPicture } from '@/lib/share-story';
 import styles from './share.module.css';
 
-type ExportKind = 'png' | 'mp4';
+type ExportKind = ArtworkFormat | 'motion';
 type MediaFile = { file: File; url: string };
+type Target = { id: string; path: string; locale: Locale };
 
-export default function ShareButton({ state, disabled = false }: { state: ReportState; disabled?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const copy = labels[state.locale];
+export default function ShareButton(props: { state: ReportState; disabled?: boolean } | { target: Target; disabled?: boolean }) {
+  const [selected, setSelected] = useState<Target | null>(null);
+  const id = 'state' in props ? createReportId(props.state) : props.target.id;
+  const target = 'state' in props ? { id, path: '/s/' + id, locale: props.state.locale } : props.target;
+  const copy = labels[target.locale];
 
   return (
     <>
-      <button
-        className={styles.trigger}
-        type="button"
-        disabled={disabled}
-        aria-haspopup="dialog"
-        onClick={() => setOpen(true)}
-      >
+      <button className={styles.trigger} type="button" disabled={props.disabled} aria-haspopup="dialog" onClick={() => setSelected(target)}>
         <span>{copy.share}</span><span aria-hidden="true">↗</span>
       </button>
-      {open && <ShareDialog key={createReportId(state)} state={state} close={() => setOpen(false)} />}
+      {selected && <ShareDialog key={selected.id} target={selected} close={() => setSelected(null)} />}
     </>
   );
 }
 
-function ShareDialog({ state, close }: { state: ReportState; close: () => void }) {
+const kinds = ['story', 'poster', 'wide', 'motion'] as const;
+const ratios = { story: '9:16', poster: '4:5', wide: '1.91:1', motion: '9:16 · 6s' } as const;
+
+function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const exportController = useRef<AbortController | null>(null);
   const assetUrls = useRef(new Set<string>());
   const titleId = useId();
-  const copy = labels[state.locale];
-  const id = createReportId(state);
-  const link = new URL('/s/' + id, window.location.origin).href;
-  const [report, setReport] = useState<ShareReport | null>(null);
+  const { id, path, locale } = target;
+  const copy = labels[locale];
+  const link = new URL(path, window.location.origin).href;
+  const [ready, setReady] = useState<{ art: Artwork; picture?: ArtworkPicture } | null>(null);
+  const [kind, setKind] = useState<ExportKind>('story');
+  const [replay, setReplay] = useState(0);
   const [media, setMedia] = useState<Partial<Record<ExportKind, MediaFile>>>({});
   const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState<ExportKind | null>(null);
+  const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
+
+  const layout = kind === 'motion' ? 'story' : kind;
+  const dimensions = ARTWORK_FORMATS[layout];
+  const previewWidth = layout === 'wide' ? 600 : 432;
+  const previewHeight = Math.round(previewWidth / dimensions.width * dimensions.height);
+  const asset = media[kind];
+  const fileType = kind === 'motion' ? 'MP4' : 'PNG';
 
   useEffect(() => {
     const element = dialog.current;
     element?.showModal();
     const abort = new AbortController();
     const urls = assetUrls.current;
-    fetch('/api/share/' + encodeURIComponent(id), { signal: abort.signal })
-      .then((response) => {
+
+    async function load() {
+      try {
+        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=2', { signal: abort.signal });
         if (!response.ok) throw new Error('Share report is unavailable.');
-        return response.json() as Promise<ShareReport>;
-      })
-      .then(setReport)
-      .catch(() => {
+        const art: Artwork = await response.json();
+        const { loadArtwork } = await import('@/lib/share-browser');
+        const picture = await loadArtwork(art);
+        if (!abort.signal.aborted) setReady({ art, picture });
+      } catch {
         if (!abort.signal.aborted) setMessage(copy.unavailable);
-      });
+      }
+    }
+    void load();
 
     return () => {
       abort.abort();
@@ -65,24 +79,42 @@ function ShareDialog({ state, close }: { state: ReportState; close: () => void }
       exportController.current = null;
       for (const url of urls) URL.revokeObjectURL(url);
       urls.clear();
-      element?.close();
+      if (element?.open) element.close();
     };
   }, [copy.unavailable, id]);
 
   useEffect(() => {
-    if (!report || !canvas.current) return;
-    const preview = canvas.current.getContext('2d');
-    if (preview) drawStory(preview, canvas.current.width, canvas.current.height, report);
-  }, [report]);
+    const element = canvas.current;
+    const context = element?.getContext('2d');
+    if (!ready || !element || !context) return;
+    if (kind !== 'motion' || (!replay && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      drawArtwork(context, element.width, element.height, ready.art, layout, ready.picture);
+      return;
+    }
 
-  async function copyLink() {
+    const started = performance.now();
+    let frame = requestAnimationFrame(animate);
+    function animate(now: number) {
+      if (!element || !context || !ready) return;
+      const seconds = Math.min(VIDEO_SECONDS, (now - started) / 1000);
+      drawArtwork(context, element.width, element.height, ready.art, 'story', ready.picture, seconds);
+      if (seconds < VIDEO_SECONDS) frame = requestAnimationFrame(animate);
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [ready, kind, layout, replay]);
+
+  async function copyText(text: string, quote = false) {
     try {
-      await navigator.clipboard.writeText(link);
-      setMessage(copy.copied);
+      await navigator.clipboard.writeText(text);
+      setMessage(quote ? copy.quoteCopied : copy.copied);
     } catch {
-      const input = dialog.current?.querySelector('input');
-      input?.focus();
-      input?.select();
+      if (quote) {
+        const details = dialog.current?.querySelector('details');
+        if (details) details.open = true;
+      }
+      const field = dialog.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>(quote ? 'textarea' : 'input');
+      field?.focus();
+      field?.select();
       setMessage(copy.selected);
     }
   }
@@ -92,125 +124,106 @@ function ShareDialog({ state, close }: { state: ReportState; close: () => void }
       await navigator.share(items);
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
-      if (items.url) await copyLink();
+      if (items.url) await copyText(link);
       else setMessage(copy.fileShareFailed);
     }
   }
 
-  async function createFile(kind: ExportKind) {
-    if (!report || exportController.current) return;
+  async function createFile() {
+    if (!ready || exportController.current) return;
     const abort = new AbortController();
     exportController.current = abort;
     setMessage('');
     setProgress(null);
-    setBusy(kind);
+    setBusy(true);
 
     try {
       const { makePng, makeVideo } = await import('@/lib/share-browser');
-      const content = kind === 'png'
-        ? await makePng(report)
-        : await makeVideo(report, id, abort.signal, setProgress);
+      const content = kind === 'motion'
+        ? await makeVideo(ready.art, ready.picture, id, abort.signal, setProgress)
+        : await makePng(ready.art, kind, ready.picture);
       abort.signal.throwIfAborted();
-      const file = new File([content], 'disparity-' + state.territory.toLowerCase() + '-' + state.year + '.' + kind, {
-        type: kind === 'png' ? 'image/png' : 'video/mp4',
+      const file = new File([content], 'disparity-' + id + '-' + kind + '.' + fileType.toLowerCase(), {
+        type: kind === 'motion' ? 'video/mp4' : 'image/png',
       });
       const url = URL.createObjectURL(file);
       assetUrls.current.add(url);
-      setMedia((previous) => ({ ...previous, [kind]: { file, url } }));
-      setMessage(kind === 'png' ? copy.pngReady : copy.mp4Ready);
-      requestAnimationFrame(() => dialog.current?.querySelector<HTMLAnchorElement>(
-        'a[data-media="' + kind + '"]',
-      )?.focus());
+      setMedia(previous => ({ ...previous, [kind]: { file, url } }));
+      setMessage(copy.ready);
+      requestAnimationFrame(() => dialog.current?.querySelector<HTMLAnchorElement>('a[download]')?.focus());
     } catch {
       if (!abort.signal.aborted) setMessage(copy.exportFailed);
     } finally {
       if (!abort.signal.aborted) {
         exportController.current = null;
-        setBusy(null);
+        setBusy(false);
       }
     }
   }
 
-  const processing = busy === 'mp4' && progress !== null
-    ? copy.encoding + ' ' + Math.floor(progress * 100) + '%'
-    : busy ? copy.encoding : '';
-  const previewLabel = report
-    ? [
-      metricLabel(state),
-      report.primary.name + ' ' + formatShare(report.primary.share, state.locale),
-      ...(report.comparison ? [report.comparison.name + ' ' + formatShare(report.comparison.share, state.locale)] : []),
-      state.year,
-      report.source,
-    ].join(' · ')
-    : copy.preview;
+  const status = busy ? copy.encoding + (progress === null ? '' : ' ' + Math.floor(progress * 100) + '%') : message;
+  const quote = ready ? ready.art.quote + '\n' + ready.art.source + '\n' + link : '';
 
   return (
-    <dialog
-      ref={dialog}
-      className={styles.dialog}
-      aria-labelledby={titleId}
-      onCancel={(event) => { event.preventDefault(); close(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) close(); }}
-    >
+    <dialog ref={dialog} className={styles.dialog} aria-labelledby={titleId}
+      onCancel={event => { event.preventDefault(); close(); }}
+      onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div className={styles.panel}>
         <div className={styles.heading}>
           <h2 id={titleId}>{copy.title}</h2>
           <button className={styles.close} type="button" onClick={close} aria-label={copy.close}>×</button>
         </div>
         <div className={styles.grid}>
-          <div className={styles.preview} aria-busy={!report && !message}>
-            <canvas
-              ref={canvas}
-              width={270}
-              height={480}
-              role="img"
-              aria-label={previewLabel}
-              hidden={!report}
-            />
-            {!report && <span>{message || copy.loading}</span>}
+          <div className={styles.preview} data-layout={layout} aria-busy={!ready && !message}>
+            <canvas ref={canvas} width={previewWidth} height={previewHeight} role="img"
+              aria-label={ready?.art.quote ?? copy.preview} hidden={!ready} />
+            {!ready && <span>{message || copy.loading}</span>}
           </div>
           <div className={styles.actions}>
-            <div className={styles.formats}>
-              {(['png', 'mp4'] as const).map((kind) => {
-                const asset = media[kind];
-                return (
-                  <div className={styles.format} key={kind}>
-                    {asset ? (
-                      <a className={styles.action} href={asset.url} download={asset.file.name} data-media={kind}>
-                        {kind === 'png' ? copy.downloadPng : copy.downloadMp4}<span aria-hidden="true">↓</span>
-                      </a>
-                    ) : (
-                      <button
-                        type="button"
-                        className={styles.action}
-                        disabled={!report || busy !== null}
-                        onClick={() => { void createFile(kind); }}
-                      >
-                        {kind === 'png' ? copy.createPng : copy.createMp4}<span aria-hidden="true">↗</span>
-                      </button>
-                    )}
-                    {asset && typeof navigator.canShare === 'function' && navigator.canShare({ files: [asset.file] }) && (
-                      <button type="button" className={styles.textButton} onClick={() => void share({ files: [asset.file] })}>
-                        {copy.shareFile}
-                      </button>
-                    )}
-                  </div>
-                );
-              })}
+            <div className={styles.formats} role="group" aria-label={copy.format}>
+              {kinds.map(option => (
+                <button key={option} type="button" aria-pressed={kind === option} disabled={busy} onClick={() => {
+                  setKind(option);
+                  setReplay(0);
+                  setMessage('');
+                }}>
+                  <strong>{copy[option]}</strong><small>{ratios[option]}</small>
+                </button>
+              ))}
+            </div>
+            <div className={styles.output}>
+              {asset ? (
+                <a className={styles.action} href={asset.url} download={asset.file.name}>{copy.download} {fileType}<span aria-hidden="true">↓</span></a>
+              ) : (
+                <button type="button" className={styles.action} disabled={!ready || busy} onClick={() => void createFile()}>
+                  {copy.create} {fileType}<span aria-hidden="true">↓</span>
+                </button>
+              )}
+              {kind === 'motion' && ready && <button type="button" className={styles.textButton} onClick={() => setReplay(value => value + 1)}>{copy.replay} ↻</button>}
+              {asset && typeof navigator.canShare === 'function' && navigator.canShare({ files: [asset.file] }) && (
+                <button type="button" className={styles.textButton} onClick={() => void share({ files: [asset.file] })}>{copy.shareFile}</button>
+              )}
             </div>
             <div className={styles.link}>
               <label htmlFor={titleId + '-url'}>{copy.link}</label>
               <input id={titleId + '-url'} type="url" value={link} readOnly />
               <div className={styles.linkActions}>
-                <button type="button" className={styles.textButton} onClick={() => void copyLink()}>{copy.copy}</button>
+                <button type="button" className={styles.textButton} onClick={() => void copyText(link)}>{copy.copy}</button>
+                {ready && <button type="button" className={styles.textButton} onClick={() => void copyText(quote, true)}>{copy.copyQuote}</button>}
                 {typeof navigator.share === 'function' && (
-                  <button type="button" className={styles.textButton} onClick={() => void share({ url: link, title: 'Disparity' })}>
-                    {copy.share}
+                  <button type="button" className={styles.textButton} onClick={() => void share({ url: link, title: 'Disparity', text: ready?.art.quote })}>
+                    {copy.share} ↗
                   </button>
                 )}
               </div>
             </div>
-            <p className={styles.status} role="status" aria-live="polite">{processing || message}</p>
+            {ready && (
+              <details className={styles.quote}>
+                <summary>{copy.quote}</summary>
+                <textarea aria-label={copy.quote} readOnly value={quote} rows={4} />
+              </details>
+            )}
+            <p className={styles.status} role="status">{status}</p>
           </div>
         </div>
       </div>
@@ -218,54 +231,25 @@ function ShareDialog({ state, close }: { state: ReportState; close: () => void }
   );
 }
 
-const labels: Record<Locale, Record<
-  'share' | 'title' | 'close' | 'preview' | 'loading' | 'unavailable' | 'createPng' |
-  'createMp4' | 'downloadPng' | 'downloadMp4' | 'link' | 'copy' | 'copied' |
-  'selected' | 'encoding' | 'pngReady' | 'mp4Ready' | 'exportFailed' | 'shareFile' | 'fileShareFailed',
-  string
->> = {
+const labels = {
   en: {
-    share: 'Share',
-    title: 'Share this view',
-    close: 'Close sharing',
-    preview: 'Preview of the vertical card',
-    loading: 'Loading preview…',
-    unavailable: 'This view is unavailable.',
-    createPng: 'Create PNG',
-    createMp4: 'Create MP4',
-    downloadPng: 'Download PNG',
-    downloadMp4: 'Download MP4',
-    link: 'Link to this view',
-    copy: 'Copy link',
-    copied: 'Link copied.',
-    selected: 'Link selected. Copy it from the field.',
-    encoding: 'Preparing export…',
-    pngReady: 'Your card is ready.',
-    mp4Ready: 'Your video is ready.',
-    exportFailed: 'Export failed. Try again.',
-    shareFile: 'Share file',
-    fileShareFailed: 'Could not share this file. You can still download it.',
+    share: 'Share', title: 'Share this view', close: 'Close sharing', preview: 'Share artwork preview',
+    loading: 'Loading preview…', unavailable: 'This view is unavailable.', format: 'Export format',
+    story: 'Story', poster: 'Feed poster', wide: 'Wide card', motion: 'Motion',
+    create: 'Create', download: 'Download', link: 'Link to this view', copy: 'Copy link',
+    copyQuote: 'Copy caption', quote: 'Caption', copied: 'Link copied.', quoteCopied: 'Caption copied.',
+    selected: 'Text selected. Copy it from the field.', encoding: 'Preparing export…', ready: 'Your export is ready.',
+    exportFailed: 'Export failed. Try again.', shareFile: 'Share file', fileShareFailed: 'Could not share this file. You can still download it.',
+    replay: 'Replay preview',
   },
   it: {
-    share: 'Condividi',
-    title: 'Condividi questa vista',
-    close: 'Chiudi condivisione',
-    preview: 'Anteprima della card verticale',
-    loading: 'Caricamento anteprima…',
-    unavailable: 'Questa vista non è disponibile.',
-    createPng: 'Crea PNG',
-    createMp4: 'Crea MP4',
-    downloadPng: 'Scarica PNG',
-    downloadMp4: 'Scarica MP4',
-    link: 'Link a questa vista',
-    copy: 'Copia link',
-    copied: 'Link copiato.',
-    selected: 'Link selezionato. Copialo dal campo.',
-    encoding: 'Preparazione export…',
-    pngReady: 'La card è pronta.',
-    mp4Ready: 'Il video è pronto.',
-    exportFailed: 'Export non riuscito. Riprova.',
-    shareFile: 'Condividi file',
-    fileShareFailed: 'Impossibile condividere il file. Puoi scaricarlo.',
+    share: 'Condividi', title: 'Condividi questa vista', close: 'Chiudi condivisione', preview: 'Anteprima del contenuto',
+    loading: 'Caricamento anteprima…', unavailable: 'Questa vista non è disponibile.', format: 'Formato di esportazione',
+    story: 'Story', poster: 'Poster per il feed', wide: 'Card orizzontale', motion: 'Video',
+    create: 'Crea', download: 'Scarica', link: 'Link a questa vista', copy: 'Copia link',
+    copyQuote: 'Copia didascalia', quote: 'Didascalia', copied: 'Link copiato.', quoteCopied: 'Didascalia copiata.',
+    selected: 'Testo selezionato. Copialo dal campo.', encoding: 'Preparazione export…', ready: 'Il file è pronto.',
+    exportFailed: 'Export non riuscito. Riprova.', shareFile: 'Condividi file', fileShareFailed: 'Impossibile condividere il file. Puoi scaricarlo.',
+    replay: 'Riproduci anteprima',
   },
-};
+} satisfies Record<Locale, Record<string, string>>;

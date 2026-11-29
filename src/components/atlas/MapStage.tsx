@@ -78,6 +78,9 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
             </MapBoundary>
           </div>
         )}
+        <div className={styles.survey} key={renderProps.focus} data-focused={renderProps.focus !== 'WO'} aria-hidden="true">
+          <i /><i /><span /><b />
+        </div>
       </div>
 
       <div className={styles.mapLabel} aria-hidden="true">

@@ -11,7 +11,7 @@ export default function SiteHeader({ locale, section, alternateHref }: {
   const path = section === 'atlas' ? atlasPath : billionairesPath;
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-section={section}>
       <Link className={styles.brand} href={homePath(locale)} aria-label="Disparity">
         DISPARITY<span>.</span>
       </Link>
@@ -19,8 +19,13 @@ export default function SiteHeader({ locale, section, alternateHref }: {
         <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined}>{it ? 'Atlante' : 'Atlas'}</Link>
         <Link href={billionairesPath(locale)} aria-current={section === 'billionaires' ? 'page' : undefined}>{it ? 'Miliardari' : 'Billionaires'}</Link>
       </nav>
-      <Link className={styles.language} href={alternateHref ?? path(alternate)} hrefLang={alternate}
-        aria-label={it ? 'Read in English' : 'Leggi in italiano'}>{it ? 'EN' : 'IT'}</Link>
+      <div className={styles.utilities}>
+        <a className={styles.github} href="https://github.com/f-gonzo/disparity" aria-label="GitHub">
+          <span aria-hidden="true">{'< >'}</span> <span>GitHub</span>
+        </a>
+        <Link className={styles.language} href={alternateHref ?? path(alternate)} hrefLang={alternate}
+          aria-label={it ? 'Read in English' : 'Leggi in italiano'}>{it ? 'EN' : 'IT'}</Link>
+      </div>
     </header>
   );
 }

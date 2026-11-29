@@ -1,21 +1,18 @@
 import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { createCanvas, GlobalFonts } from '@napi-rs/canvas';
 import ffmpegPath from 'ffmpeg-static';
-import { type ShareReport } from './share-model';
+import type { Artwork } from './share-artwork';
+import { artworkCanvas } from './share-canvas';
 import {
-  drawStory, type StoryContext, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_FPS, VIDEO_SECONDS,
+  VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_FPS, VIDEO_SECONDS,
   VIDEO_BITRATE, VIDEO_MAX_BYTES,
 } from './share-story';
 
-let fontsRegistered = false;
-
-export async function renderMp4(report: ShareReport): Promise<Uint8Array<ArrayBuffer>> {
+export async function renderMp4(report: Artwork): Promise<Uint8Array<ArrayBuffer>> {
   const binary = process.env.FFMPEG_PATH || ffmpegPath;
   if (!binary) throw new Error('FFmpeg binary is unavailable.');
   const directory = await mkdtemp(join(tmpdir(), 'disparity-video-'));
@@ -31,7 +28,7 @@ export async function renderMp4(report: ShareReport): Promise<Uint8Array<ArrayBu
   }
 }
 
-async function encode(binary: string, output: string, report: ShareReport) {
+async function encode(binary: string, output: string, report: Artwork) {
   const encoder = spawn(binary, [
     '-hide_banner', '-loglevel', 'error',
     '-f', 'rawvideo', '-pix_fmt', 'rgba',
@@ -72,17 +69,10 @@ async function encode(binary: string, output: string, report: ShareReport) {
   }
 }
 
-function* storyFrames(report: ShareReport): Generator<Buffer> {
-  if (!fontsRegistered) {
-    const requireFromApp = createRequire(join(process.cwd(), 'package.json'));
-    const font = requireFromApp.resolve('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2');
-    GlobalFonts.registerFromPath(font, STORY_FONT);
-    fontsRegistered = true;
-  }
-  const canvas = createCanvas(VIDEO_WIDTH, VIDEO_HEIGHT);
-  const context = canvas.getContext('2d');
+async function* storyFrames(report: Artwork): AsyncGenerator<Buffer> {
+  const { context, draw } = await artworkCanvas(report, VIDEO_WIDTH, VIDEO_HEIGHT);
   for (let frame = 0; frame < VIDEO_SECONDS * VIDEO_FPS; frame += 1) {
-    drawStory(context as unknown as StoryContext, VIDEO_WIDTH, VIDEO_HEIGHT, report, frame / VIDEO_FPS);
+    draw('story', frame / VIDEO_FPS);
     const { data } = context.getImageData(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
     yield Buffer.from(data.buffer, data.byteOffset, data.byteLength);
   }

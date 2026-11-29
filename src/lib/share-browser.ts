@@ -1,21 +1,31 @@
-import { type ShareReport } from './share-model';
+import type { Artwork } from './share-artwork';
 import {
-  drawStory, STORY_FONT, STORY_WIDTH, STORY_HEIGHT, VIDEO_WIDTH, VIDEO_HEIGHT,
-  VIDEO_FPS, VIDEO_SECONDS, VIDEO_BITRATE, VIDEO_MAX_BYTES,
+  ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT,
+  VIDEO_FPS, VIDEO_SECONDS, VIDEO_BITRATE, VIDEO_MAX_BYTES, type ArtworkFormat, type ArtworkPicture,
 } from './share-story';
 
-export async function makePng(report: ShareReport): Promise<Blob> {
+export async function loadArtwork(art: Artwork): Promise<ArtworkPicture | undefined> {
+  const picture = art.portrait ? new Image() : null;
+  if (picture) picture.src = '/portraits/' + art.portrait!.id + '.jpg';
+  const [, , decoded] = await Promise.allSettled([
+    document.fonts.load('800 64px "' + DISPLAY_FONT + '"'),
+    document.fonts.load('700 24px "' + STORY_FONT + '"'),
+    picture?.decode(),
+  ]);
+  if (picture && decoded.status === 'fulfilled') return { image: picture, width: picture.naturalWidth, height: picture.naturalHeight };
+}
+
+export async function makePng(art: Artwork, format: ArtworkFormat, picture?: ArtworkPicture): Promise<Blob> {
   const canvas = document.createElement('canvas');
-  canvas.width = STORY_WIDTH;
-  canvas.height = STORY_HEIGHT;
+  const { width, height } = ARTWORK_FORMATS[format];
+  canvas.width = width;
+  canvas.height = height;
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas is unavailable.');
-
-  await loadStoryFont();
-  drawStory(context, STORY_WIDTH, STORY_HEIGHT, report);
+  drawArtwork(context, width, height, art, format, picture);
 
   return new Promise((resolve, reject) => {
-    canvas.toBlob((image) => {
+    canvas.toBlob(image => {
       if (image) resolve(image);
       else reject(new Error('Could not encode PNG.'));
     }, 'image/png');
@@ -23,14 +33,11 @@ export async function makePng(report: ShareReport): Promise<Blob> {
 }
 
 export async function makeVideo(
-  report: ShareReport,
-  id: string,
-  signal: AbortSignal,
-  onProgress: (fraction: number | null) => void,
+  art: Artwork, picture: ArtworkPicture | undefined, id: string, signal: AbortSignal, onProgress: (fraction: number | null) => void,
 ): Promise<Blob> {
   if (typeof VideoEncoder !== 'undefined') {
     try {
-      const local = await encodeVideo(report, signal, onProgress);
+      const local = await encodeVideo(art, picture, signal, onProgress);
       if (local && local.size <= VIDEO_MAX_BYTES) return local;
     } catch (error) {
       if (signal.aborted) throw error;
@@ -39,28 +46,21 @@ export async function makeVideo(
 
   signal.throwIfAborted();
   onProgress(null);
-  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video', { signal });
+  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=2', { signal });
   if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
     throw new Error('Video export is unavailable.');
   }
   return response.blob();
 }
 
-async function encodeVideo(
-  report: ShareReport,
-  signal: AbortSignal,
-  onProgress: (fraction: number) => void,
-): Promise<Blob | null> {
+async function encodeVideo(art: Artwork, picture: ArtworkPicture | undefined, signal: AbortSignal,
+  onProgress: (fraction: number) => void): Promise<Blob | null> {
   const { Output, Mp4OutputFormat, BufferTarget, CanvasSource, canEncodeVideo } = await import('mediabunny');
   const supported = await canEncodeVideo('avc', {
-    width: VIDEO_WIDTH,
-    height: VIDEO_HEIGHT,
-    frameRate: VIDEO_FPS,
-    bitrate: VIDEO_BITRATE,
+    width: VIDEO_WIDTH, height: VIDEO_HEIGHT, frameRate: VIDEO_FPS, bitrate: VIDEO_BITRATE,
   });
   if (!supported) return null;
 
-  await loadStoryFont();
   signal.throwIfAborted();
   const canvas = document.createElement('canvas');
   canvas.width = VIDEO_WIDTH;
@@ -78,12 +78,11 @@ async function encodeVideo(
     await output.start();
     for (let frame = 0; frame < frameCount; frame += 1) {
       signal.throwIfAborted();
-      const time = frame / VIDEO_FPS;
-      drawStory(context, VIDEO_WIDTH, VIDEO_HEIGHT, report, time);
-      await source.add(time, 1 / VIDEO_FPS);
+      drawArtwork(context, VIDEO_WIDTH, VIDEO_HEIGHT, art, 'story', picture, frame / VIDEO_FPS);
+      await source.add(frame / VIDEO_FPS, 1 / VIDEO_FPS);
       if (frame % 12 === 0) {
         onProgress(frame / frameCount);
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
     await output.finalize();
@@ -93,8 +92,4 @@ async function encodeVideo(
     if (output.state !== 'finalized' && output.state !== 'canceled') await output.cancel();
     throw error;
   }
-}
-
-function loadStoryFont() {
-  return document.fonts.load('800 24px "' + STORY_FONT + '"').catch(() => []);
 }

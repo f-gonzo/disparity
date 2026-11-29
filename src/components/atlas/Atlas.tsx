@@ -8,11 +8,12 @@ import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
 import { directoryProfilePath, directoryWorth, type BillionaireRow } from '@/lib/billionaires';
 import { billionairesPath } from '@/lib/site';
+import { fortunePercent } from '@/lib/fortunes';
 import { metricLabel } from '@/lib/share-model';
 import SidePanel from './SidePanel';
 import {
-  BRACKETS, TERRITORIES, formatShare, territoryName, wealthBrackets,
-  type Bracket, type Locale, type Metric, type ReportState,
+  TERRITORIES, formatShare, territoryName, wealthBrackets,
+   type Locale, type Metric, type ReportState,
   type WealthObservation, type WealthSnapshot,
 } from '@/lib/contracts';
 import MapStage from './MapStage';
@@ -51,12 +52,7 @@ function selectableYears(snapshot: WealthSnapshot, territory: string, comparison
   return [...new Set(available)].sort((first, second) => first - second);
 }
 
-const groups: Record<Locale, Record<Bracket, string>> = {
-  en: { top01: 'Top 0.1%', next09: 'Next 0.9%', next9: 'Next 9%', middle40: 'Middle 40%', bottom50: 'Bottom 50%' },
-  it: { top01: 'Top 0,1%', next09: 'Successivo 0,9%', next9: 'Successivo 9%', middle40: '40% centrale', bottom50: '50% inferiore' },
-};
-
-type AtlasPanel = 'distribution' | 'filings' | 'methodology';
+type AtlasPanel = 'distribution' | 'ranking' | 'filings' | 'methodology';
 
 function Countries({ locale, value, onChange }: {
   locale: Locale; value: string; onChange: (value: string) => void;
@@ -108,7 +104,7 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
               {hasEquivalent ? (
                 <>
                   <p className={styles.statLead}>{it ? `Il ${group} ha quanto il` : `The ${group.toLowerCase()} hold as much net wealth as the poorest`}</p>
-                  <p className={styles.stat}>{formatShare(equivalent / 100, locale)}</p>
+                  <p key={playing ? code : `${code}-${metric}-${year}`} className={styles.stat}>{formatShare(equivalent / 100, locale)}</p>
                   <p className={styles.statFoot}>{it ? 'degli adulti più poveri, messi insieme.' : 'of adults, combined.'}</p>
                   {overlap && <small>{it ? 'Le due fasce si sovrappongono.' : 'The two groups overlap.'}</small>}
                 </>
@@ -137,9 +133,11 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
     <section className={styles.nearby}>
       <div className={styles.nearbyTitle}>
         <h3>{it ? 'I maggiori patrimoni' : 'Largest fortunes'}</h3>
-        <Link href={billionairesPath(locale) + (territory === 'WO' ? '' : '?country=' + territory) + '#billionaires'}>{it ? '2025 · Tutti ↗' : '2025 · View all ↗'}</Link>
+        <Link href={billionairesPath(locale) + (territory === 'WO' ? '' : '?country=' + territory) + '#billionaires'}>{it ? 'Tutti ↗' : 'View all ↗'}</Link>
       </div>
       {people.length ? (
+        <>
+        <p className={styles.profileBasis}>{it ? '2025 · USD 2021 · equivalenza mondiale' : '2025 · 2021 USD · global equivalence'}</p>
         <ul>
           {people.map(person => (
             <li key={person.id}>
@@ -148,14 +146,39 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
                   ? <Image src={`/portraits/${person.portrait}.jpg`} alt="" width={28} height={30} />
                   : <span className={styles.profileInitial} aria-hidden="true">{person.name.slice(0, 1)}</span>}
                 <span>{person.name}</span>
-                <strong>{directoryWorth(person.millions, locale)}</strong>
+                <span className={styles.profileNumbers}>
+                  <strong>{directoryWorth(person.millions, locale)}</strong>
+                  {person.worldEquivalent !== null && <small>{it ? `il ${fortunePercent(person.worldEquivalent, locale)} più povero` : `poorest ${fortunePercent(person.worldEquivalent, locale)}`}</small>}
+                </span>
                 <span aria-hidden="true">↗</span>
               </Link>
             </li>
           ))}
         </ul>
+        </>
       ) : <p>{it ? 'Nessun profilo censito per questo territorio.' : 'No fortunes recorded for this territory.'}</p>}
     </section>
+  );
+}
+
+type RankedCountry = { code: string; value: number };
+
+function CountryRanking({ rows, locale, active, onPick }: {
+  rows: RankedCountry[]; locale: Locale; active: string; onPick: (code: string) => void;
+}) {
+  return (
+    <ol className={styles.rankingRows}>
+      {rows.map(({ code, value }, index) => (
+        <li key={code}>
+          <button type="button" aria-current={active === code ? 'true' : undefined} onClick={() => onPick(code)}>
+            <span className={styles.rankIndex}>{String(index + 1).padStart(2, '0')}</span>
+            <span>{territoryName(code, locale)}</span>
+            <strong>{formatShare(value, locale)}</strong>
+            <span aria-hidden="true">↗</span>
+          </button>
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -164,66 +187,40 @@ function Distribution({ locale, territory, comparison, observation, comparisonOb
   observation?: WealthObservation; comparisonObservation?: WealthObservation; year: number;
 }) {
   const it = locale === 'it';
-  const primary = observation ? wealthBrackets(observation) : null;
-  const secondary = comparisonObservation ? wealthBrackets(comparisonObservation) : null;
-  const values = [...Object.values(primary ?? {}), ...Object.values(secondary ?? {})]
-    .filter((value): value is number => value !== null);
-  const lower = Math.min(0, ...values);
-  const upper = Math.max(0.5, ...values);
-  const range = upper - lower;
-  const zero = -lower / range * 100;
-
-  function bar(value: number | null, color: 'primary' | 'secondary', code: string) {
-    const valueLabel = typeof value === 'number' ? formatShare(value, locale) : '—';
-    const start = Math.min(0, value ?? 0);
-    const position = (start - lower) / range * 100;
-    const width = Math.abs(value ?? 0) / range * 100;
-    return (
-      <div className={styles.barRow} data-series={color} key={color}>
-        <div className={styles.barTrack} aria-hidden="true">
-          {lower < 0 && <span className={styles.zeroLine} style={{ left: `${zero}%` }} />}
-          {value !== null && <span className={styles.barFill} style={{ left: `${position}%`, width: `${width}%`, transformOrigin: value < 0 ? 'right' : 'left' }} />}
-        </div>
-        <span className={styles.barValue}><span className={styles.srOnly}>{territoryName(code, locale)} </span>{valueLabel}</span>
-      </div>
-    );
-  }
-
-  function populationHint(bracket: Bracket) {
-    if (bracket === 'top01') return it ? '1 adulto su 1.000' : '1 in 1,000 adults';
-    if (bracket === 'next09') return it ? 'Dal 99° al 99,9° percentile' : '99th–99.9th percentile';
-    if (bracket === 'next9') return it ? 'Dal 90° al 99° percentile' : '90th–99th percentile';
-    if (bracket === 'middle40') return it ? 'Dal 50° al 90° percentile' : '50th–90th percentile';
-    return it ? 'Sotto il 50° percentile' : 'Below the 50th percentile';
-  }
+  const places = [
+    { code: territory, row: observation },
+    ...(comparison ? [{ code: comparison, row: comparisonObservation }] : []),
+  ];
 
   return (
-    <section id="distribution" className={styles.distribution} aria-labelledby="distribution-heading">
-      <p id="distribution-heading">{it ? 'Quota di patrimonio netto per fascia della popolazione adulta.' : 'Share of net wealth by group of adults.'}</p>
-
-      <div className={styles.chart}>
-        <div className={styles.chartHeading}>
-          <p>{year}</p>
-          <div className={styles.chartLegend}>
-            <span><i />{territoryName(territory, locale)}</span>
-            {comparison && <span><i />{territoryName(comparison, locale)}</span>}
+    <section id="distribution" className={styles.distribution}>
+      <p>{it ? 'Quanto patrimonio netto possiede ogni fascia?' : 'What share of net wealth does each group hold?'}</p>
+      {places.map(({ code, row }) => {
+        const middle = row ? wealthBrackets(row).middle40 : null;
+        const groups = [
+          { label: it ? '10% più ricco' : 'Richest 10%', value: row?.top10 },
+          { label: it ? '40% centrale' : 'Middle 40%', value: middle },
+          { label: it ? '50% più povero' : 'Poorest 50%', value: row?.bottom50 },
+        ];
+        return (
+          <div key={code} className={styles.distributionGroup}>
+            <h3>{territoryName(code, locale)} <span>{year}</span></h3>
+            <ul>
+              {groups.map(({ label, value }, index) => (
+                <li key={label} style={{ '--step': index } as CSSProperties}>
+                  <span>{label}</span>
+                  <strong>{value == null ? '—' : formatShare(value, locale)}</strong>
+                  <div className={styles.distributionTrack} aria-hidden="true">
+                    {value != null && <i data-negative={value < 0} style={{ width: `${Math.min(1, Math.abs(value)) * 100}%` }} />}
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {groups.some(group => (group.value ?? 0) < 0) &&
+              <p>{it ? 'Sotto zero, i debiti del gruppo superano i suoi beni.' : 'Below zero, the group owes more than it owns.'}</p>}
           </div>
-        </div>
-        <ul>
-          {BRACKETS.map(bracket => (
-            <li className={styles.chartRow} key={bracket}>
-              <div className={styles.chartLabel}>
-                <strong>{groups[locale][bracket]}</strong>
-                <span>{populationHint(bracket)}</span>
-              </div>
-              <div className={styles.chartBars}>
-                {bar(primary?.[bracket] ?? null, 'primary', territory)}
-                {comparison && bar(secondary?.[bracket] ?? null, 'secondary', comparison)}
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
+        );
+      })}
     </section>
   );
 }
@@ -251,6 +248,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const years = useMemo(() => availableYears.includes(year) ? availableYears : [...availableYears, year].sort((first, second) => first - second), [availableYears, year]);
   const equivalence = Boolean(snapshot.territories.WO?.at(-1)?.equivalent);
   const colors = useMemo(() => colorsForYear(snapshot, year, metric, equivalence), [snapshot, year, metric, equivalence]);
+  const ranking = useMemo(() => TERRITORIES.flatMap(code => {
+    if (code === 'WO') return [];
+    const row = snapshot.territories[code]?.find(point => point.year === year);
+    const value = equivalence ? (row?.equivalent?.[metric] ?? NaN) / 100 : row?.[metric];
+    return typeof value === 'number' && Number.isFinite(value) ? [{ code, value }] : [];
+  }).sort((first, second) => second.value - first.value || first.code.localeCompare(second.code)), [snapshot, year, metric, equivalence]);
   const observation = snapshot.territories[territory]?.find(row => row.year === year);
   const comparisonObservation = comparison ? snapshot.territories[comparison]?.find(row => row.year === year) : undefined;
   const yearIndex = Math.max(0, years.indexOf(year));
@@ -309,7 +312,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   }).format(sourceDate) : null;
 
+  const rankingTitle = it ? 'Paesi con più disparità' : 'Most unequal countries';
+  const rankingBasis = equivalence
+    ? (it ? '% degli adulti più poveri con ricchezza equivalente' : 'Equivalent share of the poorest adults')
+    : (it ? 'Quota di patrimonio netto della fascia più ricca' : 'Share of net wealth held by the top group');
   const panelTitle = {
+    ranking: rankingTitle,
     distribution: it ? 'Chi possiede cosa?' : 'Who owns what?',
     filings: it ? 'Depositi SEC' : 'SEC filings',
     methodology: it ? 'Come misuriamo la ricchezza' : 'How we measure wealth',
@@ -359,6 +367,15 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             </button>
             <ShareButton state={selection} disabled={!hasComparableValues} />
           </div>
+          <section className={styles.ranking} aria-labelledby="ranking-heading">
+            <div className={styles.nearbyTitle}>
+              <h3 id="ranking-heading">{rankingTitle}</h3>
+              <button type="button" aria-haspopup="dialog" onClick={() => setPanel('ranking')}>{it ? 'Classifica ↗' : 'Full ranking ↗'}</button>
+            </div>
+            <p className={styles.profileBasis}>{rankingBasis}</p>
+            <CountryRanking rows={ranking.slice(0, 3)} locale={locale} active={territory} onPick={chooseTerritory} />
+            {!ranking.length && <p className={styles.profileBasis}>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
+          </section>
           <NearbyProfiles people={profiles[territory] ?? []} territory={territory} locale={locale} />
         </aside>
         <div className={styles.timelineArea}>
@@ -399,6 +416,13 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
                 <a href={snapshot.source.url}>{snapshot.source.name} ↗</a>
                 {sourceUpdated && <span>{it ? 'Fonte verificata il' : 'Source checked'} {sourceUpdated}</span>}
               </div>
+            </>
+          )}
+          {panel === 'ranking' && (
+            <>
+              <p className={styles.rankingCaption}>{it ? 'USA e UE' : 'US and EU'} · {year} · {metricLabel({ metric, locale })}<br />{rankingBasis}</p>
+              <CountryRanking rows={ranking} locale={locale} active={territory} onPick={code => { chooseTerritory(code); setPanel(null); }} />
+              {!ranking.length && <p>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
             </>
           )}
           {panel === 'filings' && <Filings locale={locale} />}
