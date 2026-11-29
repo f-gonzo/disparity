@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Home from '@/components/Home';
-import { createReportId, formatShare } from '@/lib/contracts';
+import { approximateAdults, createReportId, formatShare } from '@/lib/contracts';
 import { resolveShare } from '@/lib/share-data';
 import { metricLabel, shareCopy } from '@/lib/share-model';
 import { getSiteOrigin } from '@/lib/site';
@@ -16,12 +16,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { state, primary, comparison, source } = result.report;
   const title = metricLabel(state) + ' · ' + primary.name + (comparison ? ' / ' + comparison.name : '');
   const values = [primary, ...(comparison ? [comparison] : [])]
-    .map((point) => point.name + ' ' + formatShare(point.equivalent == null ? point.share : point.equivalent / 100, state.locale))
+    .map((point) => point.name + ' ' + formatShare(point.equivalent == null ? point.share : point.equivalent / 100, state.locale) + (point.people == null ? '' : ' · ' + approximateAdults(point.people, state.locale)))
     .join(' · ');
   const copy = shareCopy(state.locale);
   const description = (primary.equivalent == null ? copy.metric : copy.equivalent) + ' · ' + values + ' · ' + state.year + ' · ' + source;
   const url = new URL('/s/' + id, getSiteOrigin()).href;
-  const image = new URL('/api/share/' + id + '/og?design=2', getSiteOrigin()).href;
+  const image = new URL('/api/share/' + id + '/og?design=3', getSiteOrigin()).href;
 
   return {
     title,

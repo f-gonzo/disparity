@@ -1,5 +1,6 @@
 import { shareCacheControl } from '@/lib/share-data';
 import { resolveArtwork } from '@/lib/share-artwork-data';
+import { readArtworkStyle } from '@/lib/share-story';
 import { renderMp4 } from '@/lib/share-video';
 
 export const runtime = 'nodejs';
@@ -13,6 +14,7 @@ let active = 0;
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const result = resolveArtwork(id);
+  const style = readArtworkStyle(new URL(request.url).searchParams.get('style'));
   if (!result) return Response.json({ error: 'Report unavailable.' }, { status: 404 });
 
   const address = request.headers.get('x-vercel-forwarded-for')?.split(',')[0]?.trim() || 'local';
@@ -25,13 +27,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
 
   active += 1;
   try {
-    const video = await renderMp4(result);
+    const video = await renderMp4(result, style);
     return new Response(video, {
       headers: {
         'Content-Type': 'video/mp4',
         'Content-Length': String(video.byteLength),
         'Cache-Control': shareCacheControl,
-        'Content-Disposition': 'attachment; filename="disparity-' + id + '.mp4"',
+        'Content-Disposition': 'attachment; filename="disparity-' + id + (style ? '-' + style : '') + '.mp4"',
       },
     });
   } catch (error) {

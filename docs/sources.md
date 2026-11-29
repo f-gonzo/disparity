@@ -6,18 +6,20 @@ The atlas uses the [World Inequality Database](https://wid.world/data/) series `
 
 The original percentile series are `p99.9p100`, `p99p100`, `p90p100`, and `p0p50`. The three non-overlapping middle brackets are calculated by subtraction. Negative net wealth shares are retained. Missing values remain empty, and the app identifies observations tagged as imputed under WID distributed-wealth grade 0. [WID methodology](https://wid.world/methodology/) · [WID data quality](https://wid.world/data-quality/)
 
-The initial snapshot includes 1,665 territory-year observations. Each has all four source shares and all 29 territories have annual coverage from 1980 through 2024. Earlier years are available at the intervals WID publishes.
+The expanded snapshot includes 1,737 observations across the world aggregate, Canada, the United States and 27 EU member states. Each includes the four source shares and the WID adult population series `npopul992i` for the same territory and year. The app multiplies equivalent percentiles by this population to estimate how many adults are represented. WID supplies annual coverage from 1980 through 2024 and earlier estimates are available at its published intervals. A previously published view can display the same-year adult count from the first population snapshot while keeping its original shares.
 
 | First available year | Territories |
 | --- | --- |
 | 1800 | France and Sweden |
-| 1820 | World, United States, Denmark, Germany, Italy, Netherlands, and Spain |
+| 1820 | World, Canada, United States, Denmark, Germany, Italy, Netherlands, and Spain |
 | 1923 | Poland |
 | 1980 | Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Estonia, Finland, Greece, Hungary, Ireland, Latvia, Lithuania, Luxembourg, Malta, Portugal, Romania, Slovakia, and Slovenia |
 
-`python3 scripts/update-wid.py` downloads the official bulk CSVs, validates the rows and appends a content-addressed snapshot when the four selected series change. `--csv-dir` reuses official `WID_data_{code}.csv` files already downloaded. Keep prior revisions in the archive so existing links resolve to the original values. When the weekly workflow finds a change, it updates `automation/wid-data` and adds a link to open or review the pull request in the run summary.
+`python3 scripts/update-wid.py` downloads the official bulk CSVs, validates the rows and appends a content-addressed snapshot when the selected series or derived estimates change. `--csv-dir` reuses official `WID_data_{code}.csv` files already downloaded. Keep prior revisions in the archive so existing links resolve to the original values. When the weekly workflow finds a change, it updates `automation/wid-data` and adds a link to open or review the pull request in the run summary.
 
 Source attribution applies to the published figures and social exports. The repository's MIT license covers its original code. WID source materials retain their respective terms, and the [World Inequality Report 2026](https://wir2026.wid.world/methodology/) identifies its report content as CC BY-NC-SA 4.0. Disparity republishes a small subset of the WID numerical series for non-commercial use.
+
+The map uses [Natural Earth 1:50m country boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/) via [world-atlas](https://github.com/topojson/world-atlas). The header GitHub mark is from [Primer Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg).
 
 ## U.S. securities filings
 

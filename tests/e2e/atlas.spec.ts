@@ -6,12 +6,16 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "The wealth atlas" })).toBeVisible();
   await expect(page.getByText("84.7%", { exact: true })).toBeVisible();
+  await expect(page.getByText("≈ 4.65B adults")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Compare" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/f-gonzo/disparity");
   await page.getByRole("button", { name: "Full ranking" }).click();
   const ranking = page.getByRole("dialog", { name: "Most unequal countries" });
-  await expect(ranking.getByRole("listitem")).toHaveCount(28);
-  await ranking.getByRole("button", { name: /United States/ }).click();
+  await expect(ranking.getByRole("listitem")).toHaveCount(29);
+  await ranking.getByRole("button", { name: /Canada/ }).click();
+  await expect(page.getByRole("heading", { name: "Canada", exact: true })).toBeVisible();
+  await expect(page.getByText("≈ 16.3M adults")).toBeVisible();
+  await page.getByRole("combobox", { name: "Territory" }).selectOption("US");
   await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("US");
   await expect(page.getByRole("slider")).toBeHidden();
 
@@ -29,7 +33,8 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   const dialog = page.getByRole("dialog", { name: "Share this view" });
   const link = new URL(await dialog.getByRole("textbox", { name: "Link to this view" }).inputValue());
   expect(link.pathname).toMatch(/^\/s\/1\.en\.[^.]+\.US\._\.\d{4}\.top1$/);
-  for (const [format, width, height] of [["Story", 1080, 1920], ["Feed poster", 1080, 1350], ["Wide card", 1200, 630]] as const) {
+  for (const [design, format, width, height] of [["Population grid", "Story", 1080, 1920], ["Unequal scale", "Feed poster", 1080, 1350], ["Front page", "Wide card", 1200, 630]] as const) {
+    await dialog.getByRole("button", { name: design }).click();
     await dialog.getByRole("button", { name: new RegExp(format) }).click();
     await dialog.getByRole("button", { name: "Create PNG" }).click();
     const downloadEvent = page.waitForEvent("download");
@@ -61,7 +66,7 @@ test("keeps older shared pairs readable and makes a playable MP4", async ({ page
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
-  const media = await request.get(`/api/share/${id}/video`, { timeout: 50_000 });
+  const media = await request.get(`/api/share/${id}/video?design=3&style=scale`, { timeout: 50_000 });
   expect(media.ok(), media.ok() ? undefined : await media.text()).toBe(true);
   expect(media.headers()["content-type"]).toContain("video/mp4");
   const bytes = await media.body();
@@ -89,6 +94,9 @@ test("reveals the Italian timeline on demand and changes the year", async ({ pag
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.getByRole("link", { name: "GitHub" })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.getByRole("link", { name: "Progetto", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /impossibile da ignorare/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Contribuisci su GitHub" })).toHaveAttribute("href", "https://github.com/f-gonzo/disparity/issues");
 });
 
 test("opens a featured profile from the hero and exports its pinned story", async ({ page, request }) => {
@@ -124,7 +132,7 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=2$/);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=3$/);
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {

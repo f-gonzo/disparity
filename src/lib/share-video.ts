@@ -9,17 +9,17 @@ import type { Artwork } from './share-artwork';
 import { artworkCanvas } from './share-canvas';
 import {
   VIDEO_WIDTH, VIDEO_HEIGHT, VIDEO_FPS, VIDEO_SECONDS,
-  VIDEO_BITRATE, VIDEO_MAX_BYTES,
+  VIDEO_BITRATE, VIDEO_MAX_BYTES, type ArtworkStyle,
 } from './share-story';
 
-export async function renderMp4(report: Artwork): Promise<Uint8Array<ArrayBuffer>> {
+export async function renderMp4(report: Artwork, style?: ArtworkStyle): Promise<Uint8Array<ArrayBuffer>> {
   const binary = process.env.FFMPEG_PATH || ffmpegPath;
   if (!binary) throw new Error('FFmpeg binary is unavailable.');
   const directory = await mkdtemp(join(tmpdir(), 'disparity-video-'));
   const output = join(directory, 'story.mp4');
 
   try {
-    await encode(binary, output, report);
+    await encode(binary, output, report, style);
     const { size } = await stat(output);
     if (size === 0 || size > VIDEO_MAX_BYTES) throw new Error('Video size is invalid.');
     return new Uint8Array(await readFile(output));
@@ -28,7 +28,7 @@ export async function renderMp4(report: Artwork): Promise<Uint8Array<ArrayBuffer
   }
 }
 
-async function encode(binary: string, output: string, report: Artwork) {
+async function encode(binary: string, output: string, report: Artwork, style?: ArtworkStyle) {
   const encoder = spawn(binary, [
     '-hide_banner', '-loglevel', 'error',
     '-f', 'rawvideo', '-pix_fmt', 'rgba',
@@ -59,7 +59,7 @@ async function encode(binary: string, output: string, report: Artwork) {
 
   try {
     await Promise.all([
-      pipeline(Readable.from(storyFrames(report)), encoder.stdin),
+      pipeline(Readable.from(storyFrames(report, style)), encoder.stdin),
       exited,
     ]);
   } catch (error) {
@@ -69,10 +69,10 @@ async function encode(binary: string, output: string, report: Artwork) {
   }
 }
 
-async function* storyFrames(report: Artwork): AsyncGenerator<Buffer> {
+async function* storyFrames(report: Artwork, style?: ArtworkStyle): AsyncGenerator<Buffer> {
   const { context, draw } = await artworkCanvas(report, VIDEO_WIDTH, VIDEO_HEIGHT);
   for (let frame = 0; frame < VIDEO_SECONDS * VIDEO_FPS; frame += 1) {
-    draw('story', frame / VIDEO_FPS);
+    draw('story', frame / VIDEO_FPS, style);
     const { data } = context.getImageData(0, 0, VIDEO_WIDTH, VIDEO_HEIGHT);
     yield Buffer.from(data.buffer, data.byteOffset, data.byteLength);
   }

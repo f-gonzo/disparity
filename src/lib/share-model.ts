@@ -4,6 +4,7 @@ export interface SharePoint {
   name: string;
   share: number;
   equivalent?: number;
+  people?: number;
   estimated: boolean;
 }
 

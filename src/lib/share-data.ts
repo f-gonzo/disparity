@@ -1,4 +1,4 @@
-import { parseReportId, territoryName, type ReportState, type WealthSnapshot } from './contracts';
+import { equivalentAdults, parseReportId, territoryName, type ReportState, type WealthSnapshot } from './contracts';
 import { type SharePoint, type ShareReport } from './share-model';
 import { getSiteOrigin } from './site';
 import { getSnapshot } from './wealth-data';
@@ -40,6 +40,7 @@ function getPoint(snapshot: WealthSnapshot, state: ReportState, territory: strin
     name: territoryName(territory, state.locale),
     share,
     equivalent: observation?.equivalent?.[state.metric],
+    people: equivalentAdults(observation, state.metric),
     estimated: observation?.estimated === true,
   };
 }

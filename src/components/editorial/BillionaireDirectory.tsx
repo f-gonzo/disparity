@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import { directoryCountryName, directoryProfilePath, directoryWorth, DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
 import { fortunePercent } from '@/lib/fortunes';
-import type { Locale } from '@/lib/contracts';
+import { approximateAdults, type Locale } from '@/lib/contracts';
 import styles from './editorial.module.css';
 
 type Page = { entries: BillionaireRow[]; total: number };
@@ -36,7 +36,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
     const controller = new AbortController();
     latest.current = controller;
     setStatus('loading');
-    const params = new URLSearchParams({ offset: append ? String(page.entries.length) : '0' });
+    const params = new URLSearchParams({ offset: append ? String(page.entries.length) : '0', version: '2' });
     if (nextQuery) params.set('q', nextQuery);
     if (nextCountry) params.set('country', nextCountry);
 
@@ -119,6 +119,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
                     {directoryWorth(person.millions, locale)}
                     {person.worldEquivalent != null && <small className={styles.ledgerEquivalent}>
                       {it ? `il ${fortunePercent(person.worldEquivalent, locale)} più povero` : `poorest ${fortunePercent(person.worldEquivalent, locale)}`}
+                      {person.worldPeople != null && <span>{approximateAdults(person.worldPeople, locale)}</span>}
                     </small>}
                   </td>
                 </tr>

@@ -12,8 +12,8 @@ import { fortunePercent } from '@/lib/fortunes';
 import { metricLabel } from '@/lib/share-model';
 import SidePanel from './SidePanel';
 import {
-  TERRITORIES, formatShare, territoryName, wealthBrackets,
-   type Locale, type Metric, type ReportState,
+  TERRITORIES, approximateAdults, equivalentAdults, formatAdultCount, formatShare, territoryName, wealthBrackets,
+  type Locale, type Metric, type ReportState,
   type WealthObservation, type WealthSnapshot,
 } from '@/lib/contracts';
 import MapStage from './MapStage';
@@ -54,10 +54,10 @@ function selectableYears(snapshot: WealthSnapshot, territory: string, comparison
 
 type AtlasPanel = 'distribution' | 'ranking' | 'filings' | 'methodology';
 
-function Countries({ locale, value, onChange }: {
-  locale: Locale; value: string; onChange: (value: string) => void;
+function Countries({ locale, value, territories, onChange }: {
+  locale: Locale; value: string; territories: string[]; onChange: (value: string) => void;
 }) {
-  const options = TERRITORIES.filter(code => code !== 'WO' && code !== 'US')
+  const options = territories.filter(code => !['WO', 'US', 'CA'].includes(code))
     .map(code => [code, territoryName(code, locale)] as const)
     .sort((first, second) => first[1].localeCompare(second[1], locale));
 
@@ -67,6 +67,7 @@ function Countries({ locale, value, onChange }: {
       <select value={value} onChange={event => onChange(event.target.value)}>
         <option value="WO">{territoryName('WO', locale)}</option>
         <option value="US">{territoryName('US', locale)}</option>
+        {territories.includes('CA') && <option value="CA">{territoryName('CA', locale)}</option>}
         {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
       </select>
     </label>
@@ -95,6 +96,7 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
         {values.map(({ code, row }) => {
           const equivalent = row?.equivalent?.[metric];
           const share = row?.[metric];
+          const adults = equivalentAdults(row, metric);
           const hasEquivalent = typeof equivalent === 'number';
           const hasShare = typeof share === 'number';
           const overlap = hasEquivalent && equivalent > (metric === 'top01' ? 99.9 : 99);
@@ -104,8 +106,11 @@ function Outcome({ observation, comparison, comparisonCode, metric, territory, l
               {hasEquivalent ? (
                 <>
                   <p className={styles.statLead}>{it ? `Il ${group} ha quanto il` : `The ${group.toLowerCase()} hold as much net wealth as the poorest`}</p>
-                  <p key={playing ? code : `${code}-${metric}-${year}`} className={styles.stat}>{formatShare(equivalent / 100, locale)}</p>
-                  <p className={styles.statFoot}>{it ? 'degli adulti più poveri, messi insieme.' : 'of adults, combined.'}</p>
+                  <div className={styles.statReadout}>
+                    <p key={playing ? code : `${code}-${metric}-${year}`} className={styles.stat}>{formatShare(equivalent / 100, locale)}</p>
+                    <p className={styles.statFoot}>{it ? 'degli adulti più poveri, insieme' : 'of adults, combined'}</p>
+                  </div>
+                  {adults !== undefined && <p className={styles.statPopulation}><span aria-hidden="true">≈</span> {formatAdultCount(adults, locale)} {it ? 'adulti' : 'adults'}</p>}
                   {overlap && <small>{it ? 'Le due fasce si sovrappongono.' : 'The two groups overlap.'}</small>}
                 </>
               ) : (
@@ -137,7 +142,7 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
       </div>
       {people.length ? (
         <>
-        <p className={styles.profileBasis}>{it ? '2025 · USD 2021 · equivalenza mondiale' : '2025 · 2021 USD · global equivalence'}</p>
+        <p className={styles.profileBasis}>{it ? '2025 · USD 2021 · adulti più poveri al mondo' : '2025 · 2021 USD · world’s poorest adults'}</p>
         <ul>
           {people.map(person => (
             <li key={person.id}>
@@ -148,7 +153,10 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
                 <span>{person.name}</span>
                 <span className={styles.profileNumbers}>
                   <strong>{directoryWorth(person.millions, locale)}</strong>
-                  {person.worldEquivalent !== null && <small>{it ? `il ${fortunePercent(person.worldEquivalent, locale)} più povero` : `poorest ${fortunePercent(person.worldEquivalent, locale)}`}</small>}
+                  {person.worldEquivalent !== null && <small>
+                    {it ? `il ${fortunePercent(person.worldEquivalent, locale)} più povero` : `poorest ${fortunePercent(person.worldEquivalent, locale)}`}
+                    {person.worldPeople != null && <span className={styles.inlinePopulation}>≈ {formatAdultCount(person.worldPeople, locale)}</span>}
+                  </small>}
                 </span>
                 <span aria-hidden="true">↗</span>
               </Link>
@@ -161,19 +169,22 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
   );
 }
 
-type RankedCountry = { code: string; value: number };
+type RankedCountry = { code: string; value: number; adults?: number };
 
 function CountryRanking({ rows, locale, active, onPick }: {
   rows: RankedCountry[]; locale: Locale; active: string; onPick: (code: string) => void;
 }) {
   return (
     <ol className={styles.rankingRows}>
-      {rows.map(({ code, value }, index) => (
+      {rows.map(({ code, value, adults }, index) => (
         <li key={code}>
           <button type="button" aria-current={active === code ? 'true' : undefined} onClick={() => onPick(code)}>
             <span className={styles.rankIndex}>{String(index + 1).padStart(2, '0')}</span>
             <span>{territoryName(code, locale)}</span>
-            <strong>{formatShare(value, locale)}</strong>
+            <span className={styles.rankValue}>
+              <strong>{formatShare(value, locale)}</strong>
+              {adults !== undefined && <small>≈ {formatAdultCount(adults, locale)}</small>}
+            </span>
             <span aria-hidden="true">↗</span>
           </button>
         </li>
@@ -198,17 +209,17 @@ function Distribution({ locale, territory, comparison, observation, comparisonOb
       {places.map(({ code, row }) => {
         const middle = row ? wealthBrackets(row).middle40 : null;
         const groups = [
-          { label: it ? '10% più ricco' : 'Richest 10%', value: row?.top10 },
-          { label: it ? '40% centrale' : 'Middle 40%', value: middle },
-          { label: it ? '50% più povero' : 'Poorest 50%', value: row?.bottom50 },
+          { label: it ? '10% più ricco' : 'Richest 10%', value: row?.top10, fraction: .1 },
+          { label: it ? '40% centrale' : 'Middle 40%', value: middle, fraction: .4 },
+          { label: it ? '50% più povero' : 'Poorest 50%', value: row?.bottom50, fraction: .5 },
         ];
         return (
           <div key={code} className={styles.distributionGroup}>
             <h3>{territoryName(code, locale)} <span>{year}</span></h3>
             <ul>
-              {groups.map(({ label, value }, index) => (
+              {groups.map(({ label, value, fraction }, index) => (
                 <li key={label} style={{ '--step': index } as CSSProperties}>
-                  <span>{label}</span>
+                  <span><span>{label}</span>{row?.adults !== undefined && <small>{approximateAdults(row.adults * fraction, locale)}</small>}</span>
                   <strong>{value == null ? '—' : formatShare(value, locale)}</strong>
                   <div className={styles.distributionTrack} aria-hidden="true">
                     {value != null && <i data-negative={value < 0} style={{ width: `${Math.min(1, Math.abs(value)) * 100}%` }} />}
@@ -252,8 +263,9 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     if (code === 'WO') return [];
     const row = snapshot.territories[code]?.find(point => point.year === year);
     const value = equivalence ? (row?.equivalent?.[metric] ?? NaN) / 100 : row?.[metric];
-    return typeof value === 'number' && Number.isFinite(value) ? [{ code, value }] : [];
+    return typeof value === 'number' && Number.isFinite(value) ? [{ code, value, adults: equivalence ? equivalentAdults(row, metric) : undefined }] : [];
   }).sort((first, second) => second.value - first.value || first.code.localeCompare(second.code)), [snapshot, year, metric, equivalence]);
+  const territories = useMemo(() => Object.keys(snapshot.territories), [snapshot]);
   const observation = snapshot.territories[territory]?.find(row => row.year === year);
   const comparisonObservation = comparison ? snapshot.territories[comparison]?.find(row => row.year === year) : undefined;
   const yearIndex = Math.max(0, years.indexOf(year));
@@ -314,7 +326,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
 
   const rankingTitle = it ? 'Paesi con più disparità' : 'Most unequal countries';
   const rankingBasis = equivalence
-    ? (it ? '% degli adulti più poveri con ricchezza equivalente' : 'Equivalent share of the poorest adults')
+    ? (it ? 'Adulti più poveri con ricchezza equivalente' : 'Poorest adults with equivalent net wealth')
     : (it ? 'Quota di patrimonio netto della fascia più ricca' : 'Share of net wealth held by the top group');
   const panelTitle = {
     ranking: rankingTitle,
@@ -349,34 +361,38 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
         </header>
 
         <aside className={styles.figure} aria-label={it ? 'Equivalenza del patrimonio' : 'Wealth equivalence'}>
-          <div className={styles.toolbar}>
-            <Countries locale={locale} value={territory} onChange={chooseTerritory} />
-            <div className={styles.metrics} aria-label={it ? 'Fascia più ricca' : 'Wealthiest group'} role="group">
-              <button type="button" aria-pressed={metric === 'top01'} onClick={() => choose({ territory, comparison, metric: 'top01' })}>
-                {it ? 'Top 0,1%' : 'Top 0.1%'}
+          <div className={styles.figureMain}>
+            <div className={styles.toolbar}>
+              <Countries locale={locale} value={territory} territories={territories} onChange={chooseTerritory} />
+              <div className={styles.metrics} aria-label={it ? 'Fascia più ricca' : 'Wealthiest group'} role="group">
+                <button type="button" aria-pressed={metric === 'top01'} onClick={() => choose({ territory, comparison, metric: 'top01' })}>
+                  {it ? 'Top 0,1%' : 'Top 0.1%'}
+                </button>
+                <button type="button" aria-pressed={metric === 'top1'} onClick={() => choose({ territory, comparison, metric: 'top1' })}>Top 1%</button>
+              </div>
+            </div>
+            {fromShare && <p className={styles.published}>{it ? 'Vista condivisa' : 'Shared view'}</p>}
+            <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
+              metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
+            <div className={styles.figureActions}>
+              <button type="button" className={styles.breakdownButton} aria-haspopup="dialog" onClick={() => setPanel('distribution')}>
+                {it ? 'Ripartizione' : 'Breakdown'} <span aria-hidden="true">↗</span>
               </button>
-              <button type="button" aria-pressed={metric === 'top1'} onClick={() => choose({ territory, comparison, metric: 'top1' })}>Top 1%</button>
+              <ShareButton state={selection} disabled={!hasComparableValues} />
             </div>
           </div>
-          {fromShare && <p className={styles.published}>{it ? 'Vista condivisa' : 'Shared view'}</p>}
-          <Outcome observation={observation} comparison={comparisonObservation} comparisonCode={comparison}
-            metric={metric} territory={territory} locale={locale} year={year} playing={playing} />
-          <div className={styles.figureActions}>
-            <button type="button" className={styles.breakdownButton} aria-haspopup="dialog" onClick={() => setPanel('distribution')}>
-              {it ? 'Ripartizione' : 'Breakdown'} <span aria-hidden="true">↗</span>
-            </button>
-            <ShareButton state={selection} disabled={!hasComparableValues} />
+          <div className={styles.figureLedger}>
+            <section className={styles.ranking} aria-labelledby="ranking-heading">
+              <div className={styles.nearbyTitle}>
+                <h3 id="ranking-heading">{rankingTitle}</h3>
+                <button type="button" aria-haspopup="dialog" onClick={() => setPanel('ranking')}>{it ? 'Classifica ↗' : 'Full ranking ↗'}</button>
+              </div>
+              <p className={styles.profileBasis}>{rankingBasis}</p>
+              <CountryRanking rows={ranking.slice(0, 3)} locale={locale} active={territory} onPick={chooseTerritory} />
+              {!ranking.length && <p className={styles.profileBasis}>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
+            </section>
+            <NearbyProfiles people={profiles[territory] ?? []} territory={territory} locale={locale} />
           </div>
-          <section className={styles.ranking} aria-labelledby="ranking-heading">
-            <div className={styles.nearbyTitle}>
-              <h3 id="ranking-heading">{rankingTitle}</h3>
-              <button type="button" aria-haspopup="dialog" onClick={() => setPanel('ranking')}>{it ? 'Classifica ↗' : 'Full ranking ↗'}</button>
-            </div>
-            <p className={styles.profileBasis}>{rankingBasis}</p>
-            <CountryRanking rows={ranking.slice(0, 3)} locale={locale} active={territory} onPick={chooseTerritory} />
-            {!ranking.length && <p className={styles.profileBasis}>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
-          </section>
-          <NearbyProfiles people={profiles[territory] ?? []} territory={territory} locale={locale} />
         </aside>
         <div className={styles.timelineArea}>
           <button type="button" className={styles.historyToggle} aria-controls="atlas-timeline" aria-expanded={historyOpen} onClick={toggleHistory}>
@@ -420,7 +436,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           )}
           {panel === 'ranking' && (
             <>
-              <p className={styles.rankingCaption}>{it ? 'USA e UE' : 'US and EU'} · {year} · {metricLabel({ metric, locale })}<br />{rankingBasis}</p>
+              <p className={styles.rankingCaption}>{territories.includes('CA') ? (it ? 'Canada, USA e UE' : 'Canada, US and EU') : (it ? 'USA e UE' : 'US and EU')} · {year} · {metricLabel({ metric, locale })}<br />{rankingBasis}</p>
               <CountryRanking rows={ranking} locale={locale} active={territory} onPick={code => { chooseTerritory(code); setPanel(null); }} />
               {!ranking.length && <p>{it ? 'Nessun dato per questo anno.' : 'No country data for this year.'}</p>}
             </>

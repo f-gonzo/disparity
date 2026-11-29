@@ -20,11 +20,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const place = territoryName(territory, locale);
   const title = `${person.name} · ${fortuneAmount(person.billions, locale)} | Disparity`;
   const population = equivalent.exceedsTotal
-    ? (it ? 'oltre l’intera popolazione adulta' : 'more than the entire adult population')
+    ? (it ? `oltre l’intera popolazione adulta (circa ${fortuneCount(equivalent.count, locale)})` : `more than the entire adult population (about ${fortuneCount(equivalent.count, locale)})`)
     : (it ? `il ${fortunePercent(equivalent.percentile, locale)} degli adulti più poveri (circa ${fortuneCount(equivalent.count, locale)})` : `the poorest ${fortunePercent(equivalent.percentile, locale)} of adults (about ${fortuneCount(equivalent.count, locale)})`);
   const description = `${place} · ${it ? 'Patrimonio netto equivalente a' : 'Equivalent net wealth for'} ${population}. Forbes ${fortuneDate(locale, edition)} · WID ${edition.distribution.year}.`;
   const url = new URL(fortunePath(view), getSiteOrigin()).href;
-  const image = url + '/image?design=2';
+  const image = url + '/image?design=3';
 
   return {
     title, description,

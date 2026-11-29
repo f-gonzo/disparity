@@ -10,8 +10,9 @@ from pathlib import Path
 from importlib import import_module
 from wid_percentiles import AVERAGE, BOUNDARIES, BUCKETS
 
-TERRITORIES = import_module("update-wid").TERRITORIES
-POPULATION = "npopul992i"
+wid = import_module("update-wid")
+TERRITORIES = wid.TERRITORIES
+POPULATION = wid.POPULATION
 EXCHANGE = "xlcusx999i"
 ROOT = Path(__file__).resolve().parents[1]
 

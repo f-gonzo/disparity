@@ -34,21 +34,22 @@
 .header nav a:hover, .utilities a:hover { color: var(--header-accent); }
 .utilities { justify-self: end; display: flex; align-items: center; gap: clamp(10px, 2vw, 24px); }
 .language, .github { padding-block: 10px; font: 700 .74rem var(--font-mono); letter-spacing: .04em; }
-.github span:first-child { color: var(--header-accent); white-space: nowrap; }
+.github { display: grid; place-items: center; min-width: 26px; }
+.github svg { display: block; }
 @media (max-width: 520px) {
   .header { --site-edge: 19px; min-height: 60px; gap: 9px; grid-template-columns: auto 1fr auto; }
   .brand { font-size: 1.63rem; }
-  .header nav { justify-content: end; gap: 10px; margin-right: 3px; }
+  .header nav { justify-content: center; gap: 9px; }
   .header nav a { font-size: .73rem; }
   .language, .github { font-size: .7rem; }
-  .github span:first-child { display: none; }
+  .github svg { width: 17px; height: 17px; }
 }
 
 @media (max-width: 365px) {
   .header { --site-edge: 12px; column-gap: 5px; }
-  .brand { font-size: 1.4rem; }
+  .brand { font-size: 1.34rem; }
   .header nav { gap: 5px; margin-right: 0; }
-  .header nav a { font-size: .65rem; }
-  .utilities { gap: 7px; }
+  .header nav a { font-size: .64rem; }
+  .utilities { gap: 5px; }
   .language, .github { font-size: .65rem; }
 }

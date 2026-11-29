@@ -294,3 +294,5 @@
   font: 700 clamp(.58rem, 1.15vw, .77rem)/1.25 var(--label);
   white-space: normal;
 }
+
+.ledgerEquivalent span { display: block; margin-top: 2px; color: #68584c; font-weight: 600; }

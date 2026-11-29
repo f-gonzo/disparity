@@ -43,7 +43,7 @@ export default function DirectoryFortune({ entry, locale, initialScope }: { entr
         </div>
         <div className={atlas.equivalenceStat} aria-live="polite">
           <strong>{result.exceedsTotal ? '100%' : fortuneCount(result.count, locale)}</strong>
-          <span>{result.exceedsTotal ? (it ? 'degli adulti' : 'of adults') : (it ? 'di adulti, circa' : 'adults, approximately')}</span>
+          <span>{result.exceedsTotal ? (it ? `degli adulti (circa ${fortuneCount(result.count, locale)})` : `of adults (about ${fortuneCount(result.count, locale)})`) : (it ? 'di adulti, circa' : 'adults, approximately')}</span>
           <p>{result.exceedsTotal
             ? (it ? 'Questa fortuna supera il patrimonio netto di tutti gli adulti del territorio.' : 'This fortune exceeds the combined net wealth of all adults in this territory.')
             : (it ? `Il ${fortunePercent(result.percentile, locale)} più povero, sommando il patrimonio netto.`

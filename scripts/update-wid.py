@@ -16,9 +16,10 @@ from wid_percentiles import AVERAGE, BUCKETS, crossing
 
 
 TERRITORIES = (
-    'WO US AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'
+    'WO US CA AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE'
 ).split()
 SERIES = 'shweal992j'
+POPULATION = 'npopul992i'
 PERCENTILES = {
     'p99.9p100': 'top01', 'p99p100': 'top1', 'p90p100': 'top10', 'p0p50': 'bottom50',
 }
@@ -36,11 +37,13 @@ def read_series(rows, source_code):
     values = {}
     grades = {}
     averages = {}
+    populations = {}
     for row in reader:
         group = row['percentile']
         key = PERCENTILES.get(group) if row['variable'] == SERIES else None
         is_average = row['variable'] == AVERAGE and group in WEALTH_GROUPS
-        if row['country'] != source_code or (key is None and not is_average):
+        is_population = row['variable'] == POPULATION and group == 'p0p100'
+        if row['country'] != source_code or (key is None and not is_average and not is_population):
             continue
         year = int(row['year'])
         if not 1800 <= year <= 2100:
@@ -51,6 +54,11 @@ def read_series(rows, source_code):
         value = float(raw_value)
         if not math.isfinite(value):
             raise ValueError(f'Non-finite WID value for {source_code} {year} {key}')
+        if is_population:
+            if value <= 0 or not value.is_integer() or (year in populations and populations[year] != value):
+                raise ValueError(f'Invalid adult population for {source_code} {year}')
+            populations[year] = int(value)
+            continue
         if is_average:
             means = averages.setdefault(year, {})
             if group in means and means[group] != value:
@@ -74,6 +82,8 @@ def read_series(rows, source_code):
         if any(left > right + 0.0001 for left, right in zip(top, top[1:])):
             raise ValueError(f'Invalid nested shares for {source_code} {year}')
         item = {'year': year, **observation}
+        if year in populations:
+            item['adults'] = populations[year]
         if year in grades:
             item['estimated'] = '0' in grades[year]
         means = averages.get(year, {})
