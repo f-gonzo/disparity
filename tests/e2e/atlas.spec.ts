@@ -184,6 +184,12 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
   await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=8$/);
+  await scope.selectOption("FR");
+  await expect(page).toHaveURL(/\/p\/2026-11\.it\.musk\.FR$/);
+  await page.getByRole("button", { name: "Lingue" }).click();
+  await page.getByRole("link", { name: "English", exact: true }).click();
+  await expect(page).toHaveURL(/\/p\/2026-11\.en\.musk\.FR$/);
+  await expect(page.getByRole("combobox", { name: "Population for comparison" })).toHaveValue("FR");
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {
@@ -210,8 +216,15 @@ test("filters and searches the full archive and opens a profile without a portra
   const share = page.getByRole("dialog", { name: "Share this view" });
   const link = new URL(await share.getByRole("textbox", { name: "Link to this view" }).inputValue());
   expect(link.searchParams.get("scope")).toBe("FR");
-  await page.goto(link.pathname + link.search);
   await expect(scope).toHaveValue("FR");
+  await expect(page).toHaveURL(/\?scope=FR$/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Languages" }).click();
+  await page.getByRole("link", { name: "Italiano", exact: true }).click();
+  await expect(page).toHaveURL(/\/it\/billionaires\/[^/]+\?scope=FR$/);
+  await expect(page.getByRole("combobox", { name: "Popolazione di confronto" })).toHaveValue("FR");
+  await page.getByRole("button", { name: "Lingue" }).click();
+  await page.getByRole("link", { name: "English", exact: true }).click();
   await page.getByRole("link", { name: "Atlas", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(pageErrors).toEqual([]);

@@ -4,6 +4,7 @@ import { formattingLocale } from '@/lib/locales';
 import { useTranslations } from "@/components/LanguageMessages";
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, type CSSProperties } from 'react';
 import { TERRITORIES, territoryName, type Locale } from '@/lib/contracts';
 import { directoryWorth, DIRECTORY_SOURCE, type BillionaireRow } from '@/lib/billionaires';
@@ -16,6 +17,7 @@ import styles from './profile.module.css';
 
 export default function DirectoryFortune({ entry, locale, initialScope, countryName }: { entry: BillionaireRow; locale: Locale; initialScope: string; countryName: string }) {
   const t = useTranslations(locale);
+  const router = useRouter();
   const [territory, setTerritory] = useState(initialScope);
   const featured = FORTUNES.people.find(person => person.id === entry.portrait);
   const result = archiveEquivalent(entry.millions, territory)!;
@@ -39,7 +41,11 @@ export default function DirectoryFortune({ entry, locale, initialScope, countryN
         <div className={atlas.equivalenceTop}>
           <h2>{t("From the poorest up", "Dai più poveri in su")}</h2>
           <label className={atlas.srOnly} htmlFor="directory-profile-scope">{t("Population for comparison", "Popolazione di confronto")}</label>
-          <select id="directory-profile-scope" value={territory} onChange={event => setTerritory(event.target.value)}>
+          <select id="directory-profile-scope" value={territory} onChange={event => {
+            const next = event.target.value;
+            setTerritory(next);
+            router.replace(archiveSharePath(entry.id, locale, next), { scroll: false });
+          }}>
             <option value="WO">{territoryName('WO', locale)}</option>
             {scopes.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
           </select>
