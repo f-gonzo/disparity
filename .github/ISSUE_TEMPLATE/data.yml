@@ -1,0 +1,18 @@
+name: Data and methodology
+description: Check an estimate, correct a source or propose a dataset.
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Italian. Puoi scrivere in italiano o in inglese.
+  - type: textarea
+    id: observation
+    attributes:
+      label: What should we check or add?
+      description: Include the figure, territory, year and metric when applicable. A link to the atlas view or profile helps us find the same result.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Source or calculation
+      description: Share the source URL, relevant table or calculation if you have one. For a new dataset, include the publisher, coverage, units and reuse terms when known.
