@@ -2,18 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { shareMotion } from '../src/lib/share-motion.ts';
 
-test('the benchmark, comparison and proof settle within 10 seconds of a 15-second clip', () => {
-  const start = { anchor: 0, sweep: 0, result: 0, proof: 0 };
-  const finish = { anchor: 1, sweep: 1, result: 1, proof: 1 };
-  assert.deepEqual(shareMotion(0), start);
-  assert.deepEqual(shareMotion(Number.NaN), start);
-  assert.deepEqual(shareMotion(10), finish);
-  assert.deepEqual(shareMotion(15), finish);
-  const comparison = shareMotion(4);
-  assert.equal(comparison.anchor, 1);
-  assert.ok(comparison.sweep > 0 && comparison.sweep < 1);
-  assert.equal(comparison.result, 0);
-  const proof = shareMotion(9);
-  assert.equal(proof.result, 1);
-  assert.ok(proof.proof > 0 && proof.proof < 1);
+test('the graphic appears before the headline metric and makes space for the reveal', () => {
+  assert.ok(Object.values(shareMotion(0)).every(value => value === 0));
+  assert.deepEqual(shareMotion(Number.NaN), shareMotion(0));
+
+  const opening = shareMotion(3);
+  assert.ok(opening.sweep > 0 && opening.topic > 0);
+  assert.equal(opening.collapse, 0);
+  assert.equal(opening.amount, 0);
+
+  const reveal = shareMotion(6.25);
+  assert.equal(reveal.collapse, 1);
+  assert.ok(reveal.amount > 0 && reveal.amount < 1);
+  assert.equal(reveal.caption, 0);
+
+  assert.ok(Object.values(shareMotion(10)).every(value => value === 1));
+  assert.deepEqual(shareMotion(15), shareMotion(10));
 });

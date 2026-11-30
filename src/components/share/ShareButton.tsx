@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createReportId, type AtlasTopic, type Locale, type ReportState } from '@/lib/contracts';
+import { artworkDataRevision } from '@/lib/share-version';
 import type { Artwork } from '@/lib/share-artwork';
 import { ARTWORK_FORMATS, ARTWORK_STYLES, drawArtwork, VIDEO_SECONDS, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from '@/lib/share-story';
 import styles from './share.module.css';
@@ -67,7 +68,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
 
     async function load() {
       try {
-        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=5', { signal: abort.signal });
+        const response = await fetch('/api/share/' + encodeURIComponent(id) + '?art=' + artworkDataRevision, { signal: abort.signal });
         if (!response.ok) throw new Error('Share report is unavailable.');
         const art: Artwork = await response.json();
         const { loadArtwork } = await import('@/lib/share-browser');

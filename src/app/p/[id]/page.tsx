@@ -1,3 +1,4 @@
+import { artworkRevision } from '@/lib/share-version';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import ProfileLayout from '@/components/editorial/ProfileLayout';
@@ -24,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : (it ? `il ${fortunePercent(equivalent.percentile, locale)} degli adulti più poveri (circa ${fortuneCount(equivalent.count, locale)})` : `the poorest ${fortunePercent(equivalent.percentile, locale)} of adults (about ${fortuneCount(equivalent.count, locale)})`);
   const description = `${place} · ${it ? 'Patrimonio netto equivalente a' : 'Equivalent net wealth for'} ${population}. Forbes ${fortuneDate(locale, edition)} · WID ${edition.distribution.year}.`;
   const url = new URL(fortunePath(view), getSiteOrigin()).href;
-  const image = url + '/image?design=6';
+  const image = url + '/image?design=' + artworkRevision;
 
   return {
     title, description,

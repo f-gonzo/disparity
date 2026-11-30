@@ -12,7 +12,7 @@ import styles from './editorial.module.css';
 
 type Page = { entries: BillionaireRow[]; total: number };
 export default function BillionaireDirectory({ initial, locale, initialCountry, countries, archiveTotal }: {
-  initial: Page; locale: Locale; initialCountry: string; countries: string[]; archiveTotal: number;
+  initial: Page; locale: Locale; initialCountry: string; countries: { code: string; name: string }[]; archiveTotal: number;
 }) {
   const it = locale === 'it';
   const [page, setPage] = useState(initial);
@@ -23,8 +23,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
   const latest = useRef<AbortController | null>(null);
 
   const integer = new Intl.NumberFormat(locale);
-  const options = countries.map(code => [code, directoryCountryName(code, locale)])
-    .sort((first, second) => first[1].localeCompare(second[1], locale));
+  const names = new Map(countries.map(({ code, name }) => [code, name]));
 
   async function load(nextQuery: string, nextCountry: string, append = false) {
     latest.current?.abort();
@@ -74,7 +73,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
             <span>{it ? 'Paese' : 'Country'}</span>
             <select value={country} onChange={event => { setCountry(event.target.value); void load(draft.trim(), event.target.value); }}>
               <option value="">{it ? 'Tutti i paesi' : 'All countries'}</option>
-              {options.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
+              {countries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
             </select>
           </label>
           <div className={styles.searchField}>
@@ -109,7 +108,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
           </thead>
           <tbody>
             {page.entries.map(person => {
-              const place = directoryCountryName(person.country, locale);
+              const place = names.get(person.country) ?? directoryCountryName(person.country, locale);
               return (
                 <tr key={person.id}>
                   <td>{integer.format(person.rank)}</td>
