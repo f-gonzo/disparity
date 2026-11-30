@@ -1,10 +1,12 @@
 import { artworkRevision } from '@/lib/share-version';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { directoryCountryName } from '@/lib/billionaires';
 import { directoryPerson } from '@/lib/billionaire-directory';
-import type { Locale } from '@/lib/contracts';
+import { languageLinks, type Locale } from '@/lib/locales';
 import { hasFortuneTerritory } from '@/lib/fortunes';
-import { archiveArtwork, archiveShareId, archiveSharePath } from '@/lib/share-artwork';
+import { archiveArtwork } from '@/lib/share-artwork';
+import { archiveShareId, archiveSharePath } from '@/lib/share-ids';
 import { getSiteOrigin } from '@/lib/site';
 import DirectoryFortune from './DirectoryFortune';
 import ProfileLayout from './ProfileLayout';
@@ -31,7 +33,7 @@ export async function directoryMetadata({ params, searchParams }: DirectoryProfi
   const image = '/api/share/' + archiveShareId(person, locale, territory) + '/og?design=' + artworkRevision;
   return {
     title, description,
-    alternates: { canonical: path, languages: { en: archiveSharePath(id, 'en', territory), it: archiveSharePath(id, 'it', territory) } },
+    alternates: { canonical: path, languages: languageLinks(language => archiveSharePath(id, language, territory)) },
     openGraph: { title, description, url: path, type: 'website', images: [{ url: image, width: 1200, height: 630, alt: description }] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
@@ -41,8 +43,8 @@ export default function DirectoryProfilePage({ id, locale, scope }: { id: string
   const person = directoryPerson(id);
   if (!person) notFound();
   return (
-    <ProfileLayout locale={locale} name={person.name} alternateHref={archiveSharePath(id, locale === 'en' ? 'it' : 'en', scope)}>
-      <DirectoryFortune key={id + scope} entry={person} locale={locale} initialScope={scope} />
+    <ProfileLayout locale={locale} name={person.name} alternates={languageLinks(language => archiveSharePath(id, language, scope))}>
+      <DirectoryFortune key={id + scope} entry={person} locale={locale} initialScope={scope} countryName={directoryCountryName(person.country, locale)} />
     </ProfileLayout>
   );
 }

@@ -4,8 +4,8 @@ const shareArtworkFiles = [
   "./public/fonts/barlow-condensed-800.ttf",
   "./public/portraits/*.jpg",
   "./public/portraits/archive/*.jpg",
-  "./node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
-  "./node_modules/.pnpm/@fontsource-variable+manrope@*/node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+  "./node_modules/@fontsource-variable/manrope/files/manrope-*-wght-normal.woff2",
+  "./node_modules/.pnpm/@fontsource-variable+manrope@*/node_modules/@fontsource-variable/manrope/files/manrope-*-wght-normal.woff2",
 ];
 
 const config: NextConfig = {

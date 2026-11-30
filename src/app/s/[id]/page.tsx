@@ -1,3 +1,4 @@
+import { languageLinks } from '@/lib/locales';
 import { artworkRevision } from '@/lib/share-version';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .map((point) => point.name + ' ' + formatShare(point.equivalent == null ? point.share : point.equivalent / 100, state.locale) + (point.people == null ? '' : ' · ' + approximateAdults(point.people, state.locale)))
     .join(' · ');
   const copy = shareCopy(state.locale);
-  const description = topicArt ? topicArt.quote : (primary.equivalent == null ? copy.metric : copy.equivalent) + ' · ' + values + ' · ' + state.year + ' · ' + source;
+  const description = topicArt ? topicArt.quote : (primary.equivalent == null ? copy.metric : copy.equivalent) + ' · ' + values + ' · ' + source;
   const url = new URL('/s/' + id, getSiteOrigin()).href;
   const image = new URL('/api/share/' + id + '/og?design=' + artworkRevision, getSiteOrigin()).href;
 
@@ -31,16 +32,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     description,
     alternates: {
       canonical: url,
-      languages: {
-        en: '/s/' + createReportId({ ...state, locale: 'en' }, result.topic),
-        it: '/s/' + createReportId({ ...state, locale: 'it' }, result.topic),
-      },
+      languages: languageLinks(locale => '/s/' + createReportId({ ...state, locale }, result.topic)),
     },
     openGraph: {
       title: title + ' | Disparity',
       description,
       url,
-      locale: state.locale === 'it' ? 'it_IT' : 'en_US',
+      locale: state.locale === 'en' ? 'en_US' : state.locale === 'it' ? 'it_IT' : state.locale,
       type: 'website',
       siteName: 'Disparity',
       images: [{ url: image, width: 1200, height: 630, alt: description }],
@@ -56,6 +54,5 @@ export default async function SharedPage({ params }: PageProps) {
 
   const { report, snapshot, topic } = result;
   const { state } = report;
-  const alternateHref = '/s/' + createReportId({ ...state, locale: state.locale === 'it' ? 'en' : 'it' }, topic);
-  return <Home locale={state.locale} initialState={state} snapshot={snapshot} initialTopic={topic} alternateHref={alternateHref} />;
+  return <Home locale={state.locale} initialState={state} snapshot={snapshot} initialTopic={topic} />;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "@/components/LanguageMessages";
 import ShareButton from '@/components/share/ShareButton';
 import Link from 'next/link';
 import { useEffect, useState, type CSSProperties } from 'react';
@@ -12,7 +13,7 @@ const featured = FORTUNES.people;
 const delay = 9000;
 
 export default function EditorialHero({ locale }: { locale: Locale }) {
-  const it = locale === 'it';
+  const t = useTranslations(locale);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
@@ -48,18 +49,13 @@ export default function EditorialHero({ locale }: { locale: Locale }) {
       <div className={styles.statement} key={'title-' + lead.id}>
         <p className={styles.kicker}>{lead.name}</p>
         <h1 id="statement">
-          {it ? (
-            <><span>Quanto il <strong>{percentile}%</strong></span><span>più povero.</span></>
-          ) : (
-            <><span>As rich as the</span><span>poorest <strong>{percentile}%.</strong></span></>
-          )}
+          <span>{t("As rich as the poorest {percent}.", "Quanto il {percent} più povero.", { percent: percentile + '%' })
+            .split(percentile + '%').flatMap((part, index) => index ? [<strong key={index}>{percentile}%</strong>, part] : [part])}</span>
         </h1>
-        <p className={styles.dek}>{it
-          ? `${lead.name} detiene quanto circa ${fortuneCount(equivalent.count, locale)} di adulti, sommando i patrimoni netti dai più poveri in su.`
-          : `${lead.name}’s fortune matches the combined net wealth of the poorest ${fortuneCount(equivalent.count, locale)} adults on Earth.`}</p>
+        <p className={styles.dek}>{t("{arg1}’s fortune matches the combined net wealth of the poorest {arg2} adults on Earth.", "{arg1} detiene quanto circa {arg2} di adulti, sommando i patrimoni netti dai più poveri in su.", { arg1: lead.name, arg2: fortuneCount(equivalent.count, locale) })}</p>
         <div className={styles.heroActions}>
         <Link className={styles.factLink} href={href} onFocus={() => setPaused(true)}>
-          {it ? 'Verifica e condividi' : 'See the numbers'} <span aria-hidden="true">↗</span>
+          {t("See the numbers", "Verifica e condividi")} <span aria-hidden="true">↗</span>
         </Link>
           <ShareButton target={{ id: href.slice(3), path: href, locale }} compact onOpen={() => setPaused(true)} />
         </div>
@@ -71,17 +67,17 @@ export default function EditorialHero({ locale }: { locale: Locale }) {
         </div>
         <div className={styles.exposureCaption}>
           <div>
-            <a href="#billionaires">{it ? 'Esplora i miliardari' : 'See the billionaires'} <span aria-hidden="true">↓</span></a>
-            <div className={styles.rotation} aria-label={it ? 'Profili in evidenza' : 'Featured profiles'}>
-              <button type="button" onClick={() => step(-1)} aria-label={it ? 'Profilo precedente' : 'Previous profile'}>←</button>
+            <a href="#billionaires">{t("See the billionaires", "Esplora i miliardari")} <span aria-hidden="true">↓</span></a>
+            <div className={styles.rotation} aria-label={t("Featured profiles", "Profili in evidenza")}>
+              <button type="button" onClick={() => step(-1)} aria-label={t("Previous profile", "Profilo precedente")}>←</button>
               {!reducedMotion && (
                 <button type="button" onClick={() => setPaused(current => !current)}
-                  aria-label={paused ? (it ? 'Riprendi rotazione' : 'Resume rotation') : (it ? 'Pausa rotazione' : 'Pause rotation')}>{paused ? '▶' : 'Ⅱ'}</button>
+                  aria-label={paused ? (t("Resume rotation", "Riprendi rotazione")) : (t("Pause rotation", "Pausa rotazione"))}>{paused ? '▶' : 'Ⅱ'}</button>
               )}
-              <button type="button" onClick={() => step(1)} aria-label={it ? 'Profilo successivo' : 'Next profile'}>→</button>
+              <button type="button" onClick={() => step(1)} aria-label={t("Next profile", "Profilo successivo")}>→</button>
             </div>
           </div>
-          <p>{fortuneAmount(lead.billions, locale)} · <a href={FORTUNES.source}>Forbes {fortuneDate(locale)}</a> · <a href="https://wid.world/data/">WID {FORTUNES.distribution.year}</a></p>
+          <p>{fortuneAmount(lead.billions, locale)} · <a href={FORTUNES.source}>Forbes {fortuneDate(locale)}</a> · <a href="https://wid.world/data/">WID</a></p>
         </div>
       </div>
     </section>

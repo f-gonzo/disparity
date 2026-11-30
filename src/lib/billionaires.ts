@@ -1,4 +1,5 @@
-import type { Locale } from './contracts';
+import { formatAdultCount } from './contracts';
+import { formattingLocale, localePrefix, type Locale } from './locales';
 
 export type PortraitCredit = { author: string; license: string; licenseUrl: string; source: string };
 export type CompanyControlRow = { name: string; basis: 'majority' | 'joint' | 'family' | 'affiliates'; votes?: number; date: string; url: string };
@@ -41,15 +42,18 @@ export function directoryCountry(country: string) {
 }
 
 export function directoryCountryName(country: string, locale: Locale) {
-  if (!country) return locale === 'it' ? 'Paese non indicato' : 'Country not listed';
+  if (!country) return locale === 'it' ? 'Paese non indicato' : locale === 'en' ? 'Country not listed' : '—';
   return /^[A-Z]{2}$/.test(country) ? new Intl.DisplayNames(locale, { type: 'region' }).of(country) ?? country : country;
 }
 
 export function directoryProfilePath(id: string, locale: Locale) {
-  return (locale === 'it' ? '/it' : '') + '/billionaires/' + encodeURIComponent(id);
+  return localePrefix(locale) + '/billionaires/' + encodeURIComponent(id);
 }
 
 export function directoryWorth(millions: number, locale: Locale) {
+  if (formattingLocale(locale) !== locale) return 'USD ' + formatAdultCount(millions * 1e6, locale);
+  if (locale !== 'en' && locale !== 'it') return new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD',
+    currencyDisplay: 'narrowSymbol', notation: 'compact', maximumSignificantDigits: 4 }).format(millions * 1e6);
   const value = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(millions / 1000);
   return locale === 'it' ? `$${value} mld` : `$${value}B`;
 }

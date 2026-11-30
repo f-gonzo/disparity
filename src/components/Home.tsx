@@ -1,3 +1,6 @@
+import { translateCopy } from '@/lib/translate';
+import LanguageMessages from '@/components/LanguageMessages';
+import { getTranslator, messages } from '@/lib/translations';
 import Atlas from "@/components/atlas/Atlas";
 import DocumentLocale from "@/components/DocumentLocale";
 import { getLatestSnapshot } from "@/lib/wealth-data";
@@ -31,15 +34,15 @@ const methodCopy = {
   },
 };
 
-export default function Home({ locale, snapshot = getLatestSnapshot(), initialState, alternateHref, initialTopic }: {
-  locale: Locale; snapshot?: WealthSnapshot; initialState?: ReportState; alternateHref?: string; initialTopic?: AtlasTopic;
+export default function Home({ locale, snapshot = getLatestSnapshot(), initialState, initialTopic }: {
+  locale: Locale; snapshot?: WealthSnapshot; initialState?: ReportState; initialTopic?: AtlasTopic;
 }) {
-  const copy = methodCopy[locale];
+  const copy = translateCopy(getTranslator(locale), methodCopy.en, methodCopy.it);
   return (
-    <>
+    <LanguageMessages dictionary={messages(locale)}>
       <DocumentLocale locale={locale} />
       <Atlas snapshot={snapshot} locale={locale} initialState={initialState} fromShare={Boolean(initialState)}
-        profiles={profiles} alternateHref={alternateHref} initialTopic={initialTopic}
+        profiles={profiles} initialTopic={initialTopic}
         methodology={(
           <div className="atlas-method">
             <p>{copy.intro}</p>
@@ -57,6 +60,6 @@ export default function Home({ locale, snapshot = getLatestSnapshot(), initialSt
             </div>
           </div>
         )} />
-    </>
+    </LanguageMessages>
   );
 }

@@ -1,6 +1,8 @@
-import { directoryProfilePath, directoryWorth, type BillionaireRow } from './billionaires';
+import { wealthClaim } from './translate';
+import { getTranslator } from "./translations";
+import { directoryWorth, type BillionaireRow } from './billionaires';
 import { approximateAdults, formatAdultCount, formatShare, richestFraction, territoryName, type Locale, type WealthSnapshot } from './contracts';
-import { archiveEquivalent, fortuneAmount, fortuneDate, fortuneEdition, fortunePath, fortunePercent, wealthEquivalent, type FortuneView } from './fortunes';
+import { archiveEquivalent, fortuneAmount, fortuneDate, fortuneEdition, fortunePercent, wealthEquivalent, type FortuneView } from './fortunes';
 import { mapThresholds } from './geography';
 import { metricLabel, shareCopy, type ShareReport } from './share-model';
 
@@ -30,22 +32,24 @@ export type Artwork = {
   territory?: string;
   series?: ArtworkSeries;
   portrait?: { id: string; credit: string };
+  labels?: Record<string, string>;
 };
 
 export function atlasArtwork(report: ShareReport, snapshot?: WealthSnapshot): Artwork {
   const { state, primary, comparison, source, domain } = report;
   const { locale, year } = state;
-  const it = locale === 'it';
+  const t = getTranslator(locale);
   const copy = shareCopy(locale);
   const group = metricLabel(state);
   const population = primary.equivalent != null;
   const value = population ? primary.equivalent! / 100 : primary.share;
   const number = formatShare(value, locale);
-  const caption = population ? (it ? 'degli adulti più poveri, messi insieme' : 'of the poorest adults, combined') : copy.metric;
+  const [headline, ending] = wealthClaim(t, group.toLocaleLowerCase(locale), '\u0000').split('\u0000');
+  const caption = population ? ending?.trim().replace(/\.$/, '') ?? '' : copy.metric;
   const people = primary.people !== undefined ? approximateAdults(primary.people, locale) : '';
   const overlap = population && value > (state.metric === 'top01' ? .999 : .99);
   const richest = primary.richest === undefined ? undefined : formatAdultCount(primary.richest, locale);
-  const detail = [people, richest && population ? (it ? `top: ≈ ${richest} adulti` : `richest group: ≈ ${richest} adults`) : '', overlap ? (it ? 'Fasce sovrapposte' : 'Groups overlap') : ''].filter(Boolean).join(' · ');
+  const detail = [people, richest && population ? (t("richest group: ≈ {arg1} adults", "top: ≈ {arg1} adulti", { arg1: richest })) : '', overlap ? (t("Groups overlap", "Fasce sovrapposte")) : ''].filter(Boolean).join(' · ');
   const mark = (name: string, estimated: boolean) => estimated ? name + copy.estimateMarker : name;
   const note = primary.estimated || comparison?.estimated ? ' · ' + copy.estimateMarker + ' ' + copy.estimated : '';
   const map = snapshot ? Object.fromEntries(Object.entries(snapshot.territories).flatMap(([code, rows]) => {
@@ -55,20 +59,17 @@ export function atlasArtwork(report: ShareReport, snapshot?: WealthSnapshot): Ar
   })) : { [state.territory]: value * 100 };
   return {
     locale, title: primary.name, territory: state.territory, number, caption, domain, population, fill: value, estimated: primary.estimated,
-    subject: population
-      ? (it ? `Il ${group} ha la stessa ricchezza del` : `The richest ${group.split(' ')[1]} have as much net wealth as`)
-      : group,
+    subject: population ? headline.trim() : group,
     detail,
     counts: population && primary.people != null && primary.richest != null ? { rich: primary.richest, poor: primary.people } : undefined,
     map: { values: map, stops: mapThresholds(state.metric, population),
-      label: population ? (it ? '% degli adulti più poveri' : '% of poorest adults') : (it ? 'Quota di patrimonio netto' : 'Share of net wealth') },
+      label: population ? (t("% of poorest adults", "% degli adulti più poveri")) : (t("Share of net wealth", "Quota di patrimonio netto")) },
     benchmark: population ? { label: group, fraction: richestFraction(state.metric) } : undefined,
-    basis: String(year),
+    basis: '',
     source: `${source} · ${year}${note}`,
     quote: population
-      ? (it ? `${primary.name}, ${year}. Il patrimonio del ${group} equivale a quello del ${number} degli adulti più poveri, messi insieme${people ? ` (${people})` : ''}.`
-        : `${primary.name}, ${year}. The ${group.toLowerCase()} hold as much net wealth as the poorest ${number} of adults combined${people ? ` (${people})` : ''}.`)
-      : `${primary.name}, ${year}. ${group} · ${number} · ${caption}.`,
+      ? [primary.name + '.', wealthClaim(t, group.toLocaleLowerCase(locale), number), people ? '(' + people + ')' : ''].filter(Boolean).join(' ')
+      : `${primary.name} · ${group} · ${number} · ${caption}.`,
     ...(comparison ? { comparison: {
       title: mark(comparison.name, comparison.estimated),
       number: population && comparison.equivalent == null ? '—' : formatShare(population ? comparison.equivalent! / 100 : comparison.share, locale),
@@ -77,20 +78,13 @@ export function atlasArtwork(report: ShareReport, snapshot?: WealthSnapshot): Ar
   };
 }
 
-export function archiveShareId(entry: BillionaireRow, locale: Locale, territory: string) {
-  return `archive-2025.${locale}.${entry.id}.${territory}`;
-}
-
-export function archiveSharePath(id: string, locale: Locale, territory: string) {
-  return directoryProfilePath(id, locale) + (territory === 'WO' ? '' : '?scope=' + territory);
-}
-
 export function archiveArtwork(entry: BillionaireRow, locale: Locale, territory: string, domain: string) {
+  const t = getTranslator(locale);
   const result = archiveEquivalent(entry.millions, territory);
   if (!result) return null;
   const credit = entry.photo ? entry.photo.author + ' · ' + entry.photo.license : undefined;
   return personArtwork(result, locale, territory, domain, entry.name, directoryWorth(entry.millions, locale),
-    'Gapminder 2025 · WID 2024 · CPI-U', locale === 'it' ? '2025 · USD costanti del 2021' : '2025 · constant 2021 USD',
+    'Gapminder 2025 · WID 2024 · CPI-U', t("2025 · constant 2021 USD", "2025 · USD costanti del 2021"),
     entry.portrait && credit ? { id: entry.portrait, credit } : undefined);
 }
 
@@ -106,35 +100,30 @@ export function featuredArtwork(view: FortuneView, domain: string) {
 
 function personArtwork(result: NonNullable<ReturnType<typeof wealthEquivalent>>, locale: Locale, territory: string,
   domain: string, title: string, worth: string, source: string, basis: string, portrait?: Artwork['portrait']): Artwork {
-  const it = locale === 'it';
+  const t = getTranslator(locale);
   const scope = territoryName(territory, locale);
   const number = fortunePercent(result.percentile, locale);
-  const subject = it ? 'Un patrimonio pari a quello del' : 'One fortune matches the net wealth of';
+  const subject = t("One fortune matches the net wealth of", "Un patrimonio pari a quello del");
   const caption = result.exceedsTotal
-    ? (it ? 'degli adulti del territorio, messi insieme' : 'of adults in this territory, combined')
-    : (it ? 'Degli adulti più poveri, messi insieme' : 'Of the poorest adults, combined');
+    ? (t("of adults in this territory, combined", "degli adulti del territorio, messi insieme"))
+    : (t("Of the poorest adults, combined", "Degli adulti più poveri, messi insieme"));
   const people = approximateAdults(result.count, locale);
   const detail = `${people} · ${scope}`;
-  const quote = result.exceedsTotal
-    ? (it ? `${title} ha più ricchezza netta di tutti gli adulti messi insieme (${people}). ${scope} · ${worth}.`
-      : `${title} has more net wealth than all adults combined (${people}). ${scope} · ${worth}.`)
-    : (it ? `${title} ha un patrimonio di ${worth}, quanto il ${number} degli adulti più poveri messi insieme (${people}). ${scope}.`
-      : `${title} is worth ${worth}, as much as the poorest ${number} of adults combined (${people}). ${scope}.`);
+  const claim = result.exceedsTotal
+    ? t("More than the combined net wealth of all adults", "Supera il patrimonio complessivo di tutti gli adulti")
+    : t("As much net wealth as the poorest {percent} of adults combined", "Lo stesso patrimonio netto del {percent} degli adulti più poveri, insieme", { percent: number });
+  const quote = `${title} · ${worth}. ${claim} (${people}) · ${scope}.`;
   return {
     locale, domain, title, territory, number, caption, detail, quote, source, portrait, population: true, fill: result.percentile / 100,
-    subject: result.exceedsTotal ? (it ? 'Più del patrimonio netto del' : 'More than the combined net wealth of') : subject,
+    subject: result.exceedsTotal ? (t("More than the combined net wealth of", "Più del patrimonio netto del")) : subject,
     counts: { rich: 1, poor: result.count },
     map: { values: { [territory]: result.percentile }, stops: [20, 40, 60, 80],
-      label: territory === 'WO' ? (it ? 'Confronto mondiale' : 'Worldwide comparison') : (it ? '% degli adulti più poveri' : '% of poorest adults') },
+      label: territory === 'WO' ? (t("Worldwide comparison", "Confronto mondiale")) : (t("% of poorest adults", "% degli adulti più poveri")) },
     benchmark: {
-      label: it ? '1 persona' : '1 person',
+      label: t("1 person", "1 persona"),
       fraction: result.percentile / (result.count * 100),
       ...(result.exceedsTotal ? { relation: '>' } : {}),
     },
     basis: worth + ' · ' + basis,
   };
-}
-
-export function fortuneShareId(view: FortuneView) {
-  return fortunePath(view).slice(3);
 }

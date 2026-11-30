@@ -1,5 +1,11 @@
+import { formattingLocale, isLocale, type Locale } from './locales.ts';
+import { territoryLabels } from './territory-labels.ts';
+import { adultCopy } from './adult-labels.ts';
+
+export type { Locale } from './locales.ts';
+
 export type TerritoryCode = string;
-export type Locale = 'en' | 'it';
+
 export type Metric = 'top01' | 'top1';
 
 export const TERRITORIES = [
@@ -13,6 +19,11 @@ export type AtlasTopic = typeof ATLAS_TOPICS[number];
 
 export function richestFraction(metric: Metric) {
   return metric === 'top01' ? .001 : .01;
+}
+
+export function metricLabel({ metric, locale }: { metric: Metric; locale: Locale }) {
+  const percent = new Intl.NumberFormat(formattingLocale(locale), { style: 'percent', maximumFractionDigits: 1 }).format(richestFraction(metric));
+  return 'Top ' + percent;
 }
 
 export interface WealthObservation {
@@ -58,23 +69,17 @@ export interface FilingsResponse {
 }
 
 const territorySet = new Set<string>(TERRITORIES);
-const displayNames = {
-  en: new Intl.DisplayNames('en', { type: 'region' }),
-  it: new Intl.DisplayNames('it', { type: 'region' }),
-};
 
 export function isTerritory(code: string): boolean {
   return territorySet.has(code);
 }
 
 export function territoryName(code: TerritoryCode, locale: Locale): string {
-  if (code === 'WO') return locale === 'it' ? 'Mondo' : 'World';
-  if (!isTerritory(code)) return code;
-  return displayNames[locale].of(code) ?? code;
+  return territoryLabels[locale][code] ?? code;
 }
 
 export function formatShare(value: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(formattingLocale(locale), {
     style: 'percent',
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,
@@ -86,12 +91,28 @@ export function equivalentAdults(observation: WealthObservation | undefined, met
   return observation?.adults !== undefined && percentile !== undefined ? observation.adults * percentile / 100 : undefined;
 }
 
-export function formatAdultCount(count: number, locale: Locale) {
-  return new Intl.NumberFormat(locale, { notation: 'compact', maximumSignificantDigits: 3 }).format(count);
+const compactUnits: Partial<Record<Locale, [string, string, string]>> = {
+  ga: ['míle', 'milliún', 'billiún'],
+  is: ['þús.', 'millj.', 'ma.'],
+  lb: ['Dausend', 'Milliounen', 'Milliarden'],
+  mt: ['elf', 'miljun', 'biljun'],
+};
+
+export function formatAdultCount(count: number, locale: Locale, compactDisplay: 'short' | 'long' = 'short') {
+  const units = compactUnits[locale];
+  const maximumSignificantDigits = 3;
+  const numberLocale = formattingLocale(locale);
+  if (units) {
+    const levels = [1e9, 1e6, 1e3];
+    const index = levels.findIndex(level => Math.abs(count) >= level);
+    const formatter = new Intl.NumberFormat(numberLocale, { maximumSignificantDigits });
+    return index < 0 ? formatter.format(count) : formatter.format(count / levels[index]) + ' ' + units[2 - index];
+  }
+  return new Intl.NumberFormat(numberLocale, { notation: 'compact', compactDisplay, maximumSignificantDigits }).format(count);
 }
 
 export function approximateAdults(count: number, locale: Locale) {
-  return (locale === 'it' ? 'circa ' : 'about ') + formatAdultCount(count, locale) + (locale === 'it' ? ' adulti' : ' adults');
+  return adultCopy[locale].replace('{count}', formatAdultCount(count, locale));
 }
 
 export const BRACKETS = ['top01', 'next09', 'next9', 'middle40', 'bottom50'] as const;
@@ -122,15 +143,16 @@ export function splitAtlasId(id: string) {
 }
 
 export function parseReportId(id: string): ReportState | null {
-  const pattern = /^1\.(en|it)\.([a-zA-Z0-9_-]{1,48})\.([A-Z]{2})\.([A-Z]{2}|_)\.(\d{4})\.(top01|top1)$/;
+  const pattern = /^1\.([a-z]{2})\.([a-zA-Z0-9_-]{1,48})\.([A-Z]{2})\.([A-Z]{2}|_)\.(\d{4})\.(top01|top1)$/;
   const parts = pattern.exec(id);
   if (!parts) return null;
   const [, locale, revision, territory, comparison, yearString, metric] = parts;
+  if (!isLocale(locale)) return null;
   const year = Number(yearString);
   if (!isTerritory(territory) || (comparison !== '_' && !isTerritory(comparison))) return null;
   if (year < 1800 || year > 2100 || comparison === territory) return null;
   return {
-    locale: locale as Locale,
+    locale,
     revision,
     territory,
     comparison: comparison === '_' ? null : comparison,

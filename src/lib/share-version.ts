@@ -1,2 +1,2 @@
-export const artworkRevision = '7';
-export const artworkDataRevision = '6';
+export const artworkRevision = '8';
+export const artworkDataRevision = '7';

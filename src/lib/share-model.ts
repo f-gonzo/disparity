@@ -1,3 +1,5 @@
+import { getTranslator } from './translations';
+export { metricLabel } from './contracts';
 import { type Locale, type ReportState } from './contracts';
 
 export interface SharePoint {
@@ -17,30 +19,12 @@ export interface ShareReport {
   domain: string;
 }
 
-export function metricLabel(state: Pick<ReportState, 'metric' | 'locale'>): string {
-  if (state.metric === 'top1') return 'Top 1%';
-  return state.locale === 'it' ? 'Top 0,1%' : 'Top 0.1%';
-}
-
 export function shareCopy(locale: Locale) {
-  if (locale === 'it') {
-    return {
-      kicker: 'ATLANTE DELLA RICCHEZZA',
-      metric: 'Quota di ricchezza personale netta',
-      equivalent: 'Degli adulti più poveri, messi insieme',
-      source: 'Fonte',
-      estimated: 'Stima imputata dalla fonte',
-      estimateMarker: '†',
-      back: 'Esplora l’atlante',
-    };
-  }
+  const t = getTranslator(locale);
   return {
-    kicker: 'THE WEALTH ATLAS',
-    metric: 'Share of net personal wealth',
-    equivalent: 'Of the poorest adults, combined',
-    source: 'Source',
-    estimated: 'Estimate imputed by the source',
+    metric: t("Share of net personal wealth", "Quota di ricchezza personale netta"),
+    equivalent: t("Of the poorest adults, combined", "Degli adulti più poveri, messi insieme"),
+    estimated: t("Estimate imputed by the source", "Stima imputata dalla fonte"),
     estimateMarker: '†',
-    back: 'Explore the atlas',
   };
 }

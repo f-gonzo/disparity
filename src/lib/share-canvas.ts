@@ -10,6 +10,9 @@ export async function artworkCanvas(art: Artwork, width: number, height: number)
   if (!fontsRegistered) {
     const resolve = createRequire(join(process.cwd(), 'package.json')).resolve;
     GlobalFonts.registerFromPath(resolve('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2'), STORY_FONT);
+    for (const [subset, alias] of [['latin-ext', 'Manrope Extended'], ['greek', 'Manrope Greek'], ['cyrillic', 'Manrope Cyrillic']]) {
+      GlobalFonts.registerFromPath(resolve(`@fontsource-variable/manrope/files/manrope-${subset}-wght-normal.woff2`), alias);
+    }
     GlobalFonts.registerFromPath(join(process.cwd(), 'public/fonts/barlow-condensed-800.ttf'), DISPLAY_FONT);
     fontsRegistered = true;
   }

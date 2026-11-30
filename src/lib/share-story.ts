@@ -1,3 +1,5 @@
+import { formattingLocale } from './locales';
+import { translator, type Translate } from './translate';
 import { formatAdultCount, formatShare } from './contracts';
 import { PALETTE } from './geography';
 import { wordmark } from './brand';
@@ -169,9 +171,9 @@ function drawPaper(context: Context, width: number, height: number, x: number, r
 }
 
 function drawVisual(context: Context, panel: GraphicFrame, art: Artwork, template: Template, time: number, wide: boolean, sweep: number) {
+  const t = translator(art.labels ?? {}, art.locale === "it");
   const padding = wide ? 15 : 25;
   const size = wide ? 16 : 24;
-  const it = art.locale === 'it';
   const { x, y, width, height } = panel;
   const comparisonHeight = art.comparison ? (wide ? 39 : 56) : 0;
   const graphic = {
@@ -208,29 +210,29 @@ function drawVisual(context: Context, panel: GraphicFrame, art: Artwork, templat
     const showPoor = smoothProgress(time, 3.95, 5.35);
     const value = (count: number) => (count === 1 ? '' : '≈ ') + formatAdultCount(count, art.locale);
     entering(context, showRich, () => {
-      write(context, rich === 1 ? (it ? 'Un miliardario' : 'One billionaire') : (art.benchmark?.label ?? (it ? 'Adulti più ricchi' : 'Richest adults')),
+      write(context, rich === 1 ? (t("One billionaire", "Un miliardario")) : (art.benchmark?.label ?? (t("Richest adults", "Adulti più ricchi"))),
         graphic.x, labelY, labelSize, palette.accent, graphic.width * .48);
       write(context, value(rich), graphic.x, labelY + figureSize * .85, figureSize, palette.accent, graphic.width * .48, 'display');
     });
     entering(context, showPoor, () => {
       context.textAlign = 'right';
-      write(context, it ? 'Adulti più poveri' : 'Poorest adults', graphic.x + graphic.width, labelY, labelSize, palette.ink, graphic.width * .48);
+      write(context, t("Poorest adults", "Adulti più poveri"), graphic.x + graphic.width, labelY, labelSize, palette.ink, graphic.width * .48);
       write(context, value(poor), graphic.x + graphic.width, labelY + figureSize * .85, figureSize, palette.ink, graphic.width * .48, 'display');
       context.textAlign = 'left';
     });
     const crowd = { ...graphic, y: graphic.y + labelsHeight, height: Math.max(1, graphic.height - labelsHeight) };
     drawCrowds(context, crowd, art.counts, palette, time);
     if (rich > 0 && poor > 0) entering(context, showPoor, () => {
-      const multiple = new Intl.NumberFormat(art.locale, { maximumSignificantDigits: 3 }).format(poor / rich);
-      write(context, it ? '≈ ' + multiple + ' volte il numero di persone' : '≈ ' + multiple + '× as many people',
+      const multiple = new Intl.NumberFormat(formattingLocale(art.locale), { maximumSignificantDigits: 3 }).format(poor / rich);
+      write(context, t("≈ {ratio}× as many people", "≈ {ratio} volte il numero di persone", { ratio: multiple }),
         graphic.x, axis, size, palette.muted, graphic.width);
     });
   } else if (art.series) {
-    drawTopic(context, graphic, art.series, art.locale, sweep, wide);
+    drawTopic(context, graphic, art.series, art.locale, t, sweep, wide);
   } else {
     drawPopulationGrid(context, graphic, art.fill, palette, sweep);
-    const start = art.population ? (it ? 'PIÙ POVERI' : 'POOREST') : art.fill < 0 ? '−100%' : '0%';
-    const end = art.population ? (it ? 'PIÙ RICCHI' : 'RICHEST') : art.fill < 0 ? '0%' : '100%';
+    const start = art.population ? (t("Poorest adults", "Adulti più poveri").toLocaleUpperCase(art.locale)) : art.fill < 0 ? '−100%' : '0%';
+    const end = art.population ? (t("Richest adults", "Adulti più ricchi").toLocaleUpperCase(art.locale)) : art.fill < 0 ? '0%' : '100%';
     write(context, start, graphic.x, axis, size, palette.muted, graphic.width / 2);
     context.textAlign = 'right';
     write(context, end, graphic.x + graphic.width, axis, size, palette.muted, graphic.width / 2);
@@ -249,15 +251,15 @@ function drawVisual(context: Context, panel: GraphicFrame, art: Artwork, templat
 }
 
 function prepareFooter(context: Context, art: Artwork, width: number, size: number, hasPortrait: boolean) {
+  const t = translator(art.labels ?? {}, art.locale === "it");
   const [source, estimate] = art.source.split(' · † ');
-  const it = art.locale === 'it';
   const leftWidth = width * .59;
   const credits = [
     fitCopy(context, source, size, 'body', leftWidth, 2),
     fitCopy(context, estimate ? '† ' + estimate : '', size - 2, 'body', leftWidth, 2),
-    fitCopy(context, art.portrait && hasPortrait ? (it ? 'Foto ' : 'Photo ') + art.portrait.credit : '', size - 2, 'body', leftWidth, 3),
+    fitCopy(context, art.portrait && hasPortrait ? t("Photo {credit}", "Foto {credit}", { credit: art.portrait.credit }) : '', size - 2, 'body', leftWidth, 3),
   ].filter(copy => copy.height);
-  const action = it ? 'Condividi Disparity ↗' : 'Share Disparity ↗';
+  const action = t("Share Disparity ↗", "Condividi Disparity ↗");
   const padding = size < 20 ? 12 : 16;
   const actionWidth = width * .38 - padding * 2;
   const height = padding * 2 + Math.max(size * 2.54, credits.reduce((total, copy) => total + copy.height + 5, 0) - 5);
@@ -311,11 +313,10 @@ function entering<T>(context: Context, progress: number, draw: () => T): T {
   return value;
 }
 
-function drawTopic(context: Context, frame: GraphicFrame, series: ArtworkSeries, locale: Artwork['locale'], progress: number, wide: boolean) {
+function drawTopic(context: Context, frame: GraphicFrame, series: ArtworkSeries, locale: Artwork['locale'], t: Translate, progress: number, wide: boolean) {
   const { x, y, width, height } = frame;
-  const it = locale === 'it';
   if (series.kind === 'notes' || (series.kind === 'bars' && !series.rows.length)) {
-    const notes = series.kind === 'notes' ? series.lines : [it ? 'Nessun dato disponibile.' : 'No data available.'];
+    const notes = series.kind === 'notes' ? series.lines : [t("No data available.", "Nessun dato disponibile.")];
     const step = height / Math.max(1, notes.length);
     notes.forEach((text, index) => {
       const top = y + step * index;
@@ -418,12 +419,9 @@ function portrait(context: Context, picture: ArtworkPicture, x: number, y: numbe
 }
 
 function setFont(context: Context, size: number, family: Typography) {
-  const parts = {
-    display: ['800', '"' + DISPLAY_FONT + '", "Arial Narrow", sans-serif'],
-    body: ['700', '"' + STORY_FONT + '", Arial, sans-serif'],
-  } as const;
-  const [weight, stack] = parts[family];
-  context.font = weight + ' ' + size + 'px ' + stack;
+  const body = '"' + STORY_FONT + '", "Manrope Extended", "Manrope Greek", "Manrope Cyrillic", Arial, sans-serif';
+  const stack = family === 'display' ? '"' + DISPLAY_FONT + '", "Arial Narrow", ' + body : body;
+  context.font = (family === 'display' ? '800 ' : '700 ') + size + 'px ' + stack;
 }
 
 function fitCopy(context: Context, value: string, size: number, family: Typography, maxWidth: number, maxLines: number): Copy {

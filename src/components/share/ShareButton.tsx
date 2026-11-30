@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { createReportId, type AtlasTopic, type Locale, type ReportState } from '@/lib/contracts';
+import { useTranslations } from '@/components/LanguageMessages';
+import { translateCopy } from '@/lib/translate';
 import { artworkDataRevision } from '@/lib/share-version';
 import type { Artwork } from '@/lib/share-artwork';
 import { ARTWORK_FORMATS, ARTWORK_STYLES, drawArtwork, VIDEO_SECONDS, type ArtworkFormat, type ArtworkPicture, type ArtworkStyle } from '@/lib/share-story';
@@ -18,7 +20,7 @@ export default function ShareButton(props: ShareProps) {
   const [selected, setSelected] = useState<Target | null>(null);
   const id = 'state' in props ? createReportId(props.state, props.topic) : props.target.id;
   const target = 'state' in props ? { id, path: '/s/' + id, locale: props.state.locale } : props.target;
-  const copy = labels[target.locale];
+  const copy = translateCopy(useTranslations(target.locale), labels.en, labels.it);
 
   return (
     <>
@@ -40,7 +42,8 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const assetUrls = useRef(new Set<string>());
   const titleId = useId();
   const { id, path, locale } = target;
-  const copy = labels[locale];
+  const t = useTranslations(locale);
+  const copy = translateCopy(t, labels.en, labels.it);
   const link = new URL(path, window.location.origin).href;
   const [ready, setReady] = useState<{ art: Artwork; picture?: ArtworkPicture } | null>(null);
   const [kind, setKind] = useState<ExportKind>('story');
@@ -169,7 +172,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   }
 
   const status = busy ? copy.encoding + (progress === null ? '' : ' ' + Math.floor(progress * 100) + '%') : message;
-  const callToAction = locale === 'it' ? 'Condividi Disparity' : 'Share Disparity';
+  const callToAction = t("Share Disparity", "Condividi Disparity");
   const quote = ready ? ready.art.quote + '\n' + ready.art.source + '\n' + callToAction + ' · ' + link : '';
 
   function dismiss() {
@@ -211,7 +214,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
                   setReplay(0);
                   setMessage('');
                 }}>
-                  <strong>{copy[option]}</strong><small>{ratios[option]}</small>
+                  <strong>{copy[option]}</strong><small>{option === 'motion' ? t('9:16 · 15s', '9:16 · 15 s') : ratios[option]}</small>
                 </button>
               ))}
             </div>
@@ -278,4 +281,4 @@ const labels = {
     exportFailed: 'Export non riuscito. Riprova.', shareFile: 'Condividi file', fileShareFailed: 'Impossibile condividere il file. Puoi scaricarlo.',
     replay: 'Riproduci anteprima',
   },
-} satisfies Record<Locale, Record<string, string>>;
+} satisfies Record<'en' | 'it', Record<string, string>>;
