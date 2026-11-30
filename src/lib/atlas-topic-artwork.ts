@@ -34,7 +34,7 @@ export function atlasTopicArtwork(report: ShareReport, snapshot: WealthSnapshot,
         label: territoryName(code, locale) + (estimated ? ' †' : ''), value,
         amount: formatShare(value, locale), note: population && people !== undefined ? approximateAdults(people, locale) : undefined,
       }));
-      return { ...base, map: atlasArtwork(report, snapshot).map, title, subject, detail: it ? `${ranked.length} paesi con dati` : `${ranked.length} countries with data`,
+      return { ...base, territory: 'WO', map: atlasArtwork(report, snapshot).map, title, subject, detail: it ? `${ranked.length} paesi con dati` : `${ranked.length} countries with data`,
         source: base.source + (ranked.slice(0, 4).some(item => item.estimated) ? (it ? ' · † Stima imputata dalla fonte' : ' · † Estimate imputed by the source') : ''),
         quote: [title, String(year), subject, ...rows.map(item => item.label + ' ' + item.amount)].join(' · '),
         series: { kind: 'bars', rows } };
@@ -72,6 +72,7 @@ export function atlasTopicArtwork(report: ShareReport, snapshot: WealthSnapshot,
         return observation.year <= year && value != null && Number.isFinite(value) ? [{ year: observation.year, value }] : [];
       });
       const first = points[0]?.year ?? year;
+      const basis = first === year ? String(year) : `${first}–${year}`;
       const title = it ? 'La disparità nel tempo' : 'Inequality over time';
       const subject = comparison
         ? (it ? 'Gli adulti più poveri con lo stesso patrimonio' : 'Poorest adults with matching net wealth')
@@ -79,7 +80,7 @@ export function atlasTopicArtwork(report: ShareReport, snapshot: WealthSnapshot,
       const number = formatShare(comparison ? primary.equivalent! / 100 : primary.share, locale);
       return { ...base, map: atlasArtwork(report, snapshot).map, title, subject, number, caption: `${scope} · ${group}`,
         detail: primary.people == null ? '' : approximateAdults(primary.people, locale),
-        basis: `${first}–${year}`, quote: `${title} · ${scope} · ${first}–${year} · ${group} · ${number} (${year})`,
+        basis, quote: `${title} · ${scope} · ${basis} · ${group} · ${number} (${year})`,
         series: { kind: 'timeline', points } };
     }
     case 'methodology': {

@@ -1,3 +1,4 @@
+import { artworkRevision } from './share-version';
 import type { Artwork } from './share-artwork';
 import {
   ARTWORK_FORMATS, DISPLAY_FONT, drawArtwork, STORY_FONT, VIDEO_WIDTH, VIDEO_HEIGHT,
@@ -46,7 +47,7 @@ export async function makeVideo(
 
   signal.throwIfAborted();
   onProgress(null);
-  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=6&style=' + style, { signal });
+  const response = await fetch('/api/share/' + encodeURIComponent(id) + '/video?design=' + artworkRevision + '&style=' + style, { signal });
   if (!response.ok || !response.headers.get('content-type')?.startsWith('video/mp4')) {
     throw new Error('Video export is unavailable.');
   }

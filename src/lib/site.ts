@@ -23,7 +23,7 @@ export function aboutPath(locale: Locale): string {
   return locale === 'it' ? '/it/about' : '/about';
 }
 
-export function homeMetadata(locale: Locale, atlas = true): Metadata {
+export function homeMetadata(locale: Locale, atlas = true, image?: { url: string; width: number; height: number; alt: string }): Metadata {
   const it = locale === 'it';
   const route = atlas ? atlasPath : billionairesPath;
   const title = atlas
@@ -40,7 +40,7 @@ export function homeMetadata(locale: Locale, atlas = true): Metadata {
     title,
     description,
     alternates: { canonical: path, languages: { en: route('en'), it: route('it'), 'x-default': route('en') } },
-    openGraph: { title, description, url: path, locale: it ? 'it_IT' : 'en_US', type: 'website', siteName: 'Disparity' },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url: path, locale: it ? 'it_IT' : 'en_US', type: 'website', siteName: 'Disparity', images: image ? [image] : undefined },
+    twitter: { card: 'summary_large_image', title, description, images: image ? [image] : undefined },
   };
 }

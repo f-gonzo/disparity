@@ -1,4 +1,5 @@
 import { feature } from 'topojson-client';
+import microstates from '../../data/geography/share-microstates-50m.json';
 import countries from 'world-atlas/countries-110m.json';
 import { NO_DATA, PALETTE, territoryAnchors, territoryCodesByNumericId } from './geography';
 import type { Artwork } from './share-artwork';
@@ -19,6 +20,13 @@ const world = (shape.type === 'FeatureCollection' ? shape.features : [shape]).fl
   return [{ code, rings: polygons.flat() }];
 });
 
+// Natural Earth 1:50m keeps the small territories legible in close-up.
+for (const [code, rings] of Object.entries(microstates)) {
+  const existing = world.find(item => item.code === code);
+  if (existing) existing.rings = rings;
+  else world.push({ code, rings });
+}
+
 function color(value: number | undefined, stops: number[]) {
   if (value == null) return NO_DATA;
   const index = stops.findIndex(stop => value < stop);
@@ -30,7 +38,7 @@ type FocusFrame = [longitude: number, latitude: number, width: number, height: n
 const focusFrames: Record<string, FocusFrame> = {
   AU: [134, -27, 53, 41], CA: [-99, 61, 107, 49], US: [-97, 38, 67, 35], NZ: [172, -42, 17, 16],
   GB: [-3, 55, 17, 15], PT: [-8, 39.5, 8, 8], FR: [2.4, 46.7, 16, 12], NO: [14, 66, 29, 17],
-  CY: [33, 35, 5, 3], LU: [6.13, 49.7, 2.2, 1.8], MT: [14.5, 35.9, 1.8, 1.3],
+  CY: [33, 35, 5, 3], LU: [6.13, 49.7, 2.2, 1.8], MT: [14.35, 35.93, .61, .45],
 };
 
 function bounds(code: string | undefined, rings: Ring[]): FocusFrame {

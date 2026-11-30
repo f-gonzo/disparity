@@ -1,3 +1,4 @@
+import { artworkRevision } from '@/lib/share-version';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Home from '@/components/Home';
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const copy = shareCopy(state.locale);
   const description = topicArt ? topicArt.quote : (primary.equivalent == null ? copy.metric : copy.equivalent) + ' · ' + values + ' · ' + state.year + ' · ' + source;
   const url = new URL('/s/' + id, getSiteOrigin()).href;
-  const image = new URL('/api/share/' + id + '/og?design=6', getSiteOrigin()).href;
+  const image = new URL('/api/share/' + id + '/og?design=' + artworkRevision, getSiteOrigin()).href;
 
   return {
     title,

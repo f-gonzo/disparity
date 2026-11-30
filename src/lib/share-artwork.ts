@@ -111,7 +111,7 @@ function personArtwork(result: NonNullable<ReturnType<typeof wealthEquivalent>>,
   const number = fortunePercent(result.percentile, locale);
   const subject = it ? 'Un patrimonio pari a quello del' : 'One fortune matches the net wealth of';
   const caption = result.exceedsTotal
-    ? (it ? 'Supera il patrimonio di tutti gli adulti' : 'More wealth than all adults combined')
+    ? (it ? 'degli adulti del territorio, messi insieme' : 'of adults in this territory, combined')
     : (it ? 'Degli adulti più poveri, messi insieme' : 'Of the poorest adults, combined');
   const people = approximateAdults(result.count, locale);
   const detail = `${people} · ${scope}`;

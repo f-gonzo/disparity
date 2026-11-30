@@ -1,3 +1,4 @@
+import { artworkRevision } from '@/lib/share-version';
 import type { Metadata } from 'next';
 import ShareButton from '@/components/share/ShareButton';
 import Link from 'next/link';
@@ -38,7 +39,7 @@ export function aboutMetadata(locale: Locale): Metadata {
   return {
     title: copy[locale].label + ' | Disparity',
     description: copy[locale].title,
-    openGraph: { images: [{ url: '/api/share/section.' + locale + '.about/og?design=6', width: 1200, height: 630 }] },
+    openGraph: { images: [{ url: '/api/share/section.' + locale + '.about/og?design=' + artworkRevision, width: 1200, height: 630 }] },
     alternates: { canonical: aboutPath(locale), languages: { en: aboutPath('en'), it: aboutPath('it') } },
   };
 }

@@ -19,7 +19,7 @@ The current snapshot includes 2,120 annual observations for the world and 35 cou
 
 Source attribution applies to the published figures and social exports. The repository's MIT license covers its original code. WID source materials retain their respective terms, and the [World Inequality Report 2026](https://wir2026.wid.world/methodology/) identifies its report content as CC BY-NC-SA 4.0. Disparity republishes a small subset of the WID numerical series for non-commercial use.
 
-The map uses [Natural Earth 1:50m country boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/) via [world-atlas](https://github.com/topojson/world-atlas). The header GitHub mark is from [Primer Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg).
+The map uses [Natural Earth 1:50m country boundaries](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/) via [world-atlas](https://github.com/topojson/world-atlas). Share artwork uses the 1:110m boundaries from the same package, with 1:50m shapes for Cyprus, Luxembourg and Malta. The header GitHub mark is from [Primer Octicons](https://github.com/primer/octicons/blob/main/icons/mark-github-16.svg).
 
 ## U.S. securities filings
 

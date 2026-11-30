@@ -1,10 +1,10 @@
-import { formatAdultCount } from './contracts';
+import { formatAdultCount, formatShare } from './contracts';
 import { PALETTE } from './geography';
 import { wordmark } from './brand';
 import { drawShareMap } from './share-map';
 import type { Artwork, ArtworkSeries } from './share-artwork';
-import { drawCrowds, drawPopulationGrid, type GraphicColors, type GraphicFrame } from './share-graphics';
-import { shareMotion, shareTypography, smoothProgress } from './share-motion';
+import { drawCrowds, drawPopulationGrid, type GraphicFrame } from './share-graphics';
+import { shareMotion, smoothProgress } from './share-motion';
 
 export const ARTWORK_FORMATS = {
   story: { width: 1080, height: 1920 },
@@ -32,217 +32,258 @@ export function readArtworkStyle(value: string | null): ArtworkStyle | undefined
 
 type Context = Parameters<typeof drawPopulationGrid>[0] & Pick<CanvasRenderingContext2D,
   'fillText' | 'font' | 'measureText' | 'restore' | 'save' | 'setTransform' | 'textAlign' | 'textBaseline' |
-  'drawImage' | 'closePath' | 'rect' | 'clip' | 'globalAlpha' | 'translate'>;
+  'drawImage' | 'createLinearGradient' | 'closePath' | 'rect' | 'clip' | 'globalAlpha' | 'translate'>;
 export type ArtworkPicture = { image: CanvasImageSource; width: number; height: number };
 type Typography = 'display' | 'body';
 type Composition = ArtworkFormat | 'motion';
-type Palette = GraphicColors & { paper: string; rule: string; wash: string };
+type Template = ArtworkStyle | 'series';
+type Copy = { lines: string[]; size: number; family: Typography; line: number; ascent: number; height: number };
 
-const palette: Palette = {
+const palette = {
   paper: '#17191c', ink: '#f1e3d6', accent: '#ff6946', muted: '#d0b7a9',
-  track: '#514044', rule: '#8b6257', wash: '#252025',
+  track: '#514044', rule: '#71534d', wash: '#252025',
 };
 
-const layout = {
-  story: { x: 92, mast: 250, titleTop: 300, leadTop: 502, result: 867, resultSize: 328, chartTop: 1082, chartHeight: 344, footer: 1547 },
-  poster: { x: 72, mast: 103, titleTop: 151, leadTop: 322, result: 626, resultSize: 267, chartTop: 813, chartHeight: 261, footer: 1183 },
-  wide: { x: 59, mast: 70, titleTop: 114, leadTop: 204, result: 394, resultSize: 176, chartTop: 171, chartHeight: 269, footer: 539 },
-  // Critical content stays within the shared vertical overlay safe area of the exported frame.
-  motion: { x: 95, mast: 316, titleTop: 347, leadTop: 465, result: 687, resultSize: 183, chartTop: 820, chartHeight: 345, footer: 1246 },
+const layouts = {
+  story:  { x: 78, right: 78, top: 142, bottom: 144, title: 112, number: 272, portrait: 152, body: 38, gap: 24 },
+  poster: { x: 64, right: 64, top: 69, bottom: 57, title: 94, number: 214, portrait: 126, body: 34, gap: 19 },
+  wide:   { x: 56, right: 56, top: 43, bottom: 38, title: 72, number: 139, portrait: 85, body: 26, gap: 13 },
+  motion: { x: 82, right: 107, top: 157, bottom: 269, title: 105, number: 240, portrait: 142, body: 37, gap: 22 },
 } as const;
 
 export function drawArtwork(context: Context, width: number, height: number, art: Artwork,
   format: ArtworkFormat, picture?: ArtworkPicture, time = VIDEO_SECONDS, style: ArtworkStyle = 'field', motion = false) {
   const frame = ARTWORK_FORMATS[format];
   const composition: Composition = motion ? 'motion' : format;
-  const settings = layout[composition];
-  const progress = shareMotion(time);
-  const sequence = shareTypography(time);
+  const settings = layouts[composition];
+  const { x, right, top, bottom, body, gap } = settings;
   const wide = composition === 'wide';
-  const tight = wide || motion;
-  const inner = frame.width - settings.x * 2;
-  const claimWidth = wide ? 594 : inner;
-  const template = style === 'map' && art.map ? 'map' : style === 'crowd' && art.counts ? 'crowd' : 'field';
-  const hasPortrait = Boolean(picture);
-  const portraitSize = wide ? 67 : motion ? 87 : 120;
-  const titleWidth = claimWidth - (hasPortrait ? portraitSize + 20 : 0);
-  const mainSize = settings.resultSize;
-  const resultReveal = motion && template !== 'field' ? smoothProgress(time, 6.7, 7.8) : progress.result;
-  const detailReveal = motion && template !== 'field' ? smoothProgress(time, 7.45, 8.65) : sequence.counts;
+  const inner = frame.width - x - right;
+  const claimWidth = wide ? 540 : inner;
+  const compact = wide || composition === 'poster';
+  const template: Template = style === 'map' && art.map ? 'map' : style === 'crowd' && art.counts ? 'crowd' : art.series ? 'series' : 'field';
+  const sequence = shareMotion(time);
 
   context.save();
   context.setTransform(width / frame.width, 0, 0, height / frame.height, 0, 0);
   context.textAlign = 'left';
   context.textBaseline = 'alphabetic';
 
-  rect(context, 0, 0, frame.width, frame.height, palette.paper);
-  rect(context, 0, frame.height * .68, frame.width, frame.height * .32, palette.wash);
-  rect(context, 0, settings.mast - 24, tight ? 5 : 8, frame.height * .45, palette.accent);
-  drawWordmark(context, settings.x, settings.mast, tight ? 44 : 62, palette, motion ? sequence : undefined);
+  drawPaper(context, frame.width, frame.height, x, right);
+  const logoSize = wide ? 42 : compact ? 48 : 57;
+  const mast = top + logoSize * .74;
+  drawWordmark(context, x, mast, logoSize, motion ? sequence : undefined);
   context.textAlign = 'right';
-  write(context, art.basis, frame.width - settings.x, settings.mast - (tight ? 5 : 4), tight ? 20 : 27, palette.ink, inner * .63);
+  write(context, art.basis, frame.width - right, mast - 3, wide ? 17 : 22, palette.muted, inner * .62);
   context.textAlign = 'left';
-  line(context, settings.x, settings.mast + (tight ? 12 : 17), inner, palette.rule);
+  const mastRule = mast + (wide ? 13 : 18);
+  line(context, x, mastRule, inner, palette.rule);
 
-  const titleSize = wide ? 69 : motion ? 69 : composition === 'story' ? 106 : 87;
-  const title = art.title.toLocaleUpperCase(art.locale);
-  const titleLastLine = entering(context, motion ? sequence.title : 1, () =>
-    paragraph(context, title, settings.x, settings.titleTop, titleSize, palette.ink, titleWidth, wide ? 1 : 2, 'display', art.estimated));
-  if (picture) {
-    const portraitX = settings.x + claimWidth - portraitSize;
-    const portraitY = settings.titleTop + (wide ? 8 : 2);
-    entering(context, motion ? sequence.subject : 1, () => portrait(context, picture, portraitX, portraitY, portraitSize, palette));
+  const footer = prepareFooter(context, art, inner, wide ? 17 : 23, Boolean(picture));
+  const footerY = frame.height - bottom - footer.height;
+  const bodyY = mastRule + (wide ? 20 : 36);
+  const claimAvailable = picture ? claimWidth - settings.portrait - (wide ? 15 : 22) : claimWidth;
+  const title = fitCopy(context, art.title.toLocaleUpperCase(art.locale), settings.title, 'display', claimAvailable - (art.estimated ? 20 : 0), 2);
+  const lead = fitCopy(context, art.subject, body, 'body', claimWidth, 2);
+  const caption = fitCopy(context, art.caption, wide ? 25 : body, 'body', claimWidth, 2);
+  const detail = fitCopy(context, art.detail, wide ? 19 : body - 7, 'body', claimWidth, 2);
+  const detailHeight = (caption.height ? caption.height + (wide ? 7 : 11) : 0) + detail.height;
+  const titleHeight = Math.max(title.height, picture ? settings.portrait : 0);
+  const textHeight = titleHeight + gap + lead.height + 14 + detailHeight;
+  const titleY = wide && !art.number ? bodyY + Math.max(0, (footerY - 20 - bodyY - textHeight) * .38) : bodyY;
+  const leadY = titleY + titleHeight + gap;
+  const leadEnd = leadY + lead.height;
+  entering(context, motion ? sequence.title : 1, () => {
+    printCopy(context, title, x, titleY, palette.ink);
+    if (art.estimated) {
+      setFont(context, title.size, 'display');
+      const markerX = context.measureText(title.lines.at(-1) ?? '').width + 5;
+      const markerY = titleY + (title.lines.length - 1) * title.line + title.ascent * .55;
+      write(context, '†', x + markerX, markerY, Math.min(29, title.size * .35), palette.muted, 16);
+    }
+  });
+  if (picture) entering(context, motion ? sequence.subject : 1, () => {
+    portrait(context, picture, x + claimWidth - settings.portrait, titleY, settings.portrait);
+  });
+  entering(context, motion ? sequence.subject : 1, () => printCopy(context, lead, x, leadY, palette.ink));
+
+  let metricSize: number = settings.number;
+  let metricY = leadEnd + (wide ? 14 : gap + 6);
+  let number = fitCopy(context, art.number, metricSize, 'display', claimWidth, 1);
+  if (wide && art.number) {
+    const available = footerY - metricY - detailHeight - 37;
+    if (number.height > available) {
+      metricSize = Math.max(74, Math.floor(metricSize * available / number.height));
+      number = fitCopy(context, art.number, metricSize, 'display', claimWidth, 1);
+    }
   }
-  const lead = Math.max(settings.leadTop, titleLastLine + (tight ? 13 : 19));
-  const leadEnd = entering(context, motion ? sequence.subject : 1, () =>
-    paragraph(context, art.subject, settings.x, lead, wide ? 25 : motion ? 32 : 40, palette.ink, claimWidth, 2, 'body'));
 
-  // The value is constant through the reveal. A wipe brings the final type to full contrast.
-  context.save();
-  if (motion) context.globalAlpha = .2 * resultReveal;
-  const numberMetrics = write(context, art.number, settings.x, settings.result, mainSize, palette.accent, claimWidth, 'display');
-  const descent = Math.max(0, numberMetrics.actualBoundingBoxDescent);
-  context.restore();
-  if (motion) {
-    context.save();
-    context.beginPath();
-    context.rect(settings.x, settings.result - mainSize, claimWidth * resultReveal, mainSize + descent + 3);
-    context.clip();
-    write(context, art.number, settings.x, settings.result, mainSize, palette.accent, claimWidth, 'display');
-    context.restore();
+  const isAnimatedClaim = motion && Boolean(art.number);
+  const collapse = isAnimatedClaim ? sequence.collapse : 1;
+  const figureReveal = isAnimatedClaim ? sequence.amount : 1;
+  const captionReveal = isAnimatedClaim ? sequence.caption : motion ? sequence.subject : 1;
+  if (number.height) {
+    if (isAnimatedClaim) {
+      context.save();
+      context.beginPath();
+      context.rect(x, metricY, claimWidth * figureReveal, number.height + 2);
+      context.clip();
+    }
+    printCopy(context, number, x, metricY, palette.accent);
+    if (isAnimatedClaim) context.restore();
+    metricY += number.height + (wide ? 8 : gap * .57);
   }
-
-  const captionSize = tight ? 25 : 39;
-  const captionGap = wide ? 46 : motion ? 44 : 64;
-  const captionBaseline = art.number ? settings.result + Math.max(captionGap, descent + captionSize * .82 + (tight ? 8 : 12))
-    : leadEnd + (tight ? 52 : 73);
-  const detailBaseline = art.number ? Math.max(settings.result + (wide ? 88 : motion ? 92 : 124), captionBaseline + (tight ? 33 : 49))
-    : captionBaseline + (art.caption ? (tight ? 36 : 49) : 0);
-  entering(context, motion ? detailReveal : 1, () => {
-    write(context, art.caption, settings.x, captionBaseline, captionSize, palette.ink, claimWidth);
-    if (art.detail) write(context, art.detail, settings.x, detailBaseline, tight ? 24 : 36, palette.ink, claimWidth);
+  const captionY = metricY;
+  const detailY = captionY + (caption.height ? caption.height + (wide ? 7 : 11) : 0);
+  entering(context, captionReveal, () => {
+    printCopy(context, caption, x, captionY, art.number ? palette.ink : palette.accent);
+    printCopy(context, detail, x, detailY, palette.muted);
   });
 
-  const chartTop = !art.number && !wide ? Math.max(detailBaseline + 65, settings.chartTop - 130) : settings.chartTop;
-  const graphic = wide
-    ? { x: 724, y: settings.chartTop, width: frame.width - settings.x - 724, height: settings.chartHeight }
-    : { x: settings.x, y: chartTop, width: inner, height: settings.chartHeight + settings.chartTop - chartTop };
-  const slide = motion && template !== 'field' ? 1 - smoothProgress(time, 5.4, 7.4) : 0;
-  const feature = { ...graphic, y: graphic.y - 270 * slide, height: graphic.height + 270 * slide };
-  if (template === 'map') writeMap(context, feature, art, time, tight);
-  else if (template === 'crowd') writeCrowds(context, feature, art, time, tight);
-  else if (art.series) drawTopic(context, graphic, art.series, palette, progress.sweep, tight);
-  else writeGrid(context, graphic, art, progress.sweep, tight);
-  writeFooter(context, frame.width, settings.x, settings.footer, palette, art, hasPortrait, motion ? sequence.action : 1, motion, tight);
+  const chartStart = wide ? bodyY : Math.max(leadEnd, detailY + detail.height) + (compact ? 31 : 47);
+  const introStart = leadEnd + (compact ? 24 : 36);
+  const chartY = introStart + (chartStart - introStart) * collapse;
+  const visualX = wide ? x + claimWidth + 46 : x;
+  const chartBottom = footerY - (wide ? 20 : 30);
+  const panel = {
+    x: visualX, y: wide ? bodyY : chartY, width: frame.width - right - visualX,
+    height: Math.max(1, chartBottom - (wide ? bodyY : chartY)),
+  };
+  const sweep = template === 'series' ? sequence.topic : sequence.sweep;
+  drawVisual(context, panel, art, template, time, wide, sweep);
+  drawFooter(context, frame.width, x, right, footerY, footer, motion ? sequence.action : 1);
   context.restore();
 }
 
-function writeGrid(context: Context, graphic: GraphicFrame, art: Artwork, sweep: number, tight: boolean) {
-  const { x, y, width, height } = graphic;
-  const size = tight ? 18 : 24;
-  const axis = y + height + (tight ? 20 : 31);
-  const it = art.locale === 'it';
-  line(context, x, y - 8, width, palette.rule);
-  drawPopulationGrid(context, graphic, art.fill, palette, sweep);
-  const start = art.population ? (it ? 'PIÙ POVERI' : 'POOREST') : art.fill < 0 ? '−100%' : '0%';
-  const end = art.population ? (it ? 'PIÙ RICCHI' : 'RICHEST') : art.fill < 0 ? '0%' : '100%';
-  write(context, start, x, axis, size, palette.muted, width / 2);
-  context.textAlign = 'right';
-  write(context, end, x + width, axis, size, palette.muted, width / 2);
-  context.textAlign = 'left';
-  writeComparison(context, graphic, art, axis, tight);
+function drawPaper(context: Context, width: number, height: number, x: number, right: number) {
+  const wash = context.createLinearGradient(0, height, width, 0);
+  wash.addColorStop(0, '#211b20');
+  wash.addColorStop(.55, palette.paper);
+  wash.addColorStop(1, '#2b2326');
+  context.fillStyle = wash;
+  context.fillRect(0, 0, width, height);
+  // The rails extend the composition into the bleed.
+  rect(context, 0, 0, 7, height, palette.accent);
+  rect(context, x - 19, 0, 1, height, '#d9ada526');
+  rect(context, width - right + 19, 0, 1, height, '#d9ada526');
 }
 
-function writeMap(context: Context, graphic: GraphicFrame, art: Artwork, time: number, tight: boolean) {
-  const { x, y, width, height } = graphic;
-  if (!art.map) return;
-  const { label, stops } = art.map;
-  const size = tight ? 16 : 21;
-  const axis = y + height + (tight ? 20 : 28);
-  line(context, x, y - 8, width, palette.rule);
-  drawShareMap(context, graphic, art, time);
-  const step = width * .54 / PALETTE.length;
-  PALETTE.forEach((color, index) => {
-    const left = x + step * index;
-    const amount = index === 0 ? '<' + stops[0] : (index === PALETTE.length - 1 ? '≥' : '') + stops[index - 1];
-    rect(context, left, axis - size - 8, step - 4, 3, color);
-    write(context, amount + '%', left, axis, size, palette.muted, step - 4);
-  });
-  context.textAlign = 'right';
-  write(context, label, x + width, axis, size, palette.ink, width * .42);
-  context.textAlign = 'left';
-  writeComparison(context, graphic, art, axis, tight);
-}
-
-function writeCrowds(context: Context, graphic: GraphicFrame, art: Artwork, time: number, tight: boolean) {
-  if (!art.counts) return;
-  const { x, y, width, height } = graphic;
-  const { rich, poor } = art.counts;
+function drawVisual(context: Context, panel: GraphicFrame, art: Artwork, template: Template, time: number, wide: boolean, sweep: number) {
+  const padding = wide ? 15 : 25;
+  const size = wide ? 16 : 24;
   const it = art.locale === 'it';
-  const showRich = smoothProgress(time, 1.25, 2.05);
-  const showPoor = smoothProgress(time, 4.15, 5.5);
-  const size = tight ? 16 : 23;
-  const countSize = tight ? 34 : 50;
-  const top = y + size;
-  const axis = y + height + (tight ? 20 : 28);
-  const labelsHeight = size + countSize * .88 + 6;
-  const value = (n: number) => (n === 1 ? '' : '≈ ') + formatAdultCount(n, art.locale);
-  line(context, x, y - 8, width, palette.rule);
-  entering(context, showRich, () => {
-    write(context, art.benchmark?.label ?? (it ? 'Adulti più ricchi' : 'Richest adults'), x, top, size, palette.accent, width * .48);
-    write(context, value(rich), x, top + countSize * .9, countSize, palette.accent, width * .48, 'display');
-  });
-  entering(context, showPoor, () => {
+  const { x, y, width, height } = panel;
+  const comparisonHeight = art.comparison ? (wide ? 39 : 56) : 0;
+  const graphic = {
+    x: x + padding, y: y + padding, width: width - padding * 2,
+    height: Math.max(1, height - padding * 2 - comparisonHeight - (template === 'series' ? 0 : size + 17)),
+  };
+  const axis = graphic.y + graphic.height + size + 10;
+  rect(context, x, y, width, height, palette.wash);
+  line(context, x, y, width, palette.rule);
+  line(context, x, y + height, width, '#53414a');
+
+  if (template === 'map' && art.map) {
+    drawShareMap(context, graphic, art, time);
+    const { label, stops } = art.map;
+    const step = graphic.width * .49 / PALETTE.length;
+    const scaleSize = wide ? 12 : 18;
+    PALETTE.forEach((color, index) => {
+      const left = graphic.x + step * index;
+      const bounds = index === 0 ? '<' + stops[0] + '%' : index === PALETTE.length - 1 ? '≥' + stops.at(-1) + '%'
+        : stops[index - 1] + '–' + stops[index] + '%';
+      rect(context, left, axis - scaleSize - 8, step - 3, 3, color);
+      write(context, bounds, left, axis, scaleSize, palette.muted, step - 3);
+    });
     context.textAlign = 'right';
-    write(context, it ? 'Adulti più poveri' : 'Poorest adults', x + width, top, size, palette.ink, width * .48);
-    write(context, value(poor), x + width, top + countSize * .9, countSize, palette.ink, width * .48, 'display');
+    write(context, label, graphic.x + graphic.width, axis, wide ? 15 : 21, palette.ink, graphic.width * .47);
     context.textAlign = 'left';
-  });
-  drawCrowds(context, { x, y: y + labelsHeight, width, height: height - labelsHeight }, art.counts, palette, time);
-  if (rich > 0 && poor > 0) {
-    const multiple = new Intl.NumberFormat(art.locale, { maximumSignificantDigits: 3 }).format(poor / rich);
-    entering(context, showPoor, () => write(context, it ? '≈ ' + multiple + ' volte il numero di persone' : '≈ ' + multiple + '× as many people', x, axis, size, palette.muted, width));
+  } else if (template === 'crowd' && art.counts) {
+    const { rich, poor } = art.counts;
+    const labelsHeight = wide ? 67 : 101;
+    const figureSize = wide ? 34 : 54;
+    const labelSize = wide ? 16 : 23;
+    const labelY = graphic.y + labelSize;
+    const showRich = smoothProgress(time, .7, 1.65);
+    const showPoor = smoothProgress(time, 3.95, 5.35);
+    const value = (count: number) => (count === 1 ? '' : '≈ ') + formatAdultCount(count, art.locale);
+    entering(context, showRich, () => {
+      write(context, rich === 1 ? (it ? 'Un miliardario' : 'One billionaire') : (art.benchmark?.label ?? (it ? 'Adulti più ricchi' : 'Richest adults')),
+        graphic.x, labelY, labelSize, palette.accent, graphic.width * .48);
+      write(context, value(rich), graphic.x, labelY + figureSize * .85, figureSize, palette.accent, graphic.width * .48, 'display');
+    });
+    entering(context, showPoor, () => {
+      context.textAlign = 'right';
+      write(context, it ? 'Adulti più poveri' : 'Poorest adults', graphic.x + graphic.width, labelY, labelSize, palette.ink, graphic.width * .48);
+      write(context, value(poor), graphic.x + graphic.width, labelY + figureSize * .85, figureSize, palette.ink, graphic.width * .48, 'display');
+      context.textAlign = 'left';
+    });
+    const crowd = { ...graphic, y: graphic.y + labelsHeight, height: Math.max(1, graphic.height - labelsHeight) };
+    drawCrowds(context, crowd, art.counts, palette, time);
+    if (rich > 0 && poor > 0) entering(context, showPoor, () => {
+      const multiple = new Intl.NumberFormat(art.locale, { maximumSignificantDigits: 3 }).format(poor / rich);
+      write(context, it ? '≈ ' + multiple + ' volte il numero di persone' : '≈ ' + multiple + '× as many people',
+        graphic.x, axis, size, palette.muted, graphic.width);
+    });
+  } else if (art.series) {
+    drawTopic(context, graphic, art.series, art.locale, sweep, wide);
+  } else {
+    drawPopulationGrid(context, graphic, art.fill, palette, sweep);
+    const start = art.population ? (it ? 'PIÙ POVERI' : 'POOREST') : art.fill < 0 ? '−100%' : '0%';
+    const end = art.population ? (it ? 'PIÙ RICCHI' : 'RICHEST') : art.fill < 0 ? '0%' : '100%';
+    write(context, start, graphic.x, axis, size, palette.muted, graphic.width / 2);
+    context.textAlign = 'right';
+    write(context, end, graphic.x + graphic.width, axis, size, palette.muted, graphic.width / 2);
+    context.textAlign = 'left';
   }
-  writeComparison(context, graphic, art, axis, tight);
+
+  if (art.comparison) {
+    const compareY = y + height - padding - (wide ? 17 : 21);
+    line(context, graphic.x, compareY - (wide ? 26 : 35), graphic.width, palette.rule);
+    const other = [art.comparison.title, art.comparison.people].filter(Boolean).join(' · ');
+    write(context, other, graphic.x, compareY + size * .6, size, palette.ink, graphic.width * .72);
+    context.textAlign = 'right';
+    write(context, art.comparison.number, graphic.x + graphic.width, compareY + size * .6, size + 7, palette.accent, graphic.width * .24, 'display');
+    context.textAlign = 'left';
+  }
 }
 
-function writeComparison(context: Context, graphic: GraphicFrame, art: Artwork, axis: number, tight: boolean) {
-  if (!art.comparison) return;
-  const { x, width } = graphic;
-  const size = tight ? 17 : 23;
-  line(context, x, axis + 8, width, palette.rule);
-  const other = [art.comparison.title, art.comparison.people].filter(Boolean).join(' · ');
-  write(context, other, x, axis + (tight ? 31 : 42), size, palette.ink, width * .70);
-  context.textAlign = 'right';
-  write(context, art.comparison.number, x + width, axis + (tight ? 31 : 42), size + 4, palette.accent, width * .24, 'display');
-  context.textAlign = 'left';
-}
-
-function writeFooter(context: Context, width: number, x: number, y: number, palette: Palette, art: Artwork,
-  hasPortrait: boolean, proof: number, motion: boolean, tight: boolean) {
-  const inner = width - x * 2;
-  const font = tight ? 17 : 25;
-  line(context, x, y, inner, palette.rule);
+function prepareFooter(context: Context, art: Artwork, width: number, size: number, hasPortrait: boolean) {
   const [source, estimate] = art.source.split(' · † ');
-  context.save();
-  context.globalAlpha = motion ? .58 + .42 * proof : 1;
-  write(context, source, x, y + (tight ? 24 : 38), font, palette.ink, inner * .61);
-  context.textAlign = 'right';
-  const action = art.locale === 'it' ? 'Condividi Disparity ↗' : 'Share Disparity ↗';
-  entering(context, motion ? proof : 1, () => {
-    write(context, action, width - x, y + (tight ? 24 : 38), font + 1, palette.accent, inner * .37);
-    write(context, art.domain, width - x, y + (tight ? 46 : 73), font - 1, palette.ink, inner * .37);
-  });
-  context.textAlign = 'left';
-  if (estimate) write(context, '† ' + estimate, x, y + (tight ? 45 : 72), font - 1, palette.muted, inner);
-  if (art.portrait && hasPortrait) {
-    write(context, (art.locale === 'it' ? 'Foto ' : 'Photo ') + art.portrait.credit, x,
-      y + (estimate ? (tight ? 65 : 105) : (tight ? 45 : 72)), font - 1, palette.muted, inner);
-  }
-  context.restore();
+  const it = art.locale === 'it';
+  const leftWidth = width * .59;
+  const credits = [
+    fitCopy(context, source, size, 'body', leftWidth, 2),
+    fitCopy(context, estimate ? '† ' + estimate : '', size - 2, 'body', leftWidth, 2),
+    fitCopy(context, art.portrait && hasPortrait ? (it ? 'Foto ' : 'Photo ') + art.portrait.credit : '', size - 2, 'body', leftWidth, 3),
+  ].filter(copy => copy.height);
+  const action = it ? 'Condividi Disparity ↗' : 'Share Disparity ↗';
+  const padding = size < 20 ? 12 : 16;
+  const actionWidth = width * .38 - padding * 2;
+  const height = padding * 2 + Math.max(size * 2.54, credits.reduce((total, copy) => total + copy.height + 5, 0) - 5);
+  return { credits, action, actionWidth, domain: art.domain, size, padding, height };
 }
 
-function drawWordmark(context: Context, x: number, y: number, size: number, palette: Palette, sequence?: ReturnType<typeof shareTypography>) {
+function drawFooter(context: Context, width: number, x: number, right: number, y: number,
+  footer: ReturnType<typeof prepareFooter>, reveal: number) {
+  const { padding, size, height } = footer;
+  const end = width - right;
+  const actionX = end - padding - footer.actionWidth - padding;
+  line(context, x, y, end - x, palette.rule);
+  let creditY = y + padding;
+  for (const [index, copy] of footer.credits.entries()) {
+    printCopy(context, copy, x, creditY, index === 0 ? palette.ink : palette.muted);
+    creditY += copy.height + 5;
+  }
+  rect(context, actionX, y + 1, end - actionX, height - 1, '#4c302e');
+  rect(context, actionX, y + 1, 3, height - 1, palette.accent);
+  write(context, footer.domain, actionX + padding, y + padding + size * 2.2, size - 1, palette.muted, footer.actionWidth);
+  entering(context, .65 + .35 * reveal, () => {
+    write(context, footer.action, actionX + padding, y + padding + size, size + 3, palette.ink, footer.actionWidth);
+  });
+}
+
+function drawWordmark(context: Context, x: number, y: number, size: number, sequence?: ReturnType<typeof shareMotion>) {
   setFont(context, size, 'display');
   const width = context.measureText(wordmark).width;
   context.save();
@@ -270,73 +311,110 @@ function entering<T>(context: Context, progress: number, draw: () => T): T {
   return value;
 }
 
-function drawTopic(context: Context, frame: GraphicFrame, series: ArtworkSeries, palette: Palette, progress: number, tight: boolean) {
+function drawTopic(context: Context, frame: GraphicFrame, series: ArtworkSeries, locale: Artwork['locale'], progress: number, wide: boolean) {
   const { x, y, width, height } = frame;
-  const labelSize = tight ? 20 : 29;
-  line(context, x, y - 12, width, palette.rule);
-  if (series.kind === 'notes') {
-    series.lines.forEach((text, index) => {
-      const step = Math.max(0, Math.min(1, progress * 1.7 - index * .22));
-      entering(context, step, () => paragraph(context, text, x, y + 20 + index * height / series.lines.length, labelSize + 4, palette.ink, width, 3, 'body'));
+  const it = locale === 'it';
+  if (series.kind === 'notes' || (series.kind === 'bars' && !series.rows.length)) {
+    const notes = series.kind === 'notes' ? series.lines : [it ? 'Nessun dato disponibile.' : 'No data available.'];
+    const step = height / Math.max(1, notes.length);
+    notes.forEach((text, index) => {
+      const top = y + step * index;
+      const copy = fitCopy(context, text, wide ? 23 : 42, 'body', width - (wide ? 24 : 45), 4);
+      if (index > 0) line(context, x, top, width, '#675051');
+      const reveal = Math.min(1, Math.max(0, progress * 1.8 - index * .32));
+      entering(context, reveal, () => {
+        const noteY = top + (step - copy.height) * .5;
+        rect(context, x, noteY - 1, 3, copy.height + 2, palette.accent);
+        printCopy(context, copy, x + (wide ? 16 : 30), noteY, palette.ink);
+      });
     });
     return;
   }
+
   if (series.kind === 'timeline') {
     const points = series.points;
     const first = points[0];
     const last = points.at(-1);
     if (!first || !last) return;
+    const font = wide ? 14 : 20;
+    const graphX = x + (wide ? 50 : 83);
+    const graphWidth = width - (graphX - x) - 8;
+    const top = y + font;
+    const bottom = y + height - font * 2;
     const min = Math.min(0, ...points.map(point => point.value));
     const max = Math.max(1, ...points.map(point => point.value));
-    const yFor = (value: number) => y + (max - value) / (max - min) * (height - 27);
-    line(context, x, yFor(0), width, palette.rule);
+    const yFor = (value: number) => bottom - (value - min) / (max - min) * (bottom - top);
+    const xFor = (year: number) => first.year === last.year ? graphX + graphWidth / 2 :
+      graphX + (year - first.year) / (last.year - first.year) * graphWidth;
+    for (const tick of [max, max / 2, 0, ...(min < 0 ? [min] : [])]) {
+      const at = yFor(tick);
+      line(context, graphX, at, graphWidth, tick === 0 ? palette.rule : '#523e43');
+      write(context, formatShare(tick, locale), x, at + font * .3, font - 1, palette.muted, graphX - x - 8);
+    }
     context.save();
     context.beginPath();
-    context.rect(x - 4, y - 4, width * progress + 8, height);
+    context.rect(graphX - 6, y - 4, graphWidth * progress + 12, height);
     context.clip();
-    context.beginPath();
-    points.forEach((point, index) => {
-      const px = x + (point.year - first.year) / Math.max(1, last.year - first.year) * width;
-      if (index === 0) context.moveTo(px, yFor(point.value));
-      else context.lineTo(px, yFor(point.value));
-    });
-    context.lineWidth = 5;
-    context.strokeStyle = palette.accent;
-    context.stroke();
+    if (progress > 0) {
+      context.beginPath();
+      for (const [index, point] of points.entries()) {
+        if (index === 0) context.moveTo(xFor(point.year), yFor(point.value));
+        else context.lineTo(xFor(point.year), yFor(point.value));
+      }
+      context.lineWidth = wide ? 4 : 6;
+      context.strokeStyle = palette.accent;
+      context.stroke();
+      context.beginPath();
+      context.arc(xFor(last.year), yFor(last.value), wide ? 5 : 7, 0, Math.PI * 2);
+      context.fillStyle = palette.accent;
+      context.fill();
+    }
     context.restore();
-    write(context, String(first.year), x, y + height, labelSize - 3, palette.muted, width / 2);
+    if (first.year === last.year) context.textAlign = 'center';
+    write(context, String(first.year), xFor(first.year), y + height - 3, font, palette.muted, graphWidth / 2);
+    context.textAlign = 'left';
     if (first.year !== last.year) {
       context.textAlign = 'right';
-      write(context, String(last.year), x + width, y + height, labelSize - 3, palette.muted, width / 2);
+      write(context, String(last.year), x + width - 8, y + height - 3, font, palette.muted, graphWidth / 2);
       context.textAlign = 'left';
     }
     return;
   }
+
   const rows = series.rows;
-  const step = height / Math.max(rows.length, 1);
+  const step = height / rows.length;
   const minimum = Math.min(0, ...rows.map(row => row.value));
   const maximum = Math.max(1, ...rows.map(row => row.value));
-  const axis = -minimum / (maximum - minimum) * width;
+  const zero = -minimum / (maximum - minimum) * width;
+  const labelSize = Math.min(wide ? 26 : 40, step * .28);
+  const numberSize = Math.min(wide ? 44 : 80, step * .49);
   rows.forEach((row, index) => {
     const top = y + index * step;
-    const bar = row.value / (maximum - minimum) * width * Math.max(0, Math.min(1, progress * 1.5 - index * .13));
-    const trackY = top + (row.note ? labelSize * 2.04 : labelSize * 1.27);
-    write(context, row.label, x, top + labelSize, labelSize, palette.ink, width * .74);
-    context.textAlign = 'right';
-    write(context, row.amount, x + width, top + labelSize, labelSize + 3, palette.accent, width * .24, 'display');
-    context.textAlign = 'left';
-    if (row.note) write(context, row.note, x, top + labelSize * 1.75, labelSize - 5, palette.muted, width);
+    const trackY = top + step * .83;
+    if (index > 0) line(context, x, top, width, '#5b454a');
+    const reveal = Math.min(1, Math.max(0, progress * 1.7 - index * .19));
+    entering(context, reveal, () => {
+      const label = fitCopy(context, row.label, labelSize, 'body', width * .72, 1);
+      printCopy(context, label, x, top + step * .15, palette.ink);
+      if (row.note) write(context, row.note, x, top + step * .65, labelSize * .74, palette.muted, width * .72);
+      context.textAlign = 'right';
+      write(context, row.amount, x + width, top + step * .65, numberSize, palette.accent, width * .26, 'display');
+      context.textAlign = 'left';
+    });
+    const bar = row.value / (maximum - minimum) * width * reveal;
     rect(context, x, trackY, width, 4, palette.track);
-    rect(context, x + axis + Math.min(0, bar), trackY, Math.abs(bar), 5, palette.accent);
+    rect(context, x + zero + Math.min(0, bar), trackY, Math.abs(bar), 4, palette.accent);
+    if (zero > 0) rect(context, x + zero, trackY - 3, 1, 10, palette.muted);
   });
 }
 
-function portrait(context: Context, picture: ArtworkPicture, x: number, y: number, size: number, palette: Palette) {
-  rect(context, x, y, size, size, palette.track);
+function portrait(context: Context, picture: ArtworkPicture, x: number, y: number, size: number) {
   const factor = size / Math.max(picture.width, picture.height);
-  const scaledWidth = factor * picture.width;
-  const scaledHeight = factor * picture.height;
-  context.drawImage(picture.image, x + (size - scaledWidth) / 2, y + (size - scaledHeight) / 2, scaledWidth, scaledHeight);
+  const width = factor * picture.width;
+  const height = factor * picture.height;
+  rect(context, x, y, size, size, palette.track);
+  context.drawImage(picture.image, x + (size - width) / 2, y + (size - height) / 2, width, height);
+  rect(context, x, y + size, size, 2, palette.accent);
 }
 
 function setFont(context: Context, size: number, family: Typography) {
@@ -348,27 +426,36 @@ function setFont(context: Context, size: number, family: Typography) {
   context.font = weight + ' ' + size + 'px ' + stack;
 }
 
-function paragraph(context: Context, value: string, x: number, top: number, size: number, color: string, maxWidth: number,
-  maxLines: number, family: Typography, estimated = false) {
-  const lineWidth = maxWidth - (estimated ? 26 : 0);
-  let lines: string[] = [];
-  let fontSize = size;
-  while (fontSize > Math.floor(size * .56)) {
+function fitCopy(context: Context, value: string, size: number, family: Typography, maxWidth: number, maxLines: number): Copy {
+  if (!value) return { lines: [], size, family, line: 0, ascent: 0, height: 0 };
+
+  let fontSize = Math.floor(size);
+  let lines: string[];
+  for (;;) {
     setFont(context, fontSize, family);
-    lines = wrap(context, value, lineWidth);
-    if (lines.length <= maxLines && lines.every(line => context.measureText(line).width <= lineWidth)) break;
-    fontSize -= 2;
-  }
-  if (lines.length > maxLines) lines = [value];
-  let baseline = top + fontSize * .83;
-  for (const [index, line] of lines.entries()) {
-    const metrics = write(context, line, x, baseline, fontSize, color, lineWidth, family);
-    if (estimated && index === lines.length - 1) {
-      write(context, '†', x + metrics.width + 6, baseline - fontSize * .43, Math.min(27, fontSize * .37), color, 20);
+    lines = maxLines === 1 ? [value] : wrap(context, value, maxWidth);
+    const widest = Math.max(...lines.map(line => context.measureText(line).width));
+    if (lines.length <= maxLines && widest <= maxWidth) break;
+    const next = widest > maxWidth ? Math.floor(fontSize * maxWidth / widest) : fontSize - 2;
+    fontSize = Math.max(1, next);
+    if (fontSize === 1) {
+      setFont(context, 1, family);
+      lines = [value];
+      break;
     }
-    baseline += fontSize * .95;
   }
-  return baseline - fontSize * .95;
+
+  const metrics = lines.map(line => context.measureText(line));
+  const ascent = Math.max(...metrics.map(value => value.actualBoundingBoxAscent));
+  const descent = Math.max(...metrics.map(value => Math.max(0, value.actualBoundingBoxDescent)));
+  const line = Math.max(ascent + descent + 3, fontSize * (family === 'display' ? .92 : 1.22));
+  return { lines, size: fontSize, family, line, ascent, height: ascent + descent + (lines.length - 1) * line };
+}
+
+function printCopy(context: Context, copy: Copy, x: number, y: number, color: string) {
+  setFont(context, copy.size, copy.family);
+  context.fillStyle = color;
+  for (const [index, line] of copy.lines.entries()) context.fillText(line, x, y + copy.ascent + index * copy.line);
 }
 
 function wrap(context: Context, value: string, maxWidth: number) {

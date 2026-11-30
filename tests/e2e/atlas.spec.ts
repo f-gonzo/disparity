@@ -111,7 +111,7 @@ test("keeps older shared pairs readable and makes a playable MP4", async ({ page
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
-  const media = await request.get(`/api/share/${id}/video?design=6&style=crowd`, { timeout: 50_000 });
+  const media = await request.get(`/api/share/${id}/video?design=7&style=crowd`, { timeout: 50_000 });
   expect(media.ok(), media.ok() ? undefined : await media.text()).toBe(true);
   expect(media.headers()["content-type"]).toContain("video/mp4");
   const bytes = await media.body();
@@ -183,10 +183,12 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=6$/);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=7$/);
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {
+  const pageErrors: string[] = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
   await page.goto("/billionaires");
   await page.getByRole("link", { name: "See the billionaires" }).click();
   await expect(page.getByText("24 of 4,119 entries")).toBeVisible();
@@ -212,6 +214,7 @@ test("filters and searches the full archive and opens a profile without a portra
   await expect(scope).toHaveValue("FR");
   await page.getByRole("link", { name: "Atlas", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
+  expect(pageErrors).toEqual([]);
 });
 
 test("pans and zooms with trackpad, drag and pinch without selecting a country", async ({ page, browser }) => {
