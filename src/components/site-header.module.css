@@ -93,8 +93,7 @@
   .header:where([data-locale]:not([data-locale='en'], [data-locale='it'])) .utilities { grid-area: 1 / 2; }
   .header:where([data-locale]:not([data-locale='en'], [data-locale='it'])) nav {
     grid-area: 2 / 1 / 3 / -1;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 4px;
   }
+  .header:where([data-locale]:not([data-locale='en'], [data-locale='it'])) nav a { flex: 1 1 auto; }
 }
