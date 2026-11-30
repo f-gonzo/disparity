@@ -21,3 +21,5 @@
 .controlSection strong { font-size: .91rem; }
 .controlSection small { grid-row: 2; color: #d5bbac; font-size: .74rem; }
 .controlSection a { grid-area: 1 / 2 / 3; color: #ff9d81; font-size: .70rem; text-underline-offset: 3px; }
+
+.content h1 { overflow-wrap: anywhere; }

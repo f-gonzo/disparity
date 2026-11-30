@@ -65,7 +65,6 @@
 .mapTooltip, .mapLegend, .mapTools { position: absolute; }
 .mapLabel { display: flex; align-items: center; gap: 7px; color: #f0ded2; font: 700 .59rem var(--font-mono); letter-spacing: .065em; text-transform: uppercase; }
 .mapLabel i { width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
-.mapLabel small { color: #d6bbaa; margin-left: auto; font: inherit; }
 .mapTools { position: absolute; }
 .mapLabel { bottom: 116px; left: var(--gutter); display: flex; align-items: center; gap: 8px; color: #ddd0c1; font: 650 .61rem var(--font-mono); letter-spacing: .11em; text-transform: uppercase; pointer-events: none; }
 .mapDot { width: 6px; aspect-ratio: 1; background: var(--accent); border-radius: 50%; box-shadow: 0 0 10px #fe4d2b6b; }
@@ -295,7 +294,6 @@
 .distribution > p { margin: 0 0 17px; color: var(--muted); font-size: .88rem; }
 .distributionGroup + .distributionGroup { margin-top: 30px; }
 .distributionGroup h3 { margin: 0; display: flex; justify-content: space-between; gap: 12px; font: 800 1.6rem/.95 'Barlow Condensed', var(--font-ui); text-transform: uppercase; }
-.distributionGroup h3 span { color: var(--muted); font: 700 .7rem var(--font-mono); }
 .distributionGroup ul { list-style: none; margin: 13px 0; padding: 0; border-block: 1px solid var(--rule); }
 .distributionGroup li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 5px 12px; padding: 13px 0; }
 .distributionGroup li + li { border-top: 1px solid var(--rule); }
@@ -604,7 +602,6 @@
 }
 .metrics { margin-top: 17px; }
 .metrics button { padding-inline: 6px; }
-.dataKicker time { margin-left: auto; color: #cfbdb1; }
 .tabPanel { display: grid; grid-template-rows: 84px auto; }
 .tabBody { min-height: 0; overflow: auto; scrollbar-width: thin; }
 .tabBody > ul, .tabBody > dl, .tabBody > .breakdownPreview { animation: enter 225ms ease both; }
@@ -636,4 +633,10 @@
   .toolbar { grid-template-columns: minmax(0, 1fr); gap: 7px; }
   .metrics { width: max-content; margin-top: 0; justify-self: end; }
   .tabActions { gap: 4px; }
+}
+
+.detailRail button, .tabDetail { overflow-wrap: anywhere; }
+.locate { white-space: normal; line-height: 1.1; max-width: 100px; text-align: start; }
+@media (max-width: 520px) {
+  .atlas:where([lang]:not([lang='en'], [lang='it'])) { --header-height: 86px; }
 }

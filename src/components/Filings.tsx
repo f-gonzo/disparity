@@ -1,5 +1,8 @@
 "use client";
 
+import { formattingLocale } from '@/lib/locales';
+import type { Translate } from "@/lib/translate";
+import { useTranslations } from "@/components/LanguageMessages";
 import { useEffect, useState } from "react";
 import type { FilingsResponse, Locale } from "@/lib/contracts";
 
@@ -11,15 +14,15 @@ const tickers: Record<string, string> = {
 };
 
 function displayDate(value: string, locale: Locale) {
-  return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
+  return new Intl.DateTimeFormat(formattingLocale(locale), { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(value));
 }
 
 function displayCheck(value: string, locale: Locale) {
-  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(value));
+  return new Intl.DateTimeFormat(formattingLocale(locale), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date(value));
 }
 
 export default function Filings({ locale }: { locale: Locale }) {
-  const italian = locale === "it";
+  const t = useTranslations(locale);
   const [data, setData] = useState<FilingsResponse | null>(null);
   const [expanded, setExpanded] = useState(false);
   useEffect(() => {
@@ -53,9 +56,11 @@ export default function Filings({ locale }: { locale: Locale }) {
     };
   }, []);
 
-  const statusLabels = italian
-    ? { current: "Aggiornato", stale: "Ultimi dati disponibili", unavailable: "Fonte indisponibile" }
-    : { current: "Up to date", stale: "Last available results", unavailable: "Source unavailable" };
+  const statusLabels = {
+    current: t("Up to date", "Aggiornato"),
+    stale: t("Last available results", "Ultimi dati disponibili"),
+    unavailable: t("Source unavailable", "Fonte indisponibile"),
+  };
   const limit = 8;
   const items = data?.items ?? [];
   const visibleItems = expanded ? items : items.slice(0, limit);
@@ -65,23 +70,21 @@ export default function Filings({ locale }: { locale: Locale }) {
       <div className="section-heading">
         <div>
 
-          <p>{italian
-            ? "Le operazioni riportate dagli insider di Amazon, Meta e Nvidia nei documenti pubblici della SEC."
-            : "Transactions reported by Amazon, Meta, and Nvidia insiders in public SEC filings."}</p>
+          <p>{t("Transactions reported by Amazon, Meta, and Nvidia insiders in public SEC filings.", "Le operazioni riportate dagli insider di Amazon, Meta e Nvidia nei documenti pubblici della SEC.")}</p>
         </div>
         <div className="feed-meta" aria-live="polite">
           <span className="feed-status" data-status={data?.status ?? "loading"}>
-            {data ? statusLabels[data.status] : italian ? "Controllo in corso" : "Checking filings"}
+            {data ? statusLabels[data.status] : t("Checking filings", "Controllo in corso")}
           </span>
-          {data?.checkedAt && <span>{italian ? "Ultimo controllo" : "Last checked"} <time dateTime={data.checkedAt}>{displayCheck(data.checkedAt, locale)} UTC</time></span>}
+          {data?.checkedAt && <span>{t("Last checked", "Ultimo controllo")} <time dateTime={data.checkedAt}>{displayCheck(data.checkedAt, locale)} UTC</time></span>}
         </div>
       </div>
       <div className="filing-table">
         <div className="filing-head" aria-hidden="true">
-          <span>{italian ? "Società e soggetto" : "Company and insider"}</span>
-          <span>{italian ? "Operazione" : "Transaction"}</span>
-          <span>{italian ? "Azioni" : "Shares"}</span>
-          <span>{italian ? "Deposito" : "Filed"}</span>
+          <span>{t("Company and insider", "Società e soggetto")}</span>
+          <span>{t("Transaction", "Operazione")}</span>
+          <span>{t("Shares", "Azioni")}</span>
+          <span>{t("Filed", "Deposito")}</span>
           <span />
         </div>
         {visibleItems.length ? (
@@ -89,48 +92,47 @@ export default function Filings({ locale }: { locale: Locale }) {
             {visibleItems.map((item) => (
               <li key={item.id}>
                 <span className="filing-company"><span className="ticker">{tickers[item.company] ?? item.company}</span><span>{item.person ?? item.company}</span></span>
-                <span>{filingAction(item.action, locale)}</span>
-                <span className="filing-number">{item.shares === null ? "—" : new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(item.shares)}</span>
+                <span>{filingAction(item.action, t)}</span>
+                <span className="filing-number">{item.shares === null ? "—" : new Intl.NumberFormat(formattingLocale(locale), { maximumFractionDigits: 2 }).format(item.shares)}</span>
                 <time dateTime={item.date}>{displayDate(item.date, locale)}</time>
-                <a href={item.url} target="_blank" rel="noreferrer" aria-label={italian ? `Apri documento SEC di ${item.company}` : `Open SEC filing for ${item.company}`}>↗</a>
+                <a href={item.url} target="_blank" rel="noreferrer" aria-label={t("Open SEC filing for {company}", "Apri documento SEC di {company}", { company: item.company })}>↗</a>
               </li>
             ))}
           </ul>
         ) : (
           <p className="filing-empty">
             {!data
-              ? italian ? "Caricamento dei documenti SEC…" : "Loading SEC filings…"
+              ? t("Loading SEC filings…", "Caricamento dei documenti SEC…")
               : data.status === "unavailable"
-                ? italian ? "Impossibile caricare i documenti. I dati dell’atlante restano disponibili." : "Could not load the filings. Atlas data is still available."
-                : italian ? "Nessun documento recente per queste società." : "No recent filings for these companies."}
+                ? t("Could not load the filings. Atlas data is still available.", "Impossibile caricare i documenti. I dati dell’atlante restano disponibili.")
+                : t("No recent filings for these companies.", "Nessun documento recente per queste società.")}
           </p>
         )}
       </div>
       <div className="filing-links">
         {items.length > limit && (
           <button type="button" aria-expanded={expanded} aria-controls="filing-results" onClick={() => setExpanded((current) => !current)}>
-            {expanded ? italian ? "Mostra meno" : "Show fewer" : italian ? "Mostra tutte le operazioni" : "Show all transactions"}
+            {expanded ? t("Show fewer", "Mostra meno") : t("Show all transactions", "Mostra tutte le operazioni")}
           </button>
         )}
         <a href="https://www.sec.gov/about/forms/form4data.pdf" target="_blank" rel="noreferrer">
-          {italian ? "Fonte e definizione del modulo" : "Source and form definition"} <span aria-hidden="true">↗</span>
+          {t("Source and form definition", "Fonte e definizione del modulo")} <span aria-hidden="true">↗</span>
         </a>
       </div>
     </div>
   );
 }
 
-function filingAction(action: string | null, locale: Locale) {
-  if (action === null) return locale === "it" ? "Deposito Form 4" : "Form 4 filing";
-  if (locale === "en") return action;
-  const translations: Record<string, string> = {
-    Purchase: "Acquisto",
-    Sale: "Vendita",
-    "Grant or award": "Assegnazione",
-    "Disposition to issuer": "Cessione all’emittente",
-    "Tax withholding or exercise payment": "Ritenuta o pagamento di esercizio",
-    "Exercise or conversion": "Esercizio o conversione",
-    Gift: "Donazione",
+function filingAction(action: string | null, t: Translate) {
+  if (action === null) return t("Form 4 filing", "Deposito Form 4");
+  const labels: Record<string, string> = {
+    Purchase: t("Purchase", "Acquisto"),
+    Sale: t("Sale", "Vendita"),
+    "Grant or award": t("Grant or award", "Assegnazione"),
+    "Disposition to issuer": t("Disposition to issuer", "Cessione all’emittente"),
+    "Tax withholding or exercise payment": t("Tax withholding or exercise payment", "Ritenuta o pagamento di esercizio"),
+    "Exercise or conversion": t("Exercise or conversion", "Esercizio o conversione"),
+    Gift: t("Gift", "Donazione"),
   };
-  return translations[action] ?? action;
+  return labels[action] ?? action;
 }

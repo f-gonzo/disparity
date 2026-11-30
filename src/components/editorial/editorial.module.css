@@ -69,7 +69,8 @@
   font: 800 clamp(62px, 9.6vw, 153px)/.77 var(--display);
   letter-spacing: -.031em;
   text-transform: uppercase;
-  text-wrap: nowrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   text-shadow: 0 2px 22px #17131043;
 }
 .statement h1 span {
@@ -299,3 +300,21 @@
 
 .heroActions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .directoryTools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 11px; }
+
+.editorial:where([lang]:not([lang="en"], [lang="it"])) .statement h1 {
+  font-size: clamp(45px, 7.8vw, 128px);
+  line-height: .86;
+}
+@media (max-width: 520px) {
+  .editorial:where([lang]:not([lang="en"], [lang="it"])) .statement h1 {
+    font-size: clamp(37px, 11.4vw, 60px);
+  }
+  .directoryHead h2, .name a { overflow-wrap: anywhere; }
+}
+
+.ledger :is(th, td), .atlasLink { overflow-wrap: anywhere; }
+.name > div, .directoryHead > div { min-width: 0; }
+.directoryTools > button { max-width: 100%; white-space: normal; text-align: start; }
+@media (max-width: 700px) {
+  .directoryHead { grid-template-columns: minmax(0, 1fr); }
+}

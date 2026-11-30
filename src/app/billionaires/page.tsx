@@ -1,6 +1,5 @@
-import { homeArtworkImage } from '@/lib/home-artwork';
+import { homeArtworkImage, homeMetadata } from '@/lib/home-artwork';
 import EditorialHome from '@/components/editorial/EditorialHome';
-import { homeMetadata } from '@/lib/site';
 
 export const metadata = homeMetadata('en', false, homeArtworkImage('en', false));
 

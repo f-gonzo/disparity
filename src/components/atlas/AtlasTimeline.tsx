@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from "@/components/LanguageMessages";
 import { useId, useState, type CSSProperties } from 'react';
 import ShareButton from '@/components/share/ShareButton';
 import type { ReportState } from '@/lib/contracts';
@@ -16,10 +17,10 @@ export default function AtlasTimeline({ state, years, yearIndex, playing, initia
   onPlay: () => void;
   onPause: () => void;
 }) {
+  const t = useTranslations(state.locale);
   const [open, setOpen] = useState(initiallyOpen);
   const panelId = useId();
-  const it = state.locale === 'it';
-  const name = it ? 'Cronologia' : 'Timeline';
+  const name = t("Timeline", "Cronologia");
   const range = { '--year-progress': `${years.length > 1 ? yearIndex / (years.length - 1) * 100 : 100}%` } as CSSProperties;
 
   return (
@@ -38,18 +39,18 @@ export default function AtlasTimeline({ state, years, yearIndex, playing, initia
       </button>
       <section className={styles.timeline} id={panelId} aria-label={name} hidden={!open}>
         <button type="button" onClick={onPlay} disabled={years.length < 2} className={styles.playButton}
-          aria-label={playing ? (it ? 'Metti in pausa' : 'Pause timeline') : (it ? 'Riproduci cronologia' : 'Play timeline')}>
+          aria-label={playing ? (t("Pause timeline", "Metti in pausa")) : (t("Play timeline", "Riproduci cronologia"))}>
           <span className={playing ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
         </button>
         <label className={styles.yearInput}>
-          <span className={styles.srOnly}>{it ? 'Anno di riferimento' : 'Data year'}</span>
+          <span className={styles.srOnly}>{t("Data year", "Anno di riferimento")}</span>
           <input type="range" min={0} max={Math.max(1, years.length - 1)} value={yearIndex} disabled={years.length < 2}
             aria-valuetext={String(state.year)} style={range} onChange={event => onYear(years[Number(event.target.value)] ?? state.year)} />
           <span className={styles.rangeLabels} aria-hidden="true"><span>{years[0]}</span><span>{years.at(-1)}</span></span>
         </label>
         <output className={styles.yearOutput}>{state.year}</output>
         <div className={styles.timelineShare}>
-          <ShareButton state={state} topic="timeline" disabled={!canShare} compact label={it ? 'Condividi la cronologia' : 'Share timeline'} />
+          <ShareButton state={state} topic="timeline" disabled={!canShare} compact label={t("Share timeline", "Condividi la cronologia")} />
         </div>
       </section>
     </div>

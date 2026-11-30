@@ -111,7 +111,7 @@ test("keeps older shared pairs readable and makes a playable MP4", async ({ page
   await page.getByRole("button", { name: "Share", exact: true }).click();
   const link = new URL(await page.getByRole("textbox", { name: "Link to this view" }).inputValue());
   const id = link.pathname.split("/").at(-1);
-  const media = await request.get(`/api/share/${id}/video?design=7&style=crowd`, { timeout: 50_000 });
+  const media = await request.get(`/api/share/${id}/video?design=8&style=crowd`, { timeout: 50_000 });
   expect(media.ok(), media.ok() ? undefined : await media.text()).toBe(true);
   expect(media.headers()["content-type"]).toContain("video/mp4");
   const bytes = await media.body();
@@ -183,7 +183,7 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=7$/);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=8$/);
 });
 
 test("filters and searches the full archive and opens a profile without a portrait", async ({ page }) => {
@@ -264,4 +264,33 @@ test("pans and zooms with trackpad, drag and pinch without selecting a country",
   } finally {
     await mobile.close();
   }
+});
+
+test("switches languages without losing a territory and keeps the reference year inside the notes and timeline", async ({ page, request }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Territory" }).selectOption("CA");
+  await expect(page.getByText("2024", { exact: true }).filter({ visible: true })).toHaveCount(0);
+  await page.getByRole("button", { name: "Languages" }).click();
+  await page.getByRole("link", { name: "Français", exact: true }).click();
+  await expect(page).toHaveURL(/\/s\/1\.fr\.[^.]+\.CA\._\.2024\.top01$/);
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.getByRole("heading", { name: "L’atlas du patrimoine" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Territoire" })).toHaveValue("CA");
+
+  await page.getByRole("button", { name: "Chronologie", exact: true }).click();
+  await expect(page.getByRole("slider")).toHaveAttribute("aria-valuetext", "2024");
+  await page.getByRole("button", { name: "Chronologie", exact: true }).click();
+  await page.getByRole("button", { name: "Méthodologie", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText("Année des données · 2024")).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("button", { name: "Partager", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Partager cette vue" })).toBeVisible();
+  const id = new URL(page.url()).pathname.split("/").at(-1);
+  const result = await request.get(`/api/share/${id}?art=7`);
+  expect(result.ok()).toBeTruthy();
+  const art = await result.json();
+  expect(art.basis).toBe("");
+  expect(art.source).toContain("2024");
+  expect(art.labels["Share Disparity ↗"]).toBe("Partager Disparity ↗");
 });

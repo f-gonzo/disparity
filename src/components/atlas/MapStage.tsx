@@ -1,8 +1,9 @@
 'use client';
 
+import { useTranslations } from "@/components/LanguageMessages";
 import dynamic from 'next/dynamic';
 import { Component, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { approximateAdults, equivalentAdults, formatShare, territoryName, type Locale, type Metric, type WealthSnapshot } from '@/lib/contracts';
+import { approximateAdults, equivalentAdults, formatShare, metricLabel, territoryName, type Locale, type Metric, type WealthSnapshot } from '@/lib/contracts';
 import Map2D from './Map2D';
 import { maximumZoom, minimumZoom, NO_DATA, PALETTE, thresholds, type MapRendererProps } from './geometry';
 import styles from './atlas.module.css';
@@ -37,6 +38,7 @@ interface MapStageProps extends Omit<MapRendererProps, 'onHover' | 'camera'> {
 }
 
 export default function MapStage({ snapshot, language, metric, year, equivalence, viewRevision, onReset, onPick, ...renderProps }: MapStageProps) {
+  const t = useTranslations(language);
   const [enhanced, setEnhanced] = useState(false);
   const [render3D, setRender3D] = useState(false);
   const [tourPreference, setTourPreference] = useState<boolean>();
@@ -49,13 +51,12 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
   const instructions = useId();
   const surface = useRef<HTMLDivElement>(null);
   const gestures = useMapGestures(surface, renderProps.focus, viewRevision, clearHover, onReset, touring, pauseTour);
-  const it = language === 'it';
-  const label = metric === 'top01' ? (it ? 'Top 0,1%' : 'Top 0.1%') : 'Top 1%';
+  const label = metricLabel({ locale: language, metric });
   const hoveredRow = hover === null ? undefined : snapshot.territories[hover]?.find(row => row.year === year);
   const hoveredValue = equivalence ? (hoveredRow?.equivalent?.[metric] ?? NaN) / 100 : hoveredRow?.[metric];
   const people = equivalence ? equivalentAdults(hoveredRow, metric) : undefined;
   const legend = thresholds(metric, equivalence);
-  const caption = equivalence ? (it ? '% degli adulti più poveri' : '% of the poorest adults') : (it ? 'Quota di ricchezza' : 'Share of wealth');
+  const caption = equivalence ? (t("% of the poorest adults", "% degli adulti più poveri")) : (t("Share of wealth", "Quota di ricchezza"));
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -79,12 +80,11 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
   }, []);
 
   return (
-    <div className={styles.stage} role="group" aria-label={it ? 'Mappa della ricchezza' : 'Wealth map'}>
+    <div className={styles.stage} role="group" aria-label={t("Wealth map", "Mappa della ricchezza")}>
       <div className={styles.mapBackdrop} aria-hidden="true" />
-      <p id={instructions} className={styles.srOnly}>{it ? 'Trascina o scorri con due dita per spostarti, usa il pinch per lo zoom. Da tastiera usa le frecce, più, meno e Home.'
-        : 'Drag or scroll with two fingers to pan, and pinch to zoom. On a keyboard use the arrow keys, plus, minus and Home.'}</p>
+      <p id={instructions} className={styles.srOnly}>{t("Drag or scroll with two fingers to pan, and pinch to zoom. On a keyboard use the arrow keys, plus, minus and Home.", "Trascina o scorri con due dita per spostarti, usa il pinch per lo zoom. Da tastiera usa le frecce, più, meno e Home.")}</p>
       <div ref={surface} className={styles.mapLayers} data-dragging={gestures.dragging}
-        tabIndex={0} aria-describedby={instructions} role="region" aria-label={it ? 'Mappa interattiva' : 'Interactive map'}
+        tabIndex={0} aria-describedby={instructions} role="region" aria-label={t("Interactive map", "Mappa interattiva")}
         onPointerDownCapture={gestures.pointerDown} onPointerMoveCapture={gestures.pointerMove}
         onPointerUpCapture={gestures.end} onPointerCancel={gestures.end} onLostPointerCapture={gestures.end}
         onPointerLeave={event => { clearHover(); if (!event.currentTarget.hasPointerCapture(event.pointerId)) gestures.end(event); }}
@@ -105,29 +105,29 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
       </div>
 
       <div className={styles.mapTools}>
-        <button type="button" onClick={() => gestures.move(0, 0, 1.3, undefined, false)} disabled={gestures.camera.zoom * gestures.magnification >= maximumZoom - .0001} aria-label={it ? 'Ingrandisci la mappa' : 'Zoom in'} title={it ? 'Ingrandisci' : 'Zoom in'}>+</button>
-        <button type="button" onClick={() => gestures.move(0, 0, 1 / 1.3, undefined, false)} disabled={gestures.camera.zoom * gestures.magnification <= minimumZoom + .0001} aria-label={it ? 'Riduci la mappa' : 'Zoom out'} title={it ? 'Riduci' : 'Zoom out'}>−</button>
-        <button type="button" onClick={onReset} aria-label={it ? 'Torna alla vista atlantica' : 'Reset Atlantic view'} title={it ? 'Torna alla vista atlantica' : 'Reset Atlantic view'}>
+        <button type="button" onClick={() => gestures.move(0, 0, 1.3, undefined, false)} disabled={gestures.camera.zoom * gestures.magnification >= maximumZoom - .0001} aria-label={t("Zoom in", "Ingrandisci la mappa")} title={t("Zoom in", "Ingrandisci")}>+</button>
+        <button type="button" onClick={() => gestures.move(0, 0, 1 / 1.3, undefined, false)} disabled={gestures.camera.zoom * gestures.magnification <= minimumZoom + .0001} aria-label={t("Zoom out", "Riduci la mappa")} title={t("Zoom out", "Riduci")}>−</button>
+        <button type="button" onClick={onReset} aria-label={t("Reset Atlantic view", "Torna alla vista atlantica")} title={t("Reset Atlantic view", "Torna alla vista atlantica")}>
           <span className={styles.resetIcon} aria-hidden="true" />
         </button>
         {canTour && <button type="button" className={styles.tourButton}
           onClick={() => { clearHover(); setManualPause(undefined); setTourPreference(!touring); }}
-          aria-label={touring ? (it ? 'Metti in pausa il tour' : 'Pause world tour') : (it ? 'Avvia il tour' : 'Play world tour')}>
+          aria-label={touring ? (t("Pause world tour", "Metti in pausa il tour")) : (t("Play world tour", "Avvia il tour"))}>
           <span className={touring ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
-          <span>Tour</span>
+          <span>{t("Tour", "Tour")}</span>
         </button>}
       </div>
 
       {hover && (
         <div className={styles.mapTooltip} aria-hidden="true">
           <span>{territoryName(hover, language)}</span>
-          <strong>{typeof hoveredValue === 'number' && Number.isFinite(hoveredValue) ? formatShare(hoveredValue, language) : (it ? 'Nessun dato' : 'No data')}</strong>
+          <strong>{typeof hoveredValue === 'number' && Number.isFinite(hoveredValue) ? formatShare(hoveredValue, language) : (t("No data", "Nessun dato"))}</strong>
           {people !== undefined && <span>{approximateAdults(people, language)}</span>}
         </div>
       )}
 
-      <div className={styles.mapLegend} aria-label={it ? `Legenda: ${label}` : `Legend: ${label}`}>
-        <span className={styles.mapLabel}><i aria-hidden="true" />{caption} <small>{year}</small></span>
+      <div className={styles.mapLegend} aria-label={t("Legend: {arg1}", "Legenda: {arg1}", { arg1: label })}>
+        <span className={styles.mapLabel}><i aria-hidden="true" />{caption}</span>
         <div className={styles.legendScale}>
         <div className={styles.colorScale}>
           {PALETTE.map((color, index) => {
@@ -135,7 +135,7 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
             return <span key={color} title={caption}><i style={{ background: color }} />{caption}</span>;
           })}
         </div>
-        <span className={styles.legendMissing}><i style={{ background: NO_DATA }} />{it ? 'Senza dati' : 'No data'}</span>
+        <span className={styles.legendMissing}><i style={{ background: NO_DATA }} />{t("No data", "Senza dati")}</span>
         </div>
       </div>
     </div>

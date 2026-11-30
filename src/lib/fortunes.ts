@@ -1,3 +1,5 @@
+import { formatAdultCount } from './contracts';
+import { formattingLocale, isLocale } from './locales';
 import curve from '../../data/wealth/equivalence-2024.json';
 import type { Locale } from './contracts';
 
@@ -63,23 +65,28 @@ export function wealthEquivalent(billions: number, code: string, edition: Editio
 }
 
 export function fortuneDate(locale: Locale, edition: Edition = FORTUNES) {
+  if (formattingLocale(locale) !== locale) return edition.date.slice(0, 10);
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(edition.date));
 }
 
 export function fortuneAmount(billions: number, locale: Locale) {
-  return locale === 'it' ? `$${billions} mld` : `$${billions}B`;
+  if (locale === 'it') return `$${billions} mld`;
+  if (locale === 'en') return `$${billions}B`;
+  if (formattingLocale(locale) !== locale) return 'USD ' + formatAdultCount(billions * 1e9, locale);
+  return new Intl.NumberFormat(formattingLocale(locale), { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol',
+    notation: 'compact', maximumSignificantDigits: 4 }).format(billions * 1e9);
 }
 
 export function fortuneCount(count: number, locale: Locale) {
   const options = { maximumSignificantDigits: 3 };
   if (locale === 'it' && count >= 1e9) return new Intl.NumberFormat(locale, options).format(count / 1e9) + ' miliardi';
   if (locale === 'it' && count >= 1e6) return new Intl.NumberFormat(locale, options).format(count / 1e6) + ' milioni';
-  return new Intl.NumberFormat(locale, { ...options, notation: 'compact', compactDisplay: 'long' }).format(count);
+  return formatAdultCount(count, locale, 'long');
 }
 
 export function fortunePercent(percentile: number, locale: Locale) {
   const decimals = percentile > 99.9 && percentile < 100 ? 3 : 1;
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: decimals }).format(percentile) + '%';
+  return new Intl.NumberFormat(formattingLocale(locale), { maximumFractionDigits: decimals }).format(percentile) + '%';
 }
 
 export function archiveEquivalent(millions: number, territory: string) {
@@ -93,7 +100,7 @@ export function fortunePath({ edition, person, territory, locale }: FortuneView)
 
 export function resolveFortune(id: string): FortuneView | null {
   const [key, locale, slug, territory, ...extra] = id.split('.');
-  if (extra.length || (locale !== 'en' && locale !== 'it') || !Object.hasOwn(editions, key)) return null;
+  if (extra.length || (!isLocale(locale)) || !Object.hasOwn(editions, key)) return null;
   const edition = key as EditionId;
   const snapshot = fortuneEdition(edition);
   if (!hasFortuneTerritory(territory, snapshot)) return null;

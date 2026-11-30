@@ -1,8 +1,12 @@
+import { translateCopy } from '@/lib/translate';
+import LanguageMessages from '@/components/LanguageMessages';
+import { getTranslator, messages } from '@/lib/translations';
 import { artworkRevision } from '@/lib/share-version';
 import type { Metadata } from 'next';
 import ShareButton from '@/components/share/ShareButton';
 import Link from 'next/link';
 import type { Locale } from '@/lib/contracts';
+import { languageLinks } from '@/lib/locales';
 import { aboutPath, atlasPath } from '@/lib/site';
 import DocumentLocale from './DocumentLocale';
 import SiteHeader from './SiteHeader';
@@ -36,38 +40,41 @@ const copy = {
 };
 
 export function aboutMetadata(locale: Locale): Metadata {
+  const text = translateCopy(getTranslator(locale), copy.en, copy.it);
   return {
-    title: copy[locale].label + ' | Disparity',
-    description: copy[locale].title,
+    title: text.label + ' | Disparity',
+    description: text.title,
     openGraph: { images: [{ url: '/api/share/section.' + locale + '.about/og?design=' + artworkRevision, width: 1200, height: 630 }] },
-    alternates: { canonical: aboutPath(locale), languages: { en: aboutPath('en'), it: aboutPath('it') } },
+    alternates: { canonical: aboutPath(locale), languages: languageLinks(aboutPath) },
   };
 }
 
 export default function About({ locale }: { locale: Locale }) {
-  const text = copy[locale];
+  const text = translateCopy(getTranslator(locale), copy.en, copy.it);
   return (
-    <div className={styles.page} lang={locale}>
-      <DocumentLocale locale={locale} />
-      <SiteHeader locale={locale} section="about" />
-      <main className={styles.article}>
-        <p className={styles.label}>{text.label}</p>
-        <h1>{text.title}</h1>
-        <div className={styles.body}>
-          <p>{text.opening}</p>
-          <p>{text.position}</p>
-        </div>
-        <section className={styles.contribution} aria-labelledby="contribute-heading">
-          <h2 id="contribute-heading">{text.collaborate}</h2>
-          <p>{text.contribution}</p>
-          <div className={styles.links}>
-            <ShareButton target={{ id: `section.${locale}.about`, path: aboutPath(locale), locale }} />
-            <a href={github + '/issues'}>{text.contribute} <span aria-hidden="true">↗</span></a>
-            <a href={github + '/blob/main/docs/sources.md'}>{text.sources} <span aria-hidden="true">↗</span></a>
-            <Link href={atlasPath(locale)}>{text.explore} <span aria-hidden="true">→</span></Link>
+    <LanguageMessages dictionary={messages(locale)}>
+      <div className={styles.page} lang={locale}>
+        <DocumentLocale locale={locale} />
+        <SiteHeader locale={locale} section="about" />
+        <main className={styles.article}>
+          <p className={styles.label}>{text.label}</p>
+          <h1>{text.title}</h1>
+          <div className={styles.body}>
+            <p>{text.opening}</p>
+            <p>{text.position}</p>
           </div>
-        </section>
-      </main>
-    </div>
+          <section className={styles.contribution} aria-labelledby="contribute-heading">
+            <h2 id="contribute-heading">{text.collaborate}</h2>
+            <p>{text.contribution}</p>
+            <div className={styles.links}>
+              <ShareButton target={{ id: `section.${locale}.about`, path: aboutPath(locale), locale }} />
+              <a href={github + '/issues'}>{text.contribute} <span aria-hidden="true">↗</span></a>
+              <a href={github + '/blob/main/docs/sources.md'}>{text.sources} <span aria-hidden="true">↗</span></a>
+              <Link href={atlasPath(locale)}>{text.explore} <span aria-hidden="true">→</span></Link>
+            </div>
+          </section>
+        </main>
+      </div>
+    </LanguageMessages>
   );
 }
