@@ -8,18 +8,18 @@ import Link from 'next/link';
 import type { Locale } from '@/lib/contracts';
 import { languageLinks } from '@/lib/locales';
 import { aboutPath, atlasPath } from '@/lib/site';
+import { manifesto } from '@/lib/messages/manifesto';
 import DocumentLocale from './DocumentLocale';
 import SiteHeader from './SiteHeader';
 import styles from './about.module.css';
 
 const github = 'https://github.com/f-gonzo/disparity';
+const gurriQuote = 'Like money and marriage, legitimacy exists objectively because vast numbers of the public agree, subjectively, that it does exist. If enough people change their minds, the authorizing magic is lost.';
 
 const copy = {
   en: {
     title: 'Wealth inequality should be impossible to ignore.',
-    label: 'The project',
-    opening: 'A billion is easy to say and hard to picture. Disparity starts with a different question. How many people, starting with the poorest, have to put their wealth together to match a single fortune or the wealth of the richest few?',
-    position: 'We see the concentration of wealth as one of the defining problems of our time, across political divides. Too often it drops out of view when public debate moves from one distraction to the next. We built Disparity to give that problem a scale people can see, discuss and share.',
+    label: 'Manifesto',
     collaborate: 'Help us make it visible.',
     contribution: 'Disparity is an open, collaborative project. Share a comparison that changes how you see the numbers, trace an estimate back to its source, or bring a better dataset, a correction or a visual idea to the GitHub repository.',
     explore: 'Explore the atlas',
@@ -28,9 +28,7 @@ const copy = {
   },
   it: {
     title: 'La disparità di ricchezza dovrebbe essere impossibile da ignorare.',
-    label: 'Il progetto',
-    opening: 'Un miliardo è facile da dire e difficile da immaginare. Disparity parte da un’altra domanda. Quante persone, partendo dalle più povere, devono sommare i propri patrimoni per raggiungere la ricchezza di una sola persona o quella dei più ricchi?',
-    position: 'Crediamo che la concentrazione della ricchezza sia uno dei problemi centrali del nostro tempo, al di là degli schieramenti politici. Troppo spesso sparisce dal dibattito pubblico, mentre l’attenzione si sposta da una distrazione all’altra. Abbiamo creato Disparity per rendere visibile la portata del problema e far sì che se ne possa discutere e condividere.',
+    label: 'Manifesto',
     collaborate: 'Aiutaci a renderla visibile.',
     contribution: 'Disparity è un progetto aperto e collaborativo. Condividi un confronto che cambia il modo in cui leggi i numeri, risali alla fonte di una stima o proponi su GitHub una fonte migliore, una correzione o un’idea per una nuova visualizzazione.',
     explore: 'Esplora l’atlante',
@@ -51,6 +49,8 @@ export function aboutMetadata(locale: Locale): Metadata {
 
 export default function About({ locale }: { locale: Locale }) {
   const text = translateCopy(getTranslator(locale), copy.en, copy.it);
+  const editorialLocale = locale === 'it' ? 'it' : 'en';
+  const editorial = manifesto[editorialLocale];
   return (
     <LanguageMessages dictionary={messages(locale)}>
       <div className={styles.page} lang={locale}>
@@ -59,9 +59,35 @@ export default function About({ locale }: { locale: Locale }) {
         <main className={styles.article}>
           <p className={styles.label}>{text.label}</p>
           <h1>{text.title}</h1>
-          <div className={styles.body}>
-            <p>{text.opening}</p>
-            <p>{text.position}</p>
+          <div className={styles.body} lang={editorialLocale}>
+            <p className={styles.lead}>{editorial.introduction}</p>
+            {editorial.sections.map(({ id, heading, paragraphs }) => (
+              <section key={id} className={styles.chapter} aria-labelledby={id}>
+                <h2 id={id}>{heading}</h2>
+                <div className={styles.paragraphs}>
+                  {paragraphs.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
+                </div>
+              </section>
+            ))}
+            <figure className={styles.quote} lang="en">
+              <blockquote>
+                <p>“{gurriQuote}”</p>
+              </blockquote>
+              <figcaption>
+                Martin Gurri · <cite><a href="https://press.stripe.com/the-revolt-of-the-public">The Revolt of the Public</a></cite>
+              </figcaption>
+            </figure>
+            <section className={styles.chapter} aria-labelledby="manifesto-references">
+              <h2 id="manifesto-references">{editorial.references}</h2>
+              <ul className={styles.references}>
+                <li><a href="https://wir2026.wid.world/insight/executive-summary/" lang="en">World Inequality Report 2026</a></li>
+                <li><a href="https://www.oecd.org/en/publications/mapping-trends-and-gaps-in-household-wealth-across-oecd-countries_4bb6ec53-en.html">{editorial.housingSource}</a></li>
+                <li>
+                  Johnny Harris · <a href="https://www.youtube.com/watch?v=4S25FfbFw4M" lang="en">Oligarchy is worse than you think</a>
+                  {' '}({editorial.videoLanguage})
+                </li>
+              </ul>
+            </section>
           </div>
           <section className={styles.contribution} aria-labelledby="contribute-heading">
             <h2 id="contribute-heading">{text.collaborate}</h2>
