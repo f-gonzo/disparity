@@ -1,12 +1,14 @@
 # Disparity
 
-**Un atlante aperto della disuguaglianza di ricchezza.**
+**Un progetto politico, aperto e apartitico sulla disuguaglianza di ricchezza.**
 
 Quanti adulti, partendo da chi ha meno, dovrebbero sommare il proprio patrimonio netto per raggiungere quello dello 0,1% più ricco? Come cambia la risposta da un paese all’altro o nel tempo?
 
-Disparity rende più facile vedere, verificare e discutere la concentrazione della ricchezza. L’atlante è la base di un progetto da costruire insieme, dove chiunque può mettere alla prova una stima, proporre una fonte migliore o trovare un modo più chiaro per raccontare i dati.
+Disparity vuole riportare la distribuzione della ricchezza al centro del dibattito pubblico. Quando la ricchezza si concentra, per chi parte con poco può diventare più difficile comprare casa, accedere al capitale o costruirsi un patrimonio. Usiamo dati pubblici e verificabili per capire chi beneficia delle regole attuali e quali riforme potrebbero rendere il capitalismo più equo.
 
-[Esplora l’atlante](https://disparity-eight.vercel.app/it) · [Consulta l’archivio dei miliardari](https://disparity-eight.vercel.app/it/billionaires) · [Contribuisci](#contribuisci) · [Read in English](README.md)
+L’atlante open source è il nostro primo passo. Chiunque può verificare un confronto, mettere in discussione una stima, proporre una fonte migliore o trovare un modo più chiaro per spiegare i dati.
+
+[Leggi il Manifesto](https://disparity-eight.vercel.app/it/about) · [Esplora l’atlante](https://disparity-eight.vercel.app/it) · [Consulta l’archivio dei miliardari](https://disparity-eight.vercel.app/it/billionaires) · [Contribuisci](#contribuisci) · [Read in English](README.md)
 
 [![Mondo, 2024. Lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, secondo una stima imputata da WID.](docs/images/wealth-atlas-it.png)](https://disparity-eight.vercel.app/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
 

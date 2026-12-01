@@ -1,12 +1,14 @@
 # Disparity
 
-**An open atlas of wealth inequality.**
+**An open, nonpartisan political project on wealth inequality.**
 
 How many adults, starting with those who have the least, would have to combine their net wealth to match the wealth of the richest 0.1%? How does that answer change across countries or over time?
 
-Disparity makes wealth concentration easier to see, verify and discuss. The atlas is a starting point for a shared project where anyone can question an estimate, bring better evidence or find a clearer way to tell the story.
+Disparity aims to put wealth distribution back at the center of public debate. As wealth concentrates, people who start with little can find it harder to afford a home, access capital or build wealth of their own. We use public, verifiable data to ask who benefits from the rules as they stand and which reforms could make capitalism fairer.
 
-[Explore the atlas](https://disparity-eight.vercel.app/) · [Browse the billionaire directory](https://disparity-eight.vercel.app/billionaires) · [Contribute](#contribute) · [Leggi in italiano](README.it.md)
+The open-source atlas is our first step. Anyone can check a comparison, challenge an estimate, bring better evidence or find a clearer way to explain the data.
+
+[Read the Manifesto](https://disparity-eight.vercel.app/about) · [Explore the atlas](https://disparity-eight.vercel.app/) · [Browse the billionaire directory](https://disparity-eight.vercel.app/billionaires) · [Contribute](#contribute) · [Leggi in italiano](README.it.md)
 
 [![World, 2024. The richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, according to an imputed WID estimate.](docs/images/wealth-atlas-en.png)](https://disparity-eight.vercel.app/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
