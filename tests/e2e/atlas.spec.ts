@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { artworkRevision } from "../../src/lib/share-version";
 
 test("opens the English atlas, exports one territory and restores its pinned state", async ({ page, request }) => {
   await page.goto("/");
@@ -189,7 +190,8 @@ test("opens a featured profile from the hero and exports its pinned story", asyn
 
   await page.goto("/p/2026-11.it.musk.IT");
   await expect(scope).toHaveValue("IT");
-  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", /\/p\/2026-11\.it\.musk\.IT\/image\?design=8$/);
+  const pinnedImage = new RegExp(String.raw`/p/2026-11\.it\.musk\.IT/image\?design=${artworkRevision}$`);
+  await expect(page.locator("meta[property='og:image']").first()).toHaveAttribute("content", pinnedImage);
   await scope.selectOption("FR");
   await expect(page).toHaveURL(/\/p\/2026-11\.it\.musk\.FR$/);
   await page.getByRole("button", { name: "Lingue" }).click();
@@ -234,6 +236,33 @@ test("filters and searches the full archive and opens a profile without a portra
   await page.getByRole("link", { name: "Atlas", exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   expect(pageErrors).toEqual([]);
+});
+
+test("shows each country’s inequality as the world tour moves", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await page.goto("/");
+  const map = page.getByRole("group", { name: "Wealth map" });
+  const play = map.getByRole("button", { name: "Play world tour" });
+  const pause = map.getByRole("button", { name: "Pause world tour" });
+  const unitedStates = map.getByText("United States", { exact: true });
+  const czechia = map.getByText("Czechia", { exact: true });
+
+  await expect(unitedStates).toHaveCount(0);
+  await play.click();
+  await expect(pause).toBeVisible();
+  await page.clock.runFor(12_000);
+  await expect(unitedStates).toBeVisible();
+  await expect(map.getByText("82.2%", { exact: true })).toBeVisible();
+
+  await page.clock.runFor(13_000);
+  await expect(czechia).toBeVisible();
+  await expect(unitedStates).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
+
+  await pause.click();
+  await expect(play).toBeVisible();
+  await expect(czechia).toHaveCount(0);
 });
 
 test("pans and zooms with trackpad, drag and pinch without selecting a country", async ({ page, browser }) => {

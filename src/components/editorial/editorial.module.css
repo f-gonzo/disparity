@@ -14,6 +14,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: min(980px, 100svh);
   padding: 28px var(--edge) 25px;
@@ -105,7 +106,7 @@
   pointer-events: auto;
   animation: text-in 590ms 340ms both;
 }
-.factLink span { color: var(--light); margin-left: 4px; }
+.factLink svg { color: var(--light); margin-inline-start: 4px; }
 .factLink:hover { color: var(--light); border-color: var(--light); }
 
 .exposure { z-index: 1; }
@@ -141,8 +142,8 @@
 }
 .exposureCaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 9px 20px; }
 .exposureCaption > div a { padding-block: 4px; color: var(--bone); font-size: .79rem; font-weight: 800; text-decoration: none; }
-.exposureCaption > div a span { color: var(--light); margin-left: 5px; }
-.exposureCaption > div { display: flex; gap: 18px; }
+.exposureCaption > div a svg { color: var(--light); margin-inline-start: 5px; }
+.exposureCaption > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
 .exposureCaption p { margin: 0; color: #c5b9ac; font: .68rem/1.4 var(--label); }
 .exposureCaption a:hover { color: var(--light); }
 .exposureCaption p a { text-underline-offset: 3px; }
@@ -197,7 +198,7 @@
 .name a { text-decoration: none; }
 .name a::after { content: ''; position: absolute; inset: 0; }
 .name a:hover { color: #8d2817; text-decoration: underline; }
-.name a > span { color: #8d2817; font-size: .73em; }
+.name a > svg { color: #8d2817; font-size: .85em; }
 .mobileBusiness { display: none; }
 .country { display: block; margin-top: 3px; color: #695e51; font: .65rem/1.2 var(--label); }
 .more { display: inline-flex; min-height: 45px; gap: 23px; align-items: center; margin-top: 21px; padding: 9px 13px; border: 1px solid #514438; background: transparent; color: var(--soot); cursor: pointer; font-size: .85rem; font-weight: 800; }
@@ -210,7 +211,7 @@
 .footer > a { text-underline-offset: 4px; }
 .footer > a:hover { color: var(--light); }
 .atlasLink { text-decoration: none; font: 800 clamp(2rem, 4.5vw, 4.3rem)/.96 var(--display); text-transform: uppercase; }
-.atlasLink span { color: var(--light); }
+.atlasLink svg { color: var(--light); }
 
 @keyframes strike {
   from { opacity: 0; transform: translateY(.16em); clip-path: inset(0 24% 54% 0); }
@@ -236,8 +237,9 @@
       linear-gradient(90deg, #161310 0%, #1613105e 29%, #16131000 75%),
       linear-gradient(180deg, #16131059, transparent 33%);
   }
-  .statement { align-self: end; padding-block: 150px 27px; }
-  .statement h1 { font-size: clamp(53px, 14.4vw, 74px); }
+  .statement { align-self: end; padding-block: clamp(120px, 36vw, 150px) 25px; }
+  .statement h1 { font-size: clamp(46px, 14.4vw, 74px); line-height: .87; }
+  .statement h1 span { hyphens: auto; }
   .kicker { font-size: .64rem; }
   .dek { max-width: 33ch; margin-top: 18px; }
   .measure { height: 18px; margin-bottom: 7px; }
@@ -246,15 +248,15 @@
   .exposureCaption { gap: 4px 9px; }
   .exposureCaption p { font-size: .57rem; }
   .directoryHead { display: grid; align-items: start; }
-  .directoryHead h2 { font-size: clamp(53px, 14vw, 80px); }
-  .search { width: min(100%, 350px); }
+  .directoryHead h2 { font-size: clamp(46px, 14vw, 75px); line-height: .86; hyphens: auto; }
   .ledger thead th { font-size: .57rem; line-height: 1.3; }
   .ledger thead th:first-child { width: 31px; }
-  .ledger thead th:nth-child(2) { width: 54%; }
-  .ledger thead th:last-child { width: 27%; }
+  .ledger thead th:nth-child(2) { width: auto; }
+  .ledger thead th:last-child { width: 34%; }
   .ledger :is(td, th):nth-child(3) { display: none; }
   .ledger :is(td, tbody th) { padding-block: 11px; }
   .name img { width: 27px; height: 35px; }
+  .name { gap: 7px; }
   .mobileBusiness { display: block; margin-top: 2px; color: #695e51; font-size: .64rem; font-weight: 600; }
   .footer { align-items: start; }
 }
@@ -273,10 +275,11 @@
 .search { display: flex; gap: 10px; flex: 0 1 420px; min-width: 320px; align-items: end; }
 .search > .searchField { display: block; flex: 1; min-width: 0; border: 0; }
 .searchField > div { display: grid; grid-template-columns: minmax(0, 1fr) 45px; border: 1px solid #71675d; }
-.countryFilter { flex: 0 1 150px; min-width: 114px; }
+.countryFilter { position: relative; flex: 0 1 150px; min-width: 114px; }
 .search .countryFilter { margin-bottom: 0; }
 .countryFilter span { display: block; margin-bottom: 7px; }
-.countryFilter select { width: 100%; min-height: 45px; padding: 5px 7px; font-size: .8rem; background: #eae2d5; color: var(--soot); border: 1px solid #71675d; }
+.countryFilter select { display: block; appearance: none; width: 100%; min-height: 45px; padding: 5px 28px 5px 9px; font: 700 .8rem var(--font-ui); background: #eae2d5; color: var(--soot); border: 1px solid #71675d; }
+.countryFilter::after { content: ''; position: absolute; right: 12px; bottom: 21px; width: 6px; height: 6px; border: solid var(--soot); border-width: 0 1px 1px 0; rotate: 45deg; pointer-events: none; }
 @media (max-width: 700px) {
   .directoryHead { display: grid; align-items: start; }
   .search { width: min(100%, 430px); min-width: 0; }
@@ -284,8 +287,11 @@
 @media (max-width: 520px) {
   .hero { min-height: max(600px, calc(100svh - 60px)); }
   .portrait { inset-block-start: 0; }
-  .search { gap: 6px; }
-  .countryFilter { flex-basis: 116px; }
+  .factLink { display: inline-flex; min-height: 44px; align-items: center; }
+  .rotation { gap: 6px; }
+  .rotation button { min-width: 44px; min-height: 44px; }
+  .search { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .countryFilter select { font-size: 1rem; text-overflow: ellipsis; }
 }
 
 .ledgerEquivalent {
@@ -298,7 +304,7 @@
 
 .ledgerEquivalent span { display: block; margin-top: 2px; color: #68584c; font-weight: 600; }
 
-.heroActions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.heroActions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: 100%; pointer-events: auto; }
 .directoryTools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 11px; }
 
 .editorial:where([lang]:not([lang="en"], [lang="it"])) .statement h1 {

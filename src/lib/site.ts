@@ -1,9 +1,11 @@
 import { localePrefix, type Locale } from "./locales";
 
+export const publicSiteOrigin = "https://www.disparityproject.org";
+
 export function getSiteOrigin(): string {
-  const configured = process.env.SITE_URL || process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  const configured = process.env.SITE_URL;
   if (configured) return new URL(configured.startsWith("https://") || configured.startsWith("http://") ? configured : `https://${configured}`).origin;
-  return "http://localhost:3000";
+  return publicSiteOrigin;
 }
 
 export function homePath(locale: Locale): string {

@@ -26,10 +26,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm test
-      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Check translations, calculation models and app contracts
+        run: pnpm test
+      - name: Check data integrity and import calculations
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: Check desktop and mobile usability and end-to-end behavior
+        run: pnpm test:e2e
         env:
           PLAYWRIGHT_PRODUCTION: "1"

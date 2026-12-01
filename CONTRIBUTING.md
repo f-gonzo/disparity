@@ -1,6 +1,6 @@
 # Contributing to Disparity
 
-Disparity is a nonpartisan political project that uses public, verifiable data to bring wealth distribution into public debate. You can contribute a source, a correction, a design idea, a translation or code. Issues and pull requests are welcome in English or Italian. The [community guidelines](CODE_OF_CONDUCT.md) apply to project discussions. [Manifesto in English](https://disparity-eight.vercel.app/about) · [Manifesto in italiano](https://disparity-eight.vercel.app/it/about)
+Disparity is a nonpartisan political project that uses public, verifiable data to bring wealth distribution into public debate. You can contribute a source, a correction, a design idea, a translation or code. Issues and pull requests are welcome in English or Italian. The [community guidelines](CODE_OF_CONDUCT.md) apply to project discussions. [Manifesto in English](https://www.disparityproject.org/about) · [Manifesto in italiano](https://www.disparityproject.org/it/about)
 
 ## Start with an issue
 

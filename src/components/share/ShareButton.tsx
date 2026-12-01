@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createReportId, type AtlasTopic, type Locale, type ReportState } from '@/lib/contracts';
 import { useTranslations } from '@/components/LanguageMessages';
@@ -25,7 +26,7 @@ export default function ShareButton(props: ShareProps) {
   return (
     <>
       <button className={styles.trigger} data-compact={props.compact || undefined} type="button" disabled={props.disabled} aria-haspopup="dialog" onClick={() => { props.onOpen?.(); setSelected(target); }}>
-        <span>{props.label ?? copy.share}</span><span aria-hidden="true">↗</span>
+        <span>{props.label ?? copy.share}</span><Icon name="arrow-up-right" />
       </button>
       {selected && <ShareDialog key={selected.id} target={selected} close={() => setSelected(null)} />}
     </>
@@ -44,7 +45,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   const { id, path, locale } = target;
   const t = useTranslations(locale);
   const copy = translateCopy(t, labels.en, labels.it);
-  const link = new URL(path, window.location.origin).href;
+  const link = new URL(path, document.documentElement.dataset.siteOrigin ?? window.location.origin).href;
   const [ready, setReady] = useState<{ art: Artwork; picture?: ArtworkPicture } | null>(null);
   const [kind, setKind] = useState<ExportKind>('story');
   const [artStyle, setArtStyle] = useState<ArtworkStyle>('field');
@@ -187,7 +188,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
       <div className={styles.panel}>
         <div className={styles.heading}>
           <h2 id={titleId}>{copy.title}</h2>
-          <button className={styles.close} type="button" onClick={dismiss} aria-label={copy.close}>×</button>
+          <button className={styles.close} type="button" onClick={dismiss} aria-label={copy.close}><Icon name="close" /></button>
         </div>
         <div className={styles.grid}>
           <div className={styles.preview} data-layout={layout} aria-busy={!ready && !message}>
@@ -220,13 +221,13 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
             </div>
             <div className={styles.output}>
               {asset ? (
-                <a className={styles.action} href={asset.url} download={asset.file.name}>{copy.download} {fileType}<span aria-hidden="true">↓</span></a>
+                <a className={styles.action} href={asset.url} download={asset.file.name}>{copy.download} {fileType}<Icon name="arrow-down" /></a>
               ) : (
                 <button type="button" className={styles.action} disabled={!ready || busy} onClick={() => void createFile()}>
-                  {copy.create} {fileType}<span aria-hidden="true">↓</span>
+                  {copy.create} {fileType}<Icon name="arrow-down" />
                 </button>
               )}
-              {kind === 'motion' && ready && <button type="button" className={styles.textButton} onClick={() => setReplay(value => value + 1)}>{copy.replay} ↻</button>}
+              {kind === 'motion' && ready && <button type="button" className={styles.textButton} onClick={() => setReplay(value => value + 1)}>{copy.replay} <Icon name="replay" /></button>}
               {asset && typeof navigator.canShare === 'function' && navigator.canShare({ files: [asset.file] }) && (
                 <button type="button" className={styles.textButton} onClick={() => void share({ files: [asset.file] })}>{copy.shareFile}</button>
               )}
@@ -239,7 +240,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
                 {ready && <button type="button" className={styles.textButton} onClick={() => void copyText(quote, true)}>{copy.copyQuote}</button>}
                 {typeof navigator.share === 'function' && (
                   <button type="button" className={styles.textButton} onClick={() => void share({ url: link, title: 'Disparity', text: ready ? ready.art.quote + '\n' + callToAction : undefined })}>
-                    {copy.share} ↗
+                    {copy.share} <Icon name="arrow-up-right" />
                   </button>
                 )}
               </div>

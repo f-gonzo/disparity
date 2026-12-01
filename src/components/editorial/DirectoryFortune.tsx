@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { formattingLocale } from '@/lib/locales';
 import { useTranslations } from "@/components/LanguageMessages";
 import Image from 'next/image';
@@ -61,7 +62,7 @@ export default function DirectoryFortune({ entry, locale, initialScope, countryN
         <p className={atlas.comparisonSources}>
           <a href={DIRECTORY_SOURCE}>Gapminder 2025</a>
           <a href="https://wid.world/data/">WID</a>
-          <a href="https://www.bls.gov/cpi/tables/supplemental-files/historical-cpi-u-202412.pdf">CPI-U ↗</a>
+          <a href="https://www.bls.gov/cpi/tables/supplemental-files/historical-cpi-u-202412.pdf">CPI-U <Icon name="arrow-up-right" /></a>
         </p>
       </div>
       <div className={atlas.profileShare}>
@@ -86,12 +87,12 @@ export default function DirectoryFortune({ entry, locale, initialScope, countryN
             {t(" · Resized, cropped in the interface.", " · Ridimensionata, ritaglio in pagina.")}
           </p>}
           {!entry.portrait && <p><a href={'https://commons.wikimedia.org/w/index.php?search=' + encodeURIComponent(entry.name) + '&title=Special:MediaSearch&type=image'}>
-            {t("Look for a portrait on Wikimedia Commons", "Cerca un ritratto su Wikimedia Commons")} ↗
+            {t("Look for a portrait on Wikimedia Commons", "Cerca un ritratto su Wikimedia Commons")} <Icon name="arrow-up-right" />
           </a></p>}
         </details>
         {featured && (
           <Link href={fortunePath({ person: featured, edition: FORTUNES.edition, locale, territory })}>
-            {t("Forbes estimate · November 2026", "Stima Forbes · novembre 2026")} ↗
+            {t("Forbes estimate · November 2026", "Stima Forbes · novembre 2026")} <Icon name="arrow-up-right" />
           </Link>
         )}
       </section>

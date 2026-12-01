@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { useTranslations } from "@/components/LanguageMessages";
 import ShareButton from '@/components/share/ShareButton';
 import Link from 'next/link';
@@ -54,9 +55,9 @@ export default function EditorialHero({ locale }: { locale: Locale }) {
         </h1>
         <p className={styles.dek}>{t("{arg1}’s fortune matches the combined net wealth of the poorest {arg2} adults on Earth.", "{arg1} detiene quanto circa {arg2} di adulti, sommando i patrimoni netti dai più poveri in su.", { arg1: lead.name, arg2: fortuneCount(equivalent.count, locale) })}</p>
         <div className={styles.heroActions}>
-        <Link className={styles.factLink} href={href} onFocus={() => setPaused(true)}>
-          {t("See the numbers", "Verifica e condividi")} <span aria-hidden="true">↗</span>
-        </Link>
+          <Link className={styles.factLink} href={href} onFocus={() => setPaused(true)}>
+            {t("See the numbers", "Verifica e condividi")} <Icon name="arrow-up-right" />
+          </Link>
           <ShareButton target={{ id: href.slice(3), path: href, locale }} compact onOpen={() => setPaused(true)} />
         </div>
       </div>
@@ -67,14 +68,16 @@ export default function EditorialHero({ locale }: { locale: Locale }) {
         </div>
         <div className={styles.exposureCaption}>
           <div>
-            <a href="#billionaires">{t("See the billionaires", "Esplora i miliardari")} <span aria-hidden="true">↓</span></a>
+            <a href="#billionaires">{t("See the billionaires", "Esplora i miliardari")} <Icon name="arrow-down" /></a>
             <div className={styles.rotation} aria-label={t("Featured profiles", "Profili in evidenza")}>
-              <button type="button" onClick={() => step(-1)} aria-label={t("Previous profile", "Profilo precedente")}>←</button>
+              <button type="button" onClick={() => step(-1)} aria-label={t("Previous profile", "Profilo precedente")}><Icon name="arrow-left" /></button>
               {!reducedMotion && (
                 <button type="button" onClick={() => setPaused(current => !current)}
-                  aria-label={paused ? (t("Resume rotation", "Riprendi rotazione")) : (t("Pause rotation", "Pausa rotazione"))}>{paused ? '▶' : 'Ⅱ'}</button>
+                  aria-label={paused ? (t("Resume rotation", "Riprendi rotazione")) : (t("Pause rotation", "Pausa rotazione"))}>
+                  <Icon name={paused ? 'play' : 'pause'} />
+                </button>
               )}
-              <button type="button" onClick={() => step(1)} aria-label={t("Next profile", "Profilo successivo")}>→</button>
+              <button type="button" onClick={() => step(1)} aria-label={t("Next profile", "Profilo successivo")}><Icon name="arrow-right" /></button>
             </div>
           </div>
           <p>{fortuneAmount(lead.billions, locale)} · <a href={FORTUNES.source}>Forbes {fortuneDate(locale)}</a> · <a href="https://wid.world/data/">WID</a></p>

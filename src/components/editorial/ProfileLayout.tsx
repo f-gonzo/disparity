@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import LanguageMessages from '@/components/LanguageMessages';
 import { getTranslator, messages } from '@/lib/translations';
 import Link from 'next/link';
@@ -20,7 +21,7 @@ export default function ProfileLayout({ locale, alternates, name, children }: {
         <SiteHeader locale={locale} section="billionaires" alternates={alternates} />
         <main className={styles.content}>
           <Link className={styles.back} href={billionairesPath(locale) + '#billionaires'}>
-            ← {t("All billionaires", "Tutti i miliardari")}
+            <Icon name="arrow-left" /> {t("All billionaires", "Tutti i miliardari")}
           </Link>
           <h1>{name}</h1>
           <div className={atlas.editorialPanelTheme}>{children}</div>

@@ -84,7 +84,8 @@ export const mapCountries: MapCountry[] = mapFeatures.flatMap(({ id, geometry, p
   const polygons = geometry.type === 'Polygon' ? [geometry.coordinates]
     : geometry.type === 'MultiPolygon' ? geometry.coordinates : [];
   return [{
-    id: id?.toString() ?? `territory-${index}`,
+    // The atlas assigns the same country code to some separate features.
+    id: `feature-${index}`,
     code,
     polygons: polygons.flatMap(projectPolygon),
   }];
@@ -99,6 +100,30 @@ for (const code of ['CY', 'LU', 'MT']) {
     return [x + 0.8 * Math.cos(angle), y + 0.8 * Math.sin(angle)];
   });
   mapCountries.push({ id: code, code, polygons: [[ring]] });
+}
+
+let countryPaths: { code?: TerritoryCode; path: Path2D }[] | undefined;
+
+export function mapCountryPaths() {
+  return countryPaths ??= mapCountries.map(({ code, polygons }) => {
+    const path = new Path2D();
+    for (const polygon of polygons) {
+      for (const ring of polygon) {
+        if (ring.length === 0) continue;
+        path.moveTo(...ring[0]);
+        for (const point of ring.slice(1)) path.lineTo(...point);
+        path.closePath();
+      }
+    }
+    return { code, path };
+  });
+}
+
+export function countryAtPoint(context: CanvasRenderingContext2D, x: number, y: number) {
+  for (const { code, path } of mapCountryPaths()) {
+    if (code && context.isPointInPath(path, x, y, 'evenodd')) return code;
+  }
+  return null;
 }
 
 export const graticule: Point[][] = [

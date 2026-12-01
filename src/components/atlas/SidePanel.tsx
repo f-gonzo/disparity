@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import styles from './atlas.module.css';
 
@@ -29,7 +30,7 @@ export default function SidePanel({ title, closeLabel, onClose, children }: {
       <div className={styles.panelInterior}>
         <div className={styles.panelHeader}>
           <h2 id={titleId}>{title}</h2>
-          <button type="button" ref={closeButton} onClick={close} aria-label={closeLabel}>×</button>
+          <button type="button" ref={closeButton} onClick={close} aria-label={closeLabel}><Icon name="close" /></button>
         </div>
         {children}
       </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { useTranslations } from "@/components/LanguageMessages";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import ShareButton from '@/components/share/ShareButton';
@@ -181,7 +182,7 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
                     {person.worldPeople != null && <span className={styles.inlinePopulation}>≈ {formatAdultCount(person.worldPeople, locale)}</span>}
                   </small>}
                 </span>
-                <span aria-hidden="true">↗</span>
+                <Icon name="arrow-up-right" />
               </Link>
             </li>
           ))}
@@ -189,7 +190,7 @@ function NearbyProfiles({ people, territory, locale }: { people: BillionaireRow[
         </>
       ) : <p>{t("No fortunes recorded for this territory.", "Nessun profilo censito per questo territorio.")}</p>}
       <Link className={styles.directoryLink} href={billionairesPath(locale) + (territory === 'WO' ? '' : '?country=' + territory) + '#billionaires'}>
-        {t("Open the billionaire directory", "Apri l’archivio dei miliardari")} <span aria-hidden="true">↗</span>
+        {t("Open the billionaire directory", "Apri l’archivio dei miliardari")} <Icon name="arrow-up-right" />
       </Link>
     </section>
   );
@@ -211,7 +212,7 @@ function CountryRanking({ rows, locale, active, onPick }: {
               <strong>{formatShare(value, locale)}</strong>
               {adults !== undefined && <small>≈ {formatAdultCount(adults, locale)}</small>}
             </span>
-            <span aria-hidden="true">↗</span>
+            <Icon name="arrow-up-right" />
           </button>
         </li>
       ))}
@@ -509,14 +510,14 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             </div>
             <div className={styles.tabActions}>
               <button className={styles.tabDetail} type="button" aria-haspopup="dialog"
-                onClick={() => setPanel(tab === 'billionaires' ? 'fortunes' : tab === 'breakdown' ? 'distribution' : 'ranking')}>{tabDetail} <span aria-hidden="true">↗</span></button>
+                onClick={() => setPanel(tab === 'billionaires' ? 'fortunes' : tab === 'breakdown' ? 'distribution' : 'ranking')}>{tabDetail} <Icon name="arrow-up-right" /></button>
               <ShareButton state={selection} topic={tab} disabled={!hasComparableValues} compact
                 label={t("Share {arg1}", "Condividi · {arg2}", { arg1: tabLabels[tab].toLowerCase(), arg2: tabLabels[tab] })} />
             </div>
           </div>
         </aside>
         <footer className={styles.atlasSources}>
-          <a href={snapshot.source.url}>{snapshot.source.name} ↗</a>
+          <a href={snapshot.source.url}>{snapshot.source.name} <Icon name="arrow-up-right" /></a>
           <button type="button" aria-haspopup="dialog" onClick={() => setPanel('methodology')}>{t("Methodology", "Metodo")}</button>
           <button type="button" aria-haspopup="dialog" onClick={() => setPanel('filings')}>{t("SEC filings", "Depositi SEC")}</button>
         </footer>
@@ -543,7 +544,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           {panel === 'filings' && <Filings locale={locale} />}
           {panel === 'methodology' && methodology}
           {['methodology', 'distribution', 'ranking'].includes(panel) && <div className={styles.source}>
-            <a href={snapshot.source.url}>{snapshot.source.name} ↗</a>
+            <a href={snapshot.source.url}>{snapshot.source.name} <Icon name="arrow-up-right" /></a>
             <span>{t("Data year", "Anno dei dati")} · {year}</span>
             {sourceUpdated && <span>{t("Source checked", "Fonte verificata il")} {sourceUpdated}</span>}
           </div>}

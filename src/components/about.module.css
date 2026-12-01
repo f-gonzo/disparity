@@ -37,11 +37,12 @@
 .contribution { padding: clamp(19px, 4vw, 36px); border: 1px solid #b8988050; border-radius: 24px 12px 32px 12px; background: linear-gradient(135deg, #f1c1a920, #eee0d208 60%); backdrop-filter: blur(20px); }
 .contribution h2 { margin: 0 0 8px; }
 .contribution p { max-width: 60ch; }
-.links { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 22px; }
-.links a { color: var(--ink); font-size: .83rem; font-weight: 750; text-underline-offset: 5px; }
-.links a span, .links a:hover { color: var(--accent); }
+.links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 22px; }
+.links a { padding-block: 8px; color: var(--ink); font-size: .83rem; font-weight: 750; text-underline-offset: 5px; }
+.links a svg, .links a:hover { color: var(--accent); }
 @media (max-width: 630px) {
   .chapter { grid-template-columns: 1fr; }
 }
 
 .article :is(h1, h2) { hyphens: auto; overflow-wrap: anywhere; }
+.article { overflow-wrap: anywhere; }

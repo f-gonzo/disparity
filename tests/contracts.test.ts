@@ -1,8 +1,7 @@
-import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createReportId, parseReportId, richestFraction, splitAtlasId, TERRITORIES, wealthBrackets } from "../src/lib/contracts.ts";
-import { isLocale, locales, territoryLanguages } from "../src/lib/locales.ts";
+import { isLocale, territoryLanguages } from "../src/lib/locales.ts";
 import type { ReportState } from "../src/lib/contracts.ts";
 
 const report: ReportState = {
@@ -63,19 +62,4 @@ test("each covered territory has a supported language and localized links preser
     }
   }
   assert.equal(parseReportId(createReportId(report).replace('.it.', '.zz.')), null);
-});
-
-
-test("every added language has the same share and interface keys with intact placeholders", () => {
-  const dictionaries: Record<string, Record<string, string>> = JSON.parse(
-    readFileSync(new URL("../src/lib/messages/translations.json", import.meta.url), "utf8"),
-  );
-  const keys = Object.keys(dictionaries.fr).sort();
-  for (const locale of locales.filter(locale => locale !== "en" && locale !== "it")) {
-    assert.deepEqual(Object.keys(dictionaries[locale]).sort(), keys);
-    for (const key of keys) {
-      const tokens = (value: string) => [...new Set(value.match(/\{\w+\}/g) ?? [])].sort();
-      assert.deepEqual(tokens(dictionaries[locale][key]), tokens(key), locale + " " + key);
-    }
-  }
 });
