@@ -23,7 +23,7 @@ export default function SiteHeader({ locale, section, alternates, preferredLangu
       <nav aria-label={t("Sections", "Sezioni")}>
         <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined}>{t("Atlas", "Atlante")}</Link>
         <Link href={billionairesPath(locale)} aria-current={section === 'billionaires' ? 'page' : undefined}>{t("Billionaires", "Miliardari")}</Link>
-        <Link href={aboutPath(locale)} aria-current={section === 'about' ? 'page' : undefined}>{t("About", "Progetto")}</Link>
+        <Link href={aboutPath(locale)} aria-current={section === 'about' ? 'page' : undefined}>{t("Manifesto", "Manifesto")}</Link>
       </nav>
       <div className={styles.utilities}>
         <a className={styles.github} href="https://github.com/f-gonzo/disparity" aria-label="GitHub">

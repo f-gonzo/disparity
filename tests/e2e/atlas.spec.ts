@@ -145,9 +145,15 @@ test("reveals the Italian timeline on demand and changes the year", async ({ pag
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(page.getByRole("link", { name: "GitHub" })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  await page.getByRole("link", { name: "Progetto", exact: true }).click();
+  await page.getByRole("link", { name: "Manifesto", exact: true }).click();
+  await expect(page).toHaveURL("/it/about");
+  await expect(page.getByRole("link", { name: "Manifesto", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { name: /impossibile da ignorare/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Un progetto politico e apartitico" })).toBeVisible();
+  await expect(page.locator("blockquote")).toContainText("the authorizing magic is lost");
+  await expect(page.getByRole("link", { name: "Oligarchy is worse than you think" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=4S25FfbFw4M");
   await expect(page.getByRole("link", { name: "Contribuisci su GitHub" })).toHaveAttribute("href", "https://github.com/f-gonzo/disparity/issues");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("opens a featured profile from the hero and exports its pinned story", async ({ page, request }) => {
