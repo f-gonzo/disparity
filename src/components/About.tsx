@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import { translateCopy } from '@/lib/translate';
 import LanguageMessages from '@/components/LanguageMessages';
 import { getTranslator, messages } from '@/lib/translations';
@@ -94,9 +95,9 @@ export default function About({ locale }: { locale: Locale }) {
             <p>{text.contribution}</p>
             <div className={styles.links}>
               <ShareButton target={{ id: `section.${locale}.about`, path: aboutPath(locale), locale }} />
-              <a href={github + '/issues'}>{text.contribute} <span aria-hidden="true">↗</span></a>
-              <a href={github + '/blob/main/docs/sources.md'}>{text.sources} <span aria-hidden="true">↗</span></a>
-              <Link href={atlasPath(locale)}>{text.explore} <span aria-hidden="true">→</span></Link>
+              <a href={github + '/issues'}>{text.contribute} <Icon name="arrow-up-right" /></a>
+              <a href={github + '/blob/main/docs/sources.md'}>{text.sources} <Icon name="arrow-up-right" /></a>
+              <Link href={atlasPath(locale)}>{text.explore} <Icon name="arrow-right" /></Link>
             </div>
           </section>
         </main>

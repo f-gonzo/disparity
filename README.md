@@ -8,18 +8,18 @@ Disparity aims to put wealth distribution back at the center of public debate. A
 
 The open-source atlas is our first step. Anyone can check a comparison, challenge an estimate, bring better evidence or find a clearer way to explain the data.
 
-[Read the Manifesto](https://disparity-eight.vercel.app/about) · [Explore the atlas](https://disparity-eight.vercel.app/) · [Browse the billionaire directory](https://disparity-eight.vercel.app/billionaires) · [Contribute](#contribute) · [Leggi in italiano](README.it.md)
+[Read the Manifesto](https://www.disparityproject.org/about) · [Explore the atlas](https://www.disparityproject.org/) · [Browse the billionaire directory](https://www.disparityproject.org/billionaires) · [Contribute](#contribute) · [Leggi in italiano](README.it.md)
 
-[![World, 2024. The richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, according to an imputed WID estimate.](docs/images/wealth-atlas-en.png)](https://disparity-eight.vercel.app/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
+[![World, 2024. The richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, according to an imputed WID estimate.](docs/images/wealth-atlas-en.png)](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
-**Try a comparison.** In the 2024 world estimate, the richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, about 4.65 billion people. WID flags the underlying observation as imputed, meaning it was estimated to fill a gap in the source data. Open the example, pick a country or a year, and see how the comparison changes. [Open the versioned 2024 view](https://disparity-eight.vercel.app/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
+**Try a comparison.** In the 2024 world estimate, the richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, about 4.65 billion people. WID flags the underlying observation as imputed, meaning it was estimated to fill a gap in the source data. Open the example, pick a country or a year, and see how the comparison changes. [Open the versioned 2024 view](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
 ## What you can explore
 
 | Where | What you can do |
 | --- | --- |
-| [Wealth atlas](https://disparity-eight.vercel.app/) | Explore the world and 35 countries. Switch between the top 0.1% and top 1%, open the timeline, or see how wealth is distributed across groups. |
-| [Billionaire directory](https://disparity-eight.vercel.app/billionaires) | Search 4,119 entries from Gapminder’s 2025 archive and see how individual fortunes compare with the combined wealth of adults at the bottom. Featured profiles have separately sourced, dated estimates. |
+| [Wealth atlas](https://www.disparityproject.org/) | Explore the world and 35 countries. Switch between the top 0.1% and top 1%, open the timeline, or see how wealth is distributed across groups. |
+| [Billionaire directory](https://www.disparityproject.org/billionaires) | Search 4,119 entries from Gapminder’s 2025 archive and see how individual fortunes compare with the combined wealth of adults at the bottom. Featured profiles have separately sourced, dated estimates. |
 | **Share a view** | Copy a link to the underlying data revision, download a PNG, or make a short animated MP4 from the atlas. |
 
 ## How to read the numbers

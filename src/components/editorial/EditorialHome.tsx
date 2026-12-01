@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import LanguageMessages from '@/components/LanguageMessages';
 import { getTranslator, messages } from '@/lib/translations';
 import Link from 'next/link';
@@ -30,8 +31,8 @@ export default function EditorialHome({ locale, country = '' }: { locale: Locale
             initialCountry={initialCountry} countries={countries} archiveTotal={all.total} />
         </main>
         <footer className={styles.footer}>
-          <Link className={styles.atlasLink} href={atlasPath(locale)}>{t("Explore the atlas", "Esplora l’atlante")} <span aria-hidden="true">↗</span></Link>
-          <a href="https://github.com/f-gonzo/disparity/blob/main/docs/sources.md">{t("Sources and methodology", "Fonti e metodo")} ↗</a>
+          <Link className={styles.atlasLink} href={atlasPath(locale)}>{t("Explore the atlas", "Esplora l’atlante")} <Icon name="arrow-up-right" /></Link>
+          <a href="https://github.com/f-gonzo/disparity/blob/main/docs/sources.md">{t("Sources and methodology", "Fonti e metodo")} <Icon name="arrow-up-right" /></a>
         </footer>
       </div>
     </LanguageMessages>

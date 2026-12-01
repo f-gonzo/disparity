@@ -2,6 +2,7 @@ import { unstable_cache } from 'next/cache';
 import fallback from '../../data/sec-form4-fallback.json';
 import type { Filing, FilingsResponse } from './contracts';
 import { getString, parseOwnershipDocument, record } from './sec-form4';
+import { publicSiteOrigin } from './site';
 
 const REFRESH_SECONDS = 15 * 60;
 const FILINGS_PER_COMPANY = 2;
@@ -59,8 +60,7 @@ function listCompanyFilings(issuer: Issuer, input: unknown): FilingMetadata[] {
 }
 
 async function fetchSec(url: string, accept: string): Promise<Response> {
-  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  const userAgent = process.env.SEC_USER_AGENT?.trim() || `Disparity (${productionHost ? `https://${productionHost}` : 'https://disparity.vercel.app'})`;
+  const userAgent = process.env.SEC_USER_AGENT?.trim() || `Disparity (${publicSiteOrigin})`;
   const response = await fetch(url, {
     cache: 'no-store',
     headers: { 'User-Agent': userAgent, Accept: accept },

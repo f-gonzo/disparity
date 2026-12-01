@@ -8,18 +8,18 @@ Disparity vuole riportare la distribuzione della ricchezza al centro del dibatti
 
 L’atlante open source è il nostro primo passo. Chiunque può verificare un confronto, mettere in discussione una stima, proporre una fonte migliore o trovare un modo più chiaro per spiegare i dati.
 
-[Leggi il Manifesto](https://disparity-eight.vercel.app/it/about) · [Esplora l’atlante](https://disparity-eight.vercel.app/it) · [Consulta l’archivio dei miliardari](https://disparity-eight.vercel.app/it/billionaires) · [Contribuisci](#contribuisci) · [Read in English](README.md)
+[Leggi il Manifesto](https://www.disparityproject.org/it/about) · [Esplora l’atlante](https://www.disparityproject.org/it) · [Consulta l’archivio dei miliardari](https://www.disparityproject.org/it/billionaires) · [Contribuisci](#contribuisci) · [Read in English](README.md)
 
-[![Mondo, 2024. Lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, secondo una stima imputata da WID.](docs/images/wealth-atlas-it.png)](https://disparity-eight.vercel.app/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
+[![Mondo, 2024. Lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, secondo una stima imputata da WID.](docs/images/wealth-atlas-it.png)](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
-**Prova un confronto.** Nella stima mondiale del 2024, lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, circa 4,65 miliardi di persone. WID segnala che il dato di partenza è stato stimato per colmare una lacuna nei dati di origine. Apri l’esempio, scegli un paese o cambia anno e osserva come cambia il confronto. [Apri la vista del 2024 con i dati originali del confronto](https://disparity-eight.vercel.app/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
+**Prova un confronto.** Nella stima mondiale del 2024, lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, circa 4,65 miliardi di persone. WID segnala che il dato di partenza è stato stimato per colmare una lacuna nei dati di origine. Apri l’esempio, scegli un paese o cambia anno e osserva come cambia il confronto. [Apri la vista del 2024 con i dati originali del confronto](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
 ## Cosa puoi esplorare
 
 | Dove | Cosa puoi fare |
 | --- | --- |
-| [Atlante della ricchezza](https://disparity-eight.vercel.app/it) | Esplora il mondo e 35 paesi. Passa dallo 0,1% all’1% più ricco, apri la cronologia o guarda come si distribuisce la ricchezza tra le fasce. |
-| [Archivio dei miliardari](https://disparity-eight.vercel.app/it/billionaires) | Cerca tra le 4.119 voci dell’archivio Gapminder 2025 e confronta i singoli patrimoni con quelli degli adulti più poveri messi insieme. I profili in evidenza usano stime datate con fonti distinte. |
+| [Atlante della ricchezza](https://www.disparityproject.org/it) | Esplora il mondo e 35 paesi. Passa dallo 0,1% all’1% più ricco, apri la cronologia o guarda come si distribuisce la ricchezza tra le fasce. |
+| [Archivio dei miliardari](https://www.disparityproject.org/it/billionaires) | Cerca tra le 4.119 voci dell’archivio Gapminder 2025 e confronta i singoli patrimoni con quelli degli adulti più poveri messi insieme. I profili in evidenza usano stime datate con fonti distinte. |
 | **Condivisione** | Copia un link legato alla versione dei dati, scarica un PNG o crea un breve MP4 animato dall’atlante. |
 
 ## Come leggere i numeri

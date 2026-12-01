@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { formattingLocale } from '@/lib/locales';
 import { useTranslations } from "@/components/LanguageMessages";
 import ShareButton from '@/components/share/ShareButton';
@@ -82,7 +83,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
               <input id="billionaire-search" type="search" value={draft} maxLength={100}
                 placeholder={t("First or last name", "Nome o cognome")}
                 onChange={event => { setDraft(event.target.value); if (!event.target.value) void load('', country); }} />
-              <button type="submit" aria-label={t("Search", "Cerca")}>↵</button>
+              <button type="submit" aria-label={t("Search", "Cerca")}><Icon name="search" /></button>
             </div>
           </div>
         </form>
@@ -116,7 +117,7 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
                     <div className={styles.name}>
                       {person.portrait && <Image src={`/portraits/${person.portrait}.jpg`} alt="" width={40} height={46} />}
                       <div>
-                        <Link href={directoryProfilePath(person.id, locale)}>{person.name} <span aria-hidden="true">↗</span></Link>
+                        <Link href={directoryProfilePath(person.id, locale)}>{person.name} <Icon name="arrow-up-right" /></Link>
                         <span className={styles.country}>{place}</span>
                         {person.business && <span className={styles.mobileBusiness}>{person.business}</span>}
                       </div>
@@ -138,10 +139,10 @@ export default function BillionaireDirectory({ initial, locale, initialCountry, 
       </div>
       {page.entries.length < page.total && (
         <button type="button" className={styles.more} disabled={status === 'loading'} onClick={() => void load(query, country, true)}>
-          {t("Show more names", "Mostra altri nomi")} <span aria-hidden="true">↓</span>
+          {t("Show more names", "Mostra altri nomi")} <Icon name="arrow-down" />
         </button>
       )}
-      <p className={styles.directorySource}>{t("Net worth in constant 2021 US dollars. Percentages show how many of the world’s poorest adults hold the same net wealth combined (WID).", "Patrimoni in dollari costanti del 2021. Le percentuali indicano quanti adulti, dai più poveri al mondo in su, detengono insieme lo stesso patrimonio (WID).")} <a href={DIRECTORY_SOURCE}>{t("Gapminder data and methodology", "Dati e metodo Gapminder")} ↗</a></p>
+      <p className={styles.directorySource}>{t("Net worth in constant 2021 US dollars. Percentages show how many of the world’s poorest adults hold the same net wealth combined (WID).", "Patrimoni in dollari costanti del 2021. Le percentuali indicano quanti adulti, dai più poveri al mondo in su, detengono insieme lo stesso patrimonio (WID).")} <a href={DIRECTORY_SOURCE}>{t("Gapminder data and methodology", "Dati e metodo Gapminder")} <Icon name="arrow-up-right" /></a></p>
     </section>
   );
 }

@@ -44,6 +44,14 @@ class WidImportTests(unittest.TestCase):
         self.assertEqual(row['equivalent'], {'top01': 22.4})
         self.assertEqual(row['adults'], 702100)
 
+    def test_equivalent_crossing_distinguishes_an_exact_boundary_from_exhausting_the_curve(self):
+        values = [0] * len(update_wid.BUCKETS)
+        values[:3] = [-200, 500, 100]
+        self.assertEqual(update_wid.crossing(values, 3), 2)
+        self.assertEqual(update_wid.crossing(values, 3.5), 2.5)
+        self.assertEqual(update_wid.crossing(values, 4), 3)
+        self.assertIsNone(update_wid.crossing(values, 5))
+
     def test_identical_duplicates_are_harmless_and_conflicts_fail(self):
         row = 'US;shweal992j;p99.9p100;2024;0.2;1\n'
         self.assertEqual(len(update_wid.read_series(io.StringIO(HEADER + row + row), 'US')), 1)

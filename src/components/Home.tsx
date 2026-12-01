@@ -1,3 +1,4 @@
+import Icon from '@/components/Icon';
 import { translateCopy } from '@/lib/translate';
 import LanguageMessages from '@/components/LanguageMessages';
 import { getTranslator, messages } from '@/lib/translations';
@@ -55,8 +56,8 @@ export default function Home({ locale, snapshot = getLatestSnapshot(), initialSt
               ))}
             </dl>
             <div className="methods-links">
-              <a href="https://wid.world/methodology/">{copy.sources} <span aria-hidden="true">↗</span></a>
-              <a href="https://github.com/f-gonzo/disparity/blob/main/docs/sources.md">{copy.project} <span aria-hidden="true">↗</span></a>
+              <a href="https://wid.world/methodology/">{copy.sources} <Icon name="arrow-up-right" /></a>
+              <a href="https://github.com/f-gonzo/disparity/blob/main/docs/sources.md">{copy.project} <Icon name="arrow-up-right" /></a>
             </div>
           </div>
         )} />

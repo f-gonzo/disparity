@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/Icon';
 import { formattingLocale } from '@/lib/locales';
 import { useTranslations } from "@/components/LanguageMessages";
 import { formatShare, type Locale } from '@/lib/contracts';
@@ -26,7 +27,7 @@ export default function CompanyControl({ companies, locale }: { companies?: Comp
           <li key={company.name}>
             <strong>{company.name}</strong>
             <small>{criteria[company.basis]}{company.votes != null && <> · {formatShare(company.votes, locale)}</>}</small>
-            <a href={company.url}>{t("Filing", "Fonte")} · {date.format(new Date(company.date + '-01T00:00:00Z'))} ↗</a>
+            <a href={company.url}>{t("Filing", "Fonte")} · {date.format(new Date(company.date + '-01T00:00:00Z'))} <Icon name="arrow-up-right" /></a>
           </li>
         ))}
       </ul>

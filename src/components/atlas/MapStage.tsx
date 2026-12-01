@@ -52,9 +52,10 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
   const surface = useRef<HTMLDivElement>(null);
   const gestures = useMapGestures(surface, renderProps.focus, viewRevision, clearHover, onReset, touring, pauseTour);
   const label = metricLabel({ locale: language, metric });
-  const hoveredRow = hover === null ? undefined : snapshot.territories[hover]?.find(row => row.year === year);
-  const hoveredValue = equivalence ? (hoveredRow?.equivalent?.[metric] ?? NaN) / 100 : hoveredRow?.[metric];
-  const people = equivalence ? equivalentAdults(hoveredRow, metric) : undefined;
+  const tooltipCountry = hover ?? gestures.tourCountry;
+  const tooltipRow = tooltipCountry === null ? undefined : snapshot.territories[tooltipCountry]?.find(row => row.year === year);
+  const tooltipValue = equivalence ? (tooltipRow?.equivalent?.[metric] ?? NaN) / 100 : tooltipRow?.[metric];
+  const people = equivalence ? equivalentAdults(tooltipRow, metric) : undefined;
   const legend = thresholds(metric, equivalence);
   const caption = equivalence ? (t("% of the poorest adults", "% degli adulti più poveri")) : (t("Share of wealth", "Quota di ricchezza"));
 
@@ -118,10 +119,10 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
         </button>}
       </div>
 
-      {hover && (
-        <div className={styles.mapTooltip} aria-hidden="true">
-          <span>{territoryName(hover, language)}</span>
-          <strong>{typeof hoveredValue === 'number' && Number.isFinite(hoveredValue) ? formatShare(hoveredValue, language) : (t("No data", "Nessun dato"))}</strong>
+      {tooltipCountry && (
+        <div className={styles.mapTooltip} aria-hidden={hover !== null}>
+          <span>{territoryName(tooltipCountry, language)}</span>
+          <strong>{typeof tooltipValue === 'number' && Number.isFinite(tooltipValue) ? formatShare(tooltipValue, language) : (t("No data", "Nessun dato"))}</strong>
           {people !== undefined && <span>{approximateAdults(people, language)}</span>}
         </div>
       )}

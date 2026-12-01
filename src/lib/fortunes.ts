@@ -1,7 +1,6 @@
-import { formatAdultCount } from './contracts';
-import { formattingLocale, isLocale } from './locales';
-import curve from '../../data/wealth/equivalence-2024.json';
-import type { Locale } from './contracts';
+import { formatAdultCount, type Locale } from './contracts.ts';
+import { formattingLocale, isLocale } from './locales.ts';
+import curve from '../../data/wealth/equivalence-2024.json' with { type: 'json' };
 
 const commons = 'https://commons.wikimedia.org/wiki/File:';
 

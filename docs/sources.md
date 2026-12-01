@@ -33,7 +33,7 @@ The November 2026 edition uses five individually attributed net-worth estimates 
 
 We compare each fortune with the adult wealth distribution in 2024. The [WID bulk exports](https://wid.world/bulk_download/) provide 127 adjacent generalized percentile means (`ahweal992j`), the adult population (`npopul992i`), and market exchange rates (`xlcusx999i`). The global comparison uses `WO-MER`. For each bracket we multiply the per-adult mean by the number of adults in the bracket, then add the result to all lower brackets. Negative means are retained. We interpolate within the crossing bracket using its mean. If the fortune exceeds the final cumulative sum, the app reports that it exceeds the entire territory’s adult net wealth. The output is an estimate grouped by wealth, rather than a count of surveyed individuals. Both vintages are shown. The estimates are compared in USD at market exchange rates without an inflation adjustment.
 
-To reproduce the data, download the official WID files for the 28 country codes and `WO-MER` from the bulk directory, then run:
+To reproduce the data, download the official WID files for the 35 country codes and `WO-MER` from the bulk directory, then run:
 
 ```sh
 python3 scripts/update-equivalence.py --csv-dir /path/to/wid \
@@ -57,7 +57,7 @@ Portraits are resized for delivery and cropped in the interface. The image licen
 
 The directory includes all 4,119 records in the 2025 slice of [Gapminder’s Billionaires Dataset](https://www.gapminder.org/data/documentation/billionaires-dataset/), compiled from Forbes and Hurun. The `worth` field is in millions of constant 2021 US dollars. The archive preserves Gapminder’s listed people and family groupings. Disparity ranks entries by the published value, with shared ranks for equal values, and displays the publisher’s country and source of wealth where available. This archive and the 1 November 2026 editorial comparison use different reference dates and dollar bases.
 
-Input files `ddf--entities--person.csv` and `ddf--datapoints--worth--by--person--time.csv` come from [the Open Numbers source revision](https://github.com/open-numbers/ddf--gapminder--billionaires/tree/23e1da4141d07d21ae24565d2d992a6e8eabd087). Open Numbers publishes its datasets under [CC BY 4.0](https://open-numbers.github.io/). Run `python3 scripts/import-billionaire-directory.py /path/to/csvs` to regenerate the directory.
+Input files `ddf--entities--person.csv` and `ddf--datapoints--worth--by--person--time.csv` come from [the Open Numbers source revision](https://github.com/open-numbers/ddf--gapminder--billionaires/tree/23e1da4141d07d21ae24565d2d992a6e8eabd087). Open Numbers publishes its datasets under [CC BY 4.0](https://open-numbers.github.io/). Run `python3 scripts/import-billionaire-directory.py --check /path/to/csvs` to compare the published directory with those files. Omit `--check` to regenerate the directory.
 
 Additional photographs in the directory are resized and displayed in monochrome, with the following attribution.
 

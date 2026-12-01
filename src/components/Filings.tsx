@@ -1,5 +1,6 @@
 "use client";
 
+import Icon from '@/components/Icon';
 import { formattingLocale } from '@/lib/locales';
 import type { Translate } from "@/lib/translate";
 import { useTranslations } from "@/components/LanguageMessages";
@@ -93,9 +94,12 @@ export default function Filings({ locale }: { locale: Locale }) {
               <li key={item.id}>
                 <span className="filing-company"><span className="ticker">{tickers[item.company] ?? item.company}</span><span>{item.person ?? item.company}</span></span>
                 <span>{filingAction(item.action, t)}</span>
-                <span className="filing-number">{item.shares === null ? "—" : new Intl.NumberFormat(formattingLocale(locale), { maximumFractionDigits: 2 }).format(item.shares)}</span>
+                <span className="filing-number">
+                  <span className="filing-number-label">{t("Shares", "Azioni")}</span>
+                  {item.shares === null ? "—" : new Intl.NumberFormat(formattingLocale(locale), { maximumFractionDigits: 2 }).format(item.shares)}
+                </span>
                 <time dateTime={item.date}>{displayDate(item.date, locale)}</time>
-                <a href={item.url} target="_blank" rel="noreferrer" aria-label={t("Open SEC filing for {company}", "Apri documento SEC di {company}", { company: item.company })}>↗</a>
+                <a href={item.url} target="_blank" rel="noreferrer" aria-label={t("Open SEC filing for {company}", "Apri documento SEC di {company}", { company: item.company })}><Icon name="arrow-up-right" /></a>
               </li>
             ))}
           </ul>
@@ -116,7 +120,7 @@ export default function Filings({ locale }: { locale: Locale }) {
           </button>
         )}
         <a href="https://www.sec.gov/about/forms/form4data.pdf" target="_blank" rel="noreferrer">
-          {t("Source and form definition", "Fonte e definizione del modulo")} <span aria-hidden="true">↗</span>
+          {t("Source and form definition", "Fonte e definizione del modulo")} <Icon name="arrow-up-right" />
         </a>
       </div>
     </div>

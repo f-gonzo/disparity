@@ -2,16 +2,13 @@
 
 import { useEffect, useEffectEvent, useRef, type MouseEvent } from 'react';
 import {
-  GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, cameraView, graticule, mapCountries, smoothView,
+  GRID, HIGHLIGHT, NO_DATA, OUTLINE, atView, cameraView, countryAtPoint, graticule, mapCountryPaths, smoothView,
   type MapRendererProps, type View,
 } from './geometry';
-
-type CountryShape = { code?: string; path: Path2D };
 
 export default function Map2D(props: MapRendererProps) {
   const { colors, focus, selected, comparison, reduceMotion, camera, onPick, onHover } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
-  const shapes = useRef<CountryShape[]>([]);
   const current = useRef<View | null>(null);
   const gridShape = useRef<Path2D>(null);
   const refresh = useRef<(() => void) | null>(null);
@@ -23,20 +20,7 @@ export default function Map2D(props: MapRendererProps) {
     const ctx = element?.getContext('2d');
     if (!element || !ctx) return;
 
-    if (!shapes.current.length) {
-      shapes.current = mapCountries.map(({ code, polygons }) => {
-        const path = new Path2D();
-        for (const polygon of polygons) {
-          for (const ring of polygon) {
-            if (ring.length === 0) continue;
-            path.moveTo(...ring[0]);
-            for (const point of ring.slice(1)) path.lineTo(...point);
-            path.closePath();
-          }
-        }
-        return { code, path };
-      });
-    }
+    const shapes = mapCountryPaths();
 
     const grid = gridShape.current ?? new Path2D();
     if (!gridShape.current) {
@@ -72,7 +56,7 @@ export default function Map2D(props: MapRendererProps) {
       ctx.strokeStyle = GRID;
       ctx.stroke(grid);
 
-      for (const { code, path } of shapes.current) {
+      for (const { code, path } of shapes) {
         ctx.fillStyle = (code && colors[code]) || NO_DATA;
         ctx.fill(path, 'evenodd');
         ctx.strokeStyle = OUTLINE;
@@ -80,7 +64,7 @@ export default function Map2D(props: MapRendererProps) {
         ctx.stroke(path);
       }
 
-      for (const { code, path } of shapes.current) {
+      for (const { code, path } of shapes) {
         if (code !== selected && code !== comparison) continue;
         ctx.strokeStyle = HIGHLIGHT;
         ctx.lineWidth = 1.35 / view.scale;
@@ -129,10 +113,7 @@ export default function Map2D(props: MapRendererProps) {
     if (!ctx || rect.width === 0 || rect.height === 0) return null;
     const x = (event.clientX - rect.left) * target.width / rect.width;
     const y = (event.clientY - rect.top) * target.height / rect.height;
-    for (const { code, path } of shapes.current) {
-      if (code && ctx.isPointInPath(path, x, y, 'evenodd')) return code;
-    }
-    return null;
+    return countryAtPoint(ctx, x, y);
   }
 
   return (

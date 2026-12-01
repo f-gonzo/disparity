@@ -41,8 +41,18 @@ def import_directory(directory):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_dir", type=Path)
+    parser.add_argument("--check", action="store_true", help="Compare the source rows with the checked-in directory without writing it.")
     args = parser.parse_args()
     rows = import_directory(args.csv_dir)
     output = ROOT / "data" / "billionaires" / "gapminder-2025.json"
-    output.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"Imported {len(rows):,} entries")
+    if args.check:
+        published = json.loads(output.read_text(encoding="utf-8"))
+        if len(rows) != len(published):
+            parser.exit(1, f"Gapminder row count differs: source {len(rows):,}, published {len(published):,}\n")
+        for index, (source, saved) in enumerate(zip(rows, published), start=1):
+            if source != saved:
+                parser.exit(1, f"Gapminder row {index:,} differs: source {source[0]}, published {saved[0]}\n")
+        print(f"Verified {len(rows):,} entries against the supplied Gapminder CSVs")
+    else:
+        output.write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+        print(f"Imported {len(rows):,} entries")

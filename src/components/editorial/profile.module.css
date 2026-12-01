@@ -1,6 +1,6 @@
 .page { min-height: 100svh; color: #e7e0d3; background: radial-gradient(ellipse at 40% 9%, #32231c, #161310 68%); }
-.content { max-width: 742px; width: calc(100% - 40px); margin: auto; padding-block: clamp(32px, 6vw, 76px); }
-.back { color: #ddc3b3; font-size: .82rem; text-underline-offset: 3px; }
+.content { max-width: 742px; width: calc(100% - 40px); margin: auto; padding-block: clamp(24px, 6vw, 76px); overflow-wrap: anywhere; }
+.back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: #ddc3b3; font-size: .82rem; text-underline-offset: 3px; }
 .back:hover { color: #fe4d2b; }
 .content h1 { margin: 20px 0; padding-bottom: 16px; border-bottom: 1px solid #826b575e; font: 800 clamp(49px, 8vw, 105px)/.85 'Barlow Condensed', sans-serif; letter-spacing: -.02em; text-transform: uppercase; }
 .archiveDetails { margin-block: 22px 0; color: #e8d8ca; }
@@ -21,5 +21,10 @@
 .controlSection strong { font-size: .91rem; }
 .controlSection small { grid-row: 2; color: #d5bbac; font-size: .74rem; }
 .controlSection a { grid-area: 1 / 2 / 3; color: #ff9d81; font-size: .70rem; text-underline-offset: 3px; }
+
+@media (max-width: 500px) {
+  .controlSection li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .controlSection a { grid-area: auto; justify-self: start; padding-block: 5px; }
+}
 
 .content h1 { overflow-wrap: anywhere; }

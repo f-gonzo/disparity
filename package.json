@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "qa:plan": "node scripts/qa-plan.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.0",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
-import { cameraView, focusMagnification, initialCamera, mapView, maximumZoom, minimumZoom, worldTourCamera } from './geometry';
+import { cameraView, countryAtPoint, focusMagnification, initialCamera, mapView, maximumZoom, minimumZoom, worldTourCamera } from './geometry';
 
 type Point = { x: number; y: number };
 
@@ -8,10 +8,12 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
   const origin = useRef<Point>(null);
   const dragged = useRef(false);
   const [dragging, setDragging] = useState(false);
-  const [state, setState] = useState({ focus, revision, camera: initialCamera });
+  const [state, setState] = useState({ focus, revision, camera: initialCamera, tourCountry: null as string | null });
   const tourClock = useRef({ revision, seconds: 0 });
   const lastTourCamera = useRef(initialCamera);
-  const camera = state.focus === focus && state.revision === revision ? state.camera : initialCamera;
+  const isCurrentView = state.focus === focus && state.revision === revision;
+  const camera = isCurrentView ? state.camera : initialCamera;
+  const tourCountry = touring && isCurrentView ? state.tourCountry : null;
 
   useEffect(() => {
     if (!touring || focus !== 'WO') return;
@@ -26,12 +28,14 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
     let last = performance.now();
     const start = last;
     const before = lastTourCamera.current;
+    const hitTestContext = document.createElement('canvas').getContext('2d');
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
       if (now - last < 32) return;
       tourClock.current.seconds += Math.min(now - last, 65) / 1000;
       last = now;
-      const target = worldTourCamera(tourClock.current.seconds, surface!.clientWidth, surface!.clientHeight);
+      const { clientWidth: width, clientHeight: height } = surface!;
+      const target = worldTourCamera(tourClock.current.seconds, width, height);
       const t = Math.min(1, (now - start) / 950);
       const mix = t * t * (3 - 2 * t);
       const next = {
@@ -40,10 +44,13 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
         zoom: before.zoom + (target.zoom - before.zoom) * mix,
         direct: true,
       };
+      const center = cameraView(width, height, focus, next);
+      const country = hitTestContext ? countryAtPoint(hitTestContext, center.x, center.y) : null;
       lastTourCamera.current = next;
       setState(previous => previous.focus === focus && previous.revision === revision
         && previous.camera.x === next.x && previous.camera.y === next.y && previous.camera.zoom === next.zoom
-        ? previous : { focus, revision, camera: next });
+        && previous.tourCountry === country
+        ? previous : { focus, revision, camera: next, tourCountry: country });
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
@@ -63,7 +70,7 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
       const shift = 1 / before.scale - 1 / next.scale;
       const x = Math.max(-179, Math.min(179, before.x - dx / next.scale + localX * shift));
       const y = Math.max(-105, Math.min(88, before.y + dy / next.scale + localY * shift));
-      return { focus, revision, camera: { zoom, x: x - next.x, y: y - next.y, direct } };
+      return { focus, revision, camera: { zoom, x: x - next.x, y: y - next.y, direct }, tourCountry: null };
     });
   }, [focus, magnification, revision, pauseTour]);
 
@@ -178,5 +185,5 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
     event.preventDefault();
   }
 
-  return { camera, magnification, dragging, move, pointerDown, pointerMove, end, click, keyboard };
+  return { camera, tourCountry, magnification, dragging, move, pointerDown, pointerMove, end, click, keyboard };
 }
