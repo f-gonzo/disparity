@@ -15,7 +15,7 @@ import { directoryProfilePath, directoryWorth, type BillionaireRow } from '@/lib
 import { wealthClaim, type Translate } from '@/lib/translate';
 import { formattingLocale, languageLinks, territoryLanguages } from '@/lib/locales';
 import { atlasPath, billionairesPath, housingPath } from '@/lib/site';
-import { housingCountries, housingCountry, housingQuery, housingRatioAt, housingThresholds, housingYear, latestHousingYear, type HousingMetric } from '@/lib/housing';
+import { housingAtlasHash, housingCountries, housingCountry, housingQuery, housingRatioAt, housingThresholds, housingYear, latestHousingYear, type HousingMetric } from '@/lib/housing';
 import { fortunePercent } from '@/lib/fortunes';
 import SidePanel from './SidePanel';
 import {
@@ -374,7 +374,9 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
       if (hash === 'housing' || hash.startsWith('housing?')) {
         const query = new URLSearchParams(hash.slice('housing?'.length));
         setHousingSelection(current => ({
-          ...current, country: housingCountry(query.get('country'), current.country), year: housingYear(query.get('year')),
+          country: housingCountry(query.get('country'), current.country),
+          year: housingYear(query.get('year')),
+          metric: query.get('metric') === 'purchase' ? 'purchase' : 'rent',
         }));
         setPlaying(false);
         setPanel(null);
@@ -390,6 +392,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     window.addEventListener('hashchange', openHash);
     return () => window.removeEventListener('hashchange', openHash);
   }, [locale]);
+
+  const housingHash = housingAtlasHash(housingSelection.country, housingSelection.year, housingSelection.metric);
+
+  useEffect(() => {
+    if (showHousing && window.location.hash !== housingHash) window.history.replaceState(null, '', housingHash);
+  }, [showHousing, housingHash]);
 
   function chooseAtlasView(next: boolean) {
     if (showHousing === next) return;
@@ -490,12 +498,13 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     <div className={styles.atlas} lang={locale}>
       <a className="skip-link" href="#atlas">{t("Skip to the atlas", "Vai all’atlante")}</a>
       <SiteHeader locale={locale} section="atlas" preferredLanguages={territoryLanguages[showHousing ? housingSelection.country : territory]}
+        onAtlasNavigate={showHousing ? () => chooseAtlasView(false) : undefined}
         alternates={showHousing
-        ? languageLinks(code => atlasPath(code) + '#housing?' + housingQuery(housingSelection.country, housingSelection.year))
+        ? languageLinks(code => atlasPath(code) + housingHash)
         : fromShare || territory !== 'WO' || metric !== DEFAULT_ATLAS_METRIC || year !== snapshot.territories.WO?.findLast(row => row[DEFAULT_ATLAS_METRIC] !== null)?.year
         ? languageLinks((locale) => '/s/' + createReportId({ ...selection, locale }, fromShare ? initialTopic : undefined)) : undefined} />
       <main className={styles.workspace} id="atlas" lang={locale}>
-        <div className={styles.mapHeader}>
+        <div className={styles.mapHeader} data-housing={showHousing}>
           <header className={styles.intro}>
             <h1>{showHousing ? t("The housing atlas", "Atlante dell’abitare") : t("The wealth atlas", "Atlante della ricchezza")}</h1>
             <div className={styles.viewSwitch} role="group" aria-label={t("Atlas view", "Vista dell’atlante")}>

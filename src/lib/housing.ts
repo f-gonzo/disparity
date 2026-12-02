@@ -49,3 +49,8 @@ export function housingChange(country: string, year: number, metric: HousingMetr
 export function housingQuery(country: string, year: number) {
   return new URLSearchParams({ country, year: String(year) }).toString();
 }
+
+export function housingAtlasHash(country: string, year: number, metric: HousingMetric = 'rent') {
+  const query = housingQuery(country, year);
+  return '#housing?' + query + (metric === 'purchase' ? '&metric=purchase' : '');
+}

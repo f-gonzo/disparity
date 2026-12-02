@@ -6,7 +6,7 @@ import Icon from '@/components/Icon';
 import { useTranslations } from '@/components/LanguageMessages';
 import SiteHeader from '@/components/SiteHeader';
 import { territoryName, type Locale } from '@/lib/contracts';
-import { housingData, housingQuery, housingRatio, housingYears, usesHousingPurchaseReference, type HousingMetric } from '@/lib/housing';
+import { housingAtlasHash, housingData, housingQuery, housingRatio, housingYears, usesHousingPurchaseReference, type HousingMetric } from '@/lib/housing';
 import { languageLinks, territoryLanguages } from '@/lib/locales';
 import { atlasPath, housingPath } from '@/lib/site';
 import HousingControls from './HousingControls';
@@ -92,7 +92,7 @@ export default function HousingAnalysis({ locale, initialCountry, initialYear }:
       <main className={styles.main} id="housing-main">
         <header className={styles.hero}>
           <div>
-            <Link className={styles.back} href={atlasPath(locale) + '#housing?' + query}>
+            <Link className={styles.back} href={atlasPath(locale) + housingAtlasHash(country, year)}>
               <Icon name="arrow-up-right" /> {t("Housing atlas", "Atlante dell’abitare")}
             </Link>
             <h1>{t("The cost of housing", "Il costo dell’abitare")}</h1>

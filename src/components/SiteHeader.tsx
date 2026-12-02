@@ -16,8 +16,9 @@ const githubMark = (
   </svg>
 );
 
-export default function SiteHeader({ locale, section, alternates, preferredLanguages = [] }: {
+export default function SiteHeader({ locale, section, alternates, preferredLanguages = [], onAtlasNavigate }: {
   locale: Locale; section: 'atlas' | 'billionaires' | 'housing' | 'about'; alternates?: Partial<Record<Locale, string>>; preferredLanguages?: readonly Locale[];
+  onAtlasNavigate?: () => void;
 }) {
   const t = useTranslations(locale);
   const choices = [...new Set([locale, ...preferredLanguages, ...locales])];
@@ -29,7 +30,9 @@ export default function SiteHeader({ locale, section, alternates, preferredLangu
         {wordmark}<span>.</span>
       </Link>
       <nav aria-label={t("Sections", "Sezioni")}>
-        <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined}>{t("Atlas", "Atlante")}</Link>
+        <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined} onNavigate={onAtlasNavigate}>
+          {section === 'housing' ? t("Wealth", "Ricchezza") : t("Atlas", "Atlante")}
+        </Link>
         <Link href={housingPath(locale)} aria-current={section === 'housing' ? 'page' : undefined}>{t("Housing", "Casa")}</Link>
         <Link href={billionairesPath(locale)} aria-current={section === 'billionaires' ? 'page' : undefined}>{t("Billionaires", "Miliardari")}</Link>
         <Link href={aboutPath(locale)} aria-current={section === 'about' ? 'page' : undefined}>{t("Manifesto", "Manifesto")}</Link>

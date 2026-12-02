@@ -5,7 +5,7 @@ test('switches atlas maps locally and opens the corresponding housing analysis',
   await page.goto('/it');
   const view = page.getByRole('group', { name: 'Vista dell’atlante' });
   await view.getByRole('button', { name: 'Casa' }).press('Enter');
-  await expect(page).toHaveURL(/\/it$/);
+  await expect(page).toHaveURL(/\/it#housing\?country=IT&year=2025$/);
   await expect(page.getByRole('group', { name: 'Mappa dell’abitare' })).toBeVisible();
 
   const figure = page.getByRole('complementary', { name: 'Accessibilità economica della casa' });
@@ -85,6 +85,42 @@ test('shows United States and Canada housing data and labels the entry-level pur
   await missingRent.tap();
   await expect(page.getByRole('heading', { name: 'Stati Uniti 2020' })).toBeVisible();
   await expect(purchase.getByText(/USD come prezzo di riferimento/)).toBeVisible();
+  await page.close();
+});
+
+test('keeps the atlas view and selection when navigating back on a phone', async ({ browser }, testInfo) => {
+  const page = await browser.newPage({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await page.goto('/it');
+  const view = page.getByRole('group', { name: 'Vista dell’atlante' });
+  const wealth = view.getByRole('button', { name: 'Ricchezza' });
+  const housing = view.getByRole('button', { name: 'Casa' });
+  await expect(wealth).toHaveAttribute('aria-pressed', 'true');
+  expect((await housing.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await housing.tap();
+  await expect(housing).toHaveAttribute('aria-pressed', 'true');
+  const panel = page.getByRole('complementary', { name: 'Accessibilità economica della casa' });
+  await panel.getByRole('combobox', { name: 'Paese' }).selectOption('CA');
+  await panel.getByRole('combobox', { name: 'Anno' }).selectOption('2024');
+  await panel.getByRole('button', { name: 'Abitazione di fascia economica' }).tap();
+  await expect(page).toHaveURL(/\/it#housing\?country=CA&year=2024&metric=purchase$/);
+  await panel.getByRole('link', { name: 'Esplora il costo della casa' }).tap();
+  await expect(page).toHaveURL(/\/it\/housing\?country=CA&year=2024$/);
+  await page.goBack();
+  await expect(housing).toHaveAttribute('aria-pressed', 'true');
+  await expect(panel.getByRole('combobox', { name: 'Paese' })).toHaveValue('CA');
+  await expect(panel.getByRole('combobox', { name: 'Anno' })).toHaveValue('2024');
+  await expect(panel.getByRole('button', { name: 'Abitazione di fascia economica' })).toHaveAttribute('aria-pressed', 'true');
+  await page.screenshot({ path: testInfo.outputPath('housing-switch-mobile.png'), animations: 'disabled' });
+
+  const sections = page.getByRole('navigation', { name: 'Sezioni' });
+  await sections.getByRole('link', { name: 'Atlante' }).tap();
+  await expect(wealth).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\/it$/);
+  await sections.getByRole('link', { name: 'Casa' }).tap();
+  await expect(page.getByRole('heading', { name: 'Il costo dell’abitare' })).toBeVisible();
+  await sections.getByRole('link', { name: 'Ricchezza' }).tap();
+  await expect(wealth).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('group', { name: 'Mappa della ricchezza' })).toBeVisible();
   await page.close();
 });
 
