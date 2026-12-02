@@ -52,7 +52,7 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
   const surface = useRef<HTMLDivElement>(null);
   const gestures = useMapGestures(surface, renderProps.focus, viewRevision, clearHover, onReset, touring, pauseTour);
   const label = metricLabel({ locale: language, metric });
-  const tooltipCountry = hover ?? gestures.tourCountry;
+  const tooltipCountry = touring ? gestures.tourCountry : hover;
   const tooltipRow = tooltipCountry === null ? undefined : snapshot.territories[tooltipCountry]?.find(row => row.year === year);
   const tooltipValue = equivalence ? (tooltipRow?.equivalent?.[metric] ?? NaN) / 100 : tooltipRow?.[metric];
   const people = equivalence ? equivalentAdults(tooltipRow, metric) : undefined;
@@ -87,7 +87,11 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
       <div ref={surface} className={styles.mapLayers} data-dragging={gestures.dragging}
         tabIndex={0} aria-describedby={instructions} role="region" aria-label={t("Interactive map", "Mappa interattiva")}
         onPointerDownCapture={gestures.pointerDown} onPointerMoveCapture={gestures.pointerMove}
-        onPointerUpCapture={gestures.end} onPointerCancel={gestures.end} onLostPointerCapture={gestures.end}
+        onPointerUpCapture={gestures.end} onPointerCancel={gestures.end}
+        onLostPointerCapture={event => {
+          // A touch pointer starts captured by a child. Transferring it to the surface is part of the drag.
+          if (event.target === event.currentTarget) gestures.end(event);
+        }}
         onPointerLeave={event => { clearHover(); if (!event.currentTarget.hasPointerCapture(event.pointerId)) gestures.end(event); }}
         onClickCapture={gestures.click} onKeyDown={gestures.keyboard}>
         {!enhanced && <div className={styles.mapLayer}>
@@ -120,7 +124,7 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
       </div>
 
       {tooltipCountry && (
-        <div className={styles.mapTooltip} aria-hidden={hover !== null}>
+        <div className={styles.mapTooltip} aria-hidden={!touring}>
           <span>{territoryName(tooltipCountry, language)}</span>
           <strong>{typeof tooltipValue === 'number' && Number.isFinite(tooltipValue) ? formatShare(tooltipValue, language) : (t("No data", "Nessun dato"))}</strong>
           {people !== undefined && <span>{approximateAdults(people, language)}</span>}

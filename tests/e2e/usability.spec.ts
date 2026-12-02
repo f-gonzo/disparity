@@ -19,6 +19,14 @@ test.use({ reducedMotion: 'reduce' });
 test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a modal', async ({ page, browserName }, testInfo) => {
   const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
   await page.goto('/');
+  const header = (await page.locator('header[data-section="atlas"]').boundingBox())!;
+  const intro = (await page.getByRole('heading', { level: 1 }).locator('..').boundingBox())!;
+  const figure = (await page.getByRole('complementary', { name: 'Wealth equivalence' }).boundingBox())!;
+  expect(header.x).toBeCloseTo(intro.x, 0);
+  expect(header.x + header.width).toBeCloseTo(figure.x + figure.width, 0);
+  const atlasScreenshot = testInfo.outputPath('desktop-atlas.png');
+  await page.screenshot({ path: atlasScreenshot });
+  await testInfo.attach('desktop-atlas', { path: atlasScreenshot, contentType: 'image/png' });
   const skip = page.getByRole('link', { name: 'Skip to the atlas' });
   await page.keyboard.press(tab);
   await expect(skip).toBeFocused();
@@ -26,10 +34,12 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#atlas$/);
   await page.keyboard.press(tab);
+  await expect(page.getByRole('button', { name: 'Timeline', exact: true })).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(page.getByRole('region', { name: 'Interactive map' })).toBeFocused();
 
   const first = page.getByRole('tab', { name: 'Billionaires' });
-  const last = page.getByRole('tab', { name: 'Breakdown' });
+  const last = page.getByRole('tab', { name: 'Ranking' });
   await first.focus();
   await page.keyboard.press('End');
   await expect(last).toBeFocused();
@@ -37,7 +47,7 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   await expect(first).toHaveAttribute('tabindex', '-1');
   await page.keyboard.press('Home');
   await expect(first).toBeFocused();
-  await page.keyboard.press('End');
+  await page.keyboard.press('ArrowRight');
   await page.keyboard.press(tab);
   await expect(page.getByRole('tabpanel', { name: 'Breakdown' })).toBeFocused();
   await page.keyboard.press(tab);
@@ -60,7 +70,7 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   await expect(trigger).toBeFocused();
 });
 
-for (const viewport of [{ width: 320, height: 740 }, { width: 393, height: 659 }]) {
+for (const viewport of [{ width: 320, height: 740 }, { width: 393, height: 659 }, { width: 844, height: 390 }]) {
   test.describe(`touch viewport ${viewport.width}px`, () => {
     test.use({ isMobile: true, hasTouch: true, viewport });
 
@@ -74,7 +84,27 @@ for (const viewport of [{ width: 320, height: 740 }, { width: 393, height: 659 }
       const territory = page.getByRole('combobox', { name: 'Territory' });
       const metric = page.getByRole('button', { name: 'Top 1%', exact: true });
       const share = page.getByRole('button', { name: 'Share', exact: true });
+      const header = page.locator('header[data-section="atlas"]');
+      const figure = page.getByRole('complementary', { name: 'Wealth equivalence' });
+      const headerBounds = (await header.boundingBox())!;
+      const figureBounds = (await figure.boundingBox())!;
+      expect(headerBounds.x).toBe(figureBounds.x);
+      expect(headerBounds.width).toBe(figureBounds.width);
+
+      const timeline = page.getByRole('button', { name: 'Timeline', exact: true });
+      const map = page.getByRole('region', { name: 'Interactive map' });
+      await timeline.tap();
+      const timelineBounds = (await page.getByRole('region', { name: 'Timeline' }).boundingBox())!;
+      expect(timelineBounds.y + timelineBounds.height).toBeLessThan((await map.boundingBox())!.y);
+      const atlasScreenshot = testInfo.outputPath(`atlas-${viewport.width}px.png`);
+      await page.screenshot({ path: atlasScreenshot });
+      await testInfo.attach(`atlas-${viewport.width}px`, { path: atlasScreenshot, contentType: 'image/png' });
+      await timeline.tap();
+
       await expectFitsWidth(page, [territory, metric, share]);
+      await expect(metric).toHaveAttribute('aria-pressed', 'true');
+      await page.getByRole('button', { name: 'Top 0.1%', exact: true }).tap();
+      await expect(metric).toHaveAttribute('aria-pressed', 'false');
       await metric.tap();
       await expect(metric).toHaveAttribute('aria-pressed', 'true');
       await share.tap();
@@ -108,10 +138,11 @@ test.describe('localized mobile layouts', () => {
     await page.goto('/is');
     const header = page.locator('header[data-section="atlas"]');
     const brand = header.getByRole('link', { name: 'Disparity' });
-    const github = header.getByRole('link', { name: 'GitHub' });
+    const github = header.locator('a[href$="/CONTRIBUTING.md"]');
     const languages = header.locator('summary');
     await page.evaluate(() => document.fonts.ready);
     await expectFitsWidth(page, [brand, github, languages]);
+    await expect(github.locator('svg')).toBeVisible();
     const brandBounds = (await brand.boundingBox())!;
     const githubBounds = (await github.boundingBox())!;
     expect(brandBounds.x + brandBounds.width).toBeLessThanOrEqual(githubBounds.x);
@@ -140,6 +171,11 @@ test.describe('localized mobile layouts', () => {
       return [...text.getClientRects()].every(rect => rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1);
     });
     expect(textFits).toBe(true);
+
+    const search = page.getByRole('search');
+    const shareDirectory = page.getByRole('button', { name: 'Condividi archivio', exact: true });
+    const searchBounds = (await search.boundingBox())!;
+    expect((await shareDirectory.boundingBox())!.y - (searchBounds.y + searchBounds.height)).toBeGreaterThan(24);
 
     await page.getByRole('button', { name: 'Condividi', exact: true }).tap();
     const dialog = page.getByRole('dialog', { name: 'Condividi questa vista' });

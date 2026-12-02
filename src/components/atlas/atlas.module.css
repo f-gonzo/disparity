@@ -7,6 +7,7 @@
   --surface: #241b16;
   --secondary: #e2b29d;
   --gutter: clamp(20px, 3.2vw, 56px);
+  --site-edge: var(--gutter);
   --header-height: 70px;
   --figure-width: clamp(346px, 29.5vw, 445px);
   --figure-inset: clamp(18px, 1.75vw, 25px);
@@ -18,6 +19,7 @@
 }
 
 .workspace {
+  --map-gap: clamp(24px, 3vw, 48px);
   position: relative;
   isolation: isolate;
   min-height: 100svh;
@@ -25,7 +27,7 @@
   grid-template-columns: minmax(0, 1fr) var(--figure-width);
   grid-template-rows: minmax(min-content, 1fr) auto;
   align-items: start;
-  gap: 0 clamp(24px, 3vw, 48px);
+  column-gap: var(--map-gap);
   padding: calc(var(--header-height) + 21px) var(--gutter) 18px;
   scroll-margin-top: 0;
   background: var(--paper);
@@ -75,7 +77,7 @@
 .mapTools button:disabled { opacity: .43; cursor: default; }
 .resetIcon { width: 13px; height: 13px; border: 1px solid currentColor; border-radius: 50%; position: relative; }
 .resetIcon::after { content: ''; position: absolute; inset: 4px; background: currentColor; border-radius: 50%; }
-.mapTooltip { bottom: 132px; left: var(--gutter); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; max-width: calc(100% - var(--gutter) * 2); background: #242228e8; border: 1px solid #decbba61; border-radius: 18px; padding: 8px 13px; color: var(--ink); font-size: .77rem; overflow-wrap: anywhere; pointer-events: none; }
+.mapTooltip { bottom: 132px; left: var(--gutter); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 11px; max-width: calc(100% - var(--figure-width) - var(--gutter) * 2 - var(--map-gap)); background: #242228e8; border: 1px solid #decbba61; border-radius: 18px; padding: 8px 13px; color: var(--ink); font-size: .77rem; overflow-wrap: anywhere; pointer-events: none; }
 .mapTooltip strong { color: #ff9a7e; }
 .mapTooltip span:last-child { color: var(--muted); }
 .mapLegend { bottom: 59px; left: var(--gutter); display: grid; gap: 9px; max-width: calc(100% - var(--gutter) * 2); border: 1px solid #b58c795c; border-radius: 11px 17px 17px 11px; padding: 11px 13px 9px; background: #242228d4; backdrop-filter: blur(16px); color: #dccabb; font: .62rem/1.3 var(--font-mono); pointer-events: none; }
@@ -401,31 +403,33 @@
 @media (max-width: 920px) {
   .workspace { --figure-width: max(307px, 42%); }
   .mapTools { bottom: 135px; }
-
+  .mapTooltip { bottom: 184px; }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 960px) and (pointer: coarse) {
   .atlas { --gutter: 16px; }
-  .workspace { --header-height: 0px; --map-height: clamp(224px, 68vw, 347px); grid-template-columns: minmax(0,1fr); grid-template-rows: auto auto auto; padding-top: 17px; }
-  .intro { margin-bottom: calc(var(--map-height) + 45px); }
-  .figure { grid-area: 2 / 1; border-radius: 25px 16px 25px 16px; }
+  .workspace { --header-height: 0px; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; row-gap: 12px; padding-top: 17px; }
+  .stage { position: relative; z-index: 0; grid-area: 2 / 1; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 8px; overflow: visible; }
+  .figure { grid-area: 3 / 1; border-radius: 25px 16px 25px 16px; }
   .sidePanel { border-radius: 0; }
   .detailRail { padding-inline: 7px; }
-  .atlasSources { grid-area: 3 / 1; }
+  .atlasSources { grid-area: 4 / 1; }
   .timeline { min-height: 49px; padding: 5px 7px; gap: 8px; }
   .dataKicker { margin-bottom: 6px; font-size: .63rem; }
   .stat { font-size: clamp(69px, 16vw, 88px); }
   .percentRail { margin-top: 8px; }
   .territoryTitle { font-size: 1rem; }
   .pairedOutcomes .stat { font-size: clamp(37px, 10.1vw, 58px); }
-  .mapLayers { inset: calc(var(--header-height) + 6px) -2px auto; height: var(--map-height); }
-  .mapTools { top: calc(var(--map-height) - 30px); bottom: auto; right: var(--gutter); }
+  .mapBackdrop { inset-inline: calc(-1 * var(--gutter)); }
+  .mapLayers { position: relative; inset: auto; grid-area: 1 / 1; height: clamp(224px, 68vw, 347px); }
+  .mapLayer { mask-image: none; }
+  .mapTools { position: static; grid-area: 2 / 1; justify-self: end; }
   .mapTools button { width: 44px; height: 44px; }
-  .mapLegend { top: calc(var(--header-height) + var(--map-height) + 22px); bottom: auto; gap: 7px; font-size: .54rem; padding: 8px 10px; }
+  .mapLegend { position: static; grid-area: 3 / 1; justify-self: start; max-width: 100%; gap: 7px; font-size: .54rem; padding: 8px 10px; }
   .mapLabel { font-size: .52rem; }
   .legendScale { gap: 6px 9px; }
   .portraitPreview a { grid-template-columns: auto; align-content: start; justify-items: start; }
-  .mapTooltip { top: calc(var(--header-height) + var(--map-height) - 59px); bottom: auto; }
+  .mapTooltip { position: relative; inset: auto; grid-area: 1 / 1; align-self: end; justify-self: start; max-width: 100%; margin-bottom: 4px; }
   .colorScale span { min-width: 28px; }
   .legendMissing i { width: 7px; height: 7px; }
   .profileIntro { grid-template-columns: 100px minmax(0, 1fr); }
@@ -638,10 +642,13 @@
 
 .detailRail button, .tabDetail { overflow-wrap: anywhere; }
 .locate { white-space: normal; line-height: 1.1; max-width: 100px; text-align: start; }
-@media (max-width: 700px) {
+@media (max-width: 700px), (max-width: 960px) and (pointer: coarse) {
+  .mapHeader { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content); align-items: center; }
   .mapHeader .intro { min-width: 0; overflow-wrap: anywhere; }
-  .timelineDock { max-width: 52%; }
-  .timelineTrigger { min-height: 40px; padding-block: 4px; text-align: start; }
+  .timelineDock { display: contents; }
+  .timelineTrigger { grid-area: 1 / 2; min-width: 0; max-width: 46vw; min-height: 44px; padding-block: 4px; text-align: start; pointer-events: auto; }
+  .timelineDock .timeline { position: static; grid-column: 1 / -1; width: 100%; pointer-events: auto; }
+  .timelineDock .timeline:not([hidden]) { animation: none; }
   .atlasSources :is(a, button) { padding-block: 8px; }
   .tabPanel { grid-template-rows: minmax(84px, auto) auto; }
   .tabBody { overflow: visible; }

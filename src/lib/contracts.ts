@@ -7,6 +7,7 @@ export type { Locale } from './locales.ts';
 export type TerritoryCode = string;
 
 export type Metric = 'top01' | 'top1';
+export const DEFAULT_ATLAS_METRIC: Metric = 'top1';
 
 export const TERRITORIES = [
   'WO', 'US', 'CA', 'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE',

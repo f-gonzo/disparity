@@ -6,10 +6,14 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1, name: "The wealth atlas" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Top 1%", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("94.4%", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Top 0.1%", exact: true }).click();
   await expect(page.getByText("84.7%", { exact: true })).toBeVisible();
   await expect(page.getByText("≈ 4.65B adults")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Compare" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/f-gonzo/disparity");
+  await expect(page.getByRole("button", { name: "SEC filings" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Billionaires" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel").getByRole("link", { name: "Elon Musk" })).toBeVisible();
   await expect(page.getByText("≈ 5.49M adults")).toBeVisible();
@@ -33,6 +37,8 @@ test("opens the English atlas, exports one territory and restores its pinned sta
   await page.getByRole("button", { name: "Back to world" }).click();
   await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
   await page.getByRole("tab", { name: "Billionaires" }).press("ArrowRight");
+  await expect(page.getByRole("tab", { name: "Breakdown" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Breakdown" }).press("ArrowRight");
   await expect(page.getByRole("tab", { name: "Ranking" })).toHaveAttribute("aria-selected", "true");
   const rankingLink = page.getByRole("button", { name: "Full ranking" });
   await rankingLink.click();
@@ -144,7 +150,7 @@ test("reveals the Italian timeline on demand and changes the year", async ({ pag
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 320, height: 740 });
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(page.getByRole("link", { name: "GitHub" })).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Contribuisci", exact: true })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await page.getByRole("link", { name: "Manifesto", exact: true }).click();
   await expect(page).toHaveURL("/it/about");
@@ -238,7 +244,8 @@ test("filters and searches the full archive and opens a profile without a portra
   expect(pageErrors).toEqual([]);
 });
 
-test("shows each country’s inequality as the world tour moves", async ({ page }) => {
+test("holds on one country at a time and keeps the pill clear of the mobile controls", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.install();
   await page.goto("/");
@@ -246,23 +253,34 @@ test("shows each country’s inequality as the world tour moves", async ({ page 
   const play = map.getByRole("button", { name: "Play world tour" });
   const pause = map.getByRole("button", { name: "Pause world tour" });
   const unitedStates = map.getByText("United States", { exact: true });
-  const czechia = map.getByText("Czechia", { exact: true });
+  const canada = map.getByText("Canada", { exact: true });
 
   await expect(unitedStates).toHaveCount(0);
   await play.click();
   await expect(pause).toBeVisible();
-  await page.clock.runFor(12_000);
+  await page.clock.runFor(5_000);
   await expect(unitedStates).toBeVisible();
-  await expect(map.getByText("82.2%", { exact: true })).toBeVisible();
-
-  await page.clock.runFor(13_000);
-  await expect(czechia).toBeVisible();
+  await expect(map.getByText("92.0%", { exact: true })).toBeVisible();
+  const pill = await unitedStates.locator("..").boundingBox();
+  const controls = await pause.boundingBox();
+  expect(pill!.y + pill!.height).toBeLessThan(controls!.y);
+  await page.setViewportSize({ width: 701, height: 850 });
+  const narrowDesktopPill = (await unitedStates.locator("..").boundingBox())!;
+  const narrowDesktopControls = (await pause.boundingBox())!;
+  expect(narrowDesktopPill.y + narrowDesktopPill.height).toBeLessThan(narrowDesktopControls.y);
+  await page.clock.runFor(5_000);
+  await expect(unitedStates).toBeVisible();
+  await expect(canada).toHaveCount(0);
+  await page.clock.runFor(4_000);
   await expect(unitedStates).toHaveCount(0);
+  await expect(canada).toHaveCount(0);
+  await page.clock.runFor(4_000);
+  await expect(canada).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
 
   await pause.click();
   await expect(play).toBeVisible();
-  await expect(czechia).toHaveCount(0);
+  await expect(canada).toHaveCount(0);
 });
 
 test("pans and zooms with trackpad, drag and pinch without selecting a country", async ({ page, browser }) => {
@@ -297,8 +315,18 @@ test("pans and zooms with trackpad, drag and pinch without selecting a country",
     const touchscreen = mobile.getByRole("region", { name: "Interactive map" });
     const bounds = (await touchscreen.boundingBox())!;
     const center = { x: bounds.x + bounds.width * .5, y: bounds.y + bounds.height * .45 };
-    const before = await touchscreen.screenshot();
     const client = await mobile.context().newCDPSession(mobile);
+    const swipe = (offset: number) => [{ x: center.x + offset, y: center.y + offset / 3, id: 1 }];
+    const beforeSwipe = await touchscreen.screenshot();
+    await client.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: swipe(0) });
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: swipe(25) });
+    await expect.poll(async () => (await touchscreen.screenshot()).equals(beforeSwipe)).toBe(false);
+    const firstMove = await touchscreen.screenshot();
+    await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: swipe(85) });
+    await expect.poll(async () => (await touchscreen.screenshot()).equals(firstMove)).toBe(false);
+    await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await expect(mobile.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
+    const beforePinch = await touchscreen.screenshot();
     const fingers = (distance: number) => [
       { x: center.x - distance, y: center.y, id: 1 },
       { x: center.x + distance, y: center.y, id: 2 },
@@ -307,7 +335,7 @@ test("pans and zooms with trackpad, drag and pinch without selecting a country",
     await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(62) });
     await client.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: fingers(90) });
     await client.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
-    await expect.poll(async () => (await touchscreen.screenshot()).equals(before)).toBe(false);
+    await expect.poll(async () => (await touchscreen.screenshot()).equals(beforePinch)).toBe(false);
     await expect(mobile.getByRole("combobox", { name: "Territory" })).toHaveValue("WO");
   } finally {
     await mobile.close();
@@ -320,7 +348,7 @@ test("switches languages without losing a territory and keeps the reference year
   await expect(page.getByText("2024", { exact: true }).filter({ visible: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Languages" }).click();
   await page.getByRole("link", { name: "Français", exact: true }).click();
-  await expect(page).toHaveURL(/\/s\/1\.fr\.[^.]+\.CA\._\.2024\.top01$/);
+  await expect(page).toHaveURL(/\/s\/1\.fr\.[^.]+\.CA\._\.2024\.top1$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.getByRole("heading", { name: "L’atlas du patrimoine" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Territoire" })).toHaveValue("CA");
