@@ -1,0 +1,357 @@
+{
+  "IT": {
+    "currency": "EUR",
+    "years": [
+      {
+        "year": 2015,
+        "annualWage": 29472.87,
+        "rent": 430.56
+      },
+      {
+        "year": 2016,
+        "annualWage": 29744.19,
+        "rent": 396.37,
+        "purchase": 147575.02
+      },
+      {
+        "year": 2017,
+        "annualWage": 29878.528,
+        "rent": 400,
+        "purchase": 145396.35
+      },
+      {
+        "year": 2018,
+        "annualWage": 30097.774,
+        "rent": 399,
+        "purchase": 144013.99
+      },
+      {
+        "year": 2019,
+        "annualWage": 30444.17,
+        "rent": 412,
+        "purchase": 143348.72
+      },
+      {
+        "year": 2020,
+        "annualWage": 29051.818,
+        "rent": 414,
+        "purchase": 145664.06
+      },
+      {
+        "year": 2021,
+        "annualWage": 30973.615,
+        "rent": 416,
+        "purchase": 152289.36
+      },
+      {
+        "year": 2022,
+        "annualWage": 32110.248,
+        "rent": 419,
+        "purchase": 159058.64
+      },
+      {
+        "year": 2023,
+        "annualWage": 32949.627,
+        "rent": 421,
+        "purchase": 155680.12
+      },
+      {
+        "year": 2024,
+        "annualWage": 33842.465,
+        "rent": 423,
+        "purchase": 155992.66
+      },
+      {
+        "year": 2025,
+        "annualWage": 34732.901,
+        "rent": 438,
+        "purchase": 159608.4
+      }
+    ]
+  },
+  "GB": {
+    "currency": "GBP",
+    "years": [
+      {
+        "year": 2015,
+        "annualWage": 33136.893,
+        "rent": 925,
+        "purchase": 154966.75
+      },
+      {
+        "year": 2016,
+        "annualWage": 33971.401,
+        "rent": 955.83,
+        "purchase": 165952.25
+      },
+      {
+        "year": 2017,
+        "annualWage": 34799.782,
+        "rent": 979.25,
+        "purchase": 173532
+      },
+      {
+        "year": 2018,
+        "annualWage": 35575.623,
+        "rent": 988.25,
+        "purchase": 178589.42
+      },
+      {
+        "year": 2019,
+        "annualWage": 36583.819,
+        "rent": 1006.75,
+        "purchase": 180154.17
+      },
+      {
+        "year": 2020,
+        "annualWage": 36207.198,
+        "rent": 1024.75,
+        "purchase": 184872.08
+      },
+      {
+        "year": 2021,
+        "annualWage": 37727.41,
+        "rent": 1038.92,
+        "purchase": 200462.42
+      },
+      {
+        "year": 2022,
+        "annualWage": 40107.641,
+        "rent": 1083.58,
+        "purchase": 218287.25
+      },
+      {
+        "year": 2023,
+        "annualWage": 42530.96,
+        "rent": 1163.75,
+        "purchase": 218408.25
+      },
+      {
+        "year": 2024,
+        "annualWage": 44649.849,
+        "rent": 1265,
+        "purchase": 220107.25
+      },
+      {
+        "year": 2025,
+        "annualWage": 46510.769,
+        "rent": 1344.67,
+        "purchase": 225291.58
+      }
+    ]
+  },
+  "IE": {
+    "currency": "EUR",
+    "years": [
+      {
+        "year": 2015,
+        "annualWage": 45248.792,
+        "rent": 915.33,
+        "purchase": 210041.0
+      },
+      {
+        "year": 2016,
+        "annualWage": 46146.931,
+        "rent": 995.27,
+        "purchase": 233906.65
+      },
+      {
+        "year": 2017,
+        "annualWage": 47276.874,
+        "rent": 1092.53,
+        "purchase": 263190.86
+      },
+      {
+        "year": 2018,
+        "annualWage": 48750.419,
+        "rent": 1167.29,
+        "purchase": 282363.3
+      },
+      {
+        "year": 2019,
+        "annualWage": 50611.408,
+        "rent": 1231.88,
+        "purchase": 287664.37
+      },
+      {
+        "year": 2020,
+        "annualWage": 51343.234,
+        "rent": 1262.68,
+        "purchase": 295674.01
+      },
+      {
+        "year": 2021,
+        "annualWage": 53006.189,
+        "rent": 1348.75,
+        "purchase": 312458.88
+      },
+      {
+        "year": 2022,
+        "annualWage": 54525.327,
+        "rent": 1428.14,
+        "purchase": 338448.2
+      },
+      {
+        "year": 2023,
+        "annualWage": 58837.21,
+        "rent": 1557.84,
+        "purchase": 357772.55
+      },
+      {
+        "year": 2024,
+        "annualWage": 61306.354,
+        "rent": 1650.99,
+        "purchase": 383027.76
+      },
+      {
+        "year": 2025,
+        "annualWage": 63379.4,
+        "rent": 1738.68,
+        "purchase": 411031.29
+      }
+    ]
+  },
+  "US": {
+    "currency": "USD",
+    "purchaseReference": true,
+    "years": [
+      {
+        "year": 2015,
+        "annualWage": 59030.25,
+        "rent": 1077.43,
+        "purchase": 94400.23
+      },
+      {
+        "year": 2016,
+        "annualWage": 59728.637,
+        "rent": 1105.36,
+        "purchase": 100896.66
+      },
+      {
+        "year": 2017,
+        "annualWage": 61434.205,
+        "rent": 1138.45,
+        "purchase": 107393.58
+      },
+      {
+        "year": 2018,
+        "annualWage": 63433.076,
+        "rent": 1182.0,
+        "purchase": 115495.92
+      },
+      {
+        "year": 2019,
+        "annualWage": 65503.951,
+        "rent": 1223.15,
+        "purchase": 123250.3
+      },
+      {
+        "year": 2020,
+        "annualWage": 70238.717,
+        "purchase": 132871.88
+      },
+      {
+        "year": 2021,
+        "annualWage": 74437.895,
+        "rent": 1341.25,
+        "purchase": 152917.85
+      },
+      {
+        "year": 2022,
+        "annualWage": 77037.538,
+        "rent": 1468.13,
+        "purchase": 173697.9
+      },
+      {
+        "year": 2023,
+        "annualWage": 79632.878,
+        "rent": 1575.25,
+        "purchase": 180723.39
+      },
+      {
+        "year": 2024,
+        "annualWage": 83354.601,
+        "rent": 1652.36,
+        "purchase": 188883.86
+      },
+      {
+        "year": 2025,
+        "annualWage": 86977.138,
+        "rent": 1721.45,
+        "purchase": 191892.36
+      }
+    ]
+  },
+  "CA": {
+    "currency": "CAD",
+    "purchaseReference": true,
+    "years": [
+      {
+        "year": 2015,
+        "annualWage": 64722.163,
+        "rent": 907,
+        "purchase": 370000
+      },
+      {
+        "year": 2016,
+        "annualWage": 64002.215,
+        "rent": 926,
+        "purchase": 360000
+      },
+      {
+        "year": 2017,
+        "annualWage": 65713.808,
+        "rent": 956,
+        "purchase": 390000
+      },
+      {
+        "year": 2018,
+        "annualWage": 67956.737,
+        "rent": 997,
+        "purchase": 390000
+      },
+      {
+        "year": 2019,
+        "annualWage": 69463.074,
+        "rent": 1049,
+        "purchase": 390000
+      },
+      {
+        "year": 2020,
+        "annualWage": 72218.466,
+        "rent": 1097,
+        "purchase": 400000
+      },
+      {
+        "year": 2021,
+        "annualWage": 74717.728,
+        "rent": 1134,
+        "purchase": 445000
+      },
+      {
+        "year": 2022,
+        "annualWage": 77825.763,
+        "rent": 1214,
+        "purchase": 505000
+      },
+      {
+        "year": 2023,
+        "annualWage": 80398.72,
+        "rent": 1314,
+        "purchase": 550000
+      },
+      {
+        "year": 2024,
+        "annualWage": 83486.039,
+        "rent": 1402,
+        "purchase": 545000
+      },
+      {
+        "year": 2025,
+        "annualWage": 85587.553,
+        "rent": 1488,
+        "purchase": 550000
+      }
+    ]
+  }
+}

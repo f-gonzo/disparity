@@ -20,6 +20,10 @@ export function billionairesPath(locale: Locale): string {
   return localePrefix(locale) + '/billionaires';
 }
 
+export function housingPath(locale: Locale): string {
+  return localePrefix(locale) + '/housing';
+}
+
 export function aboutPath(locale: Locale): string {
   return localePrefix(locale) + '/about';
 }

@@ -33,6 +33,11 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   await expect(skip).toBeInViewport();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/#atlas$/);
+  const views = page.getByRole('group', { name: 'Atlas view' });
+  await page.keyboard.press(tab);
+  await expect(views.getByRole('button', { name: 'Wealth' })).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(views.getByRole('button', { name: 'Housing' })).toBeFocused();
   await page.keyboard.press(tab);
   await expect(page.getByRole('button', { name: 'Timeline', exact: true })).toBeFocused();
   await page.keyboard.press(tab);
