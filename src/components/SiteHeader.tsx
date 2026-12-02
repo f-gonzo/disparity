@@ -6,7 +6,7 @@ import { languageNames, locales } from '@/lib/locales';
 import Link from 'next/link';
 import { wordmark } from '@/lib/brand';
 import type { Locale } from '@/lib/contracts';
-import { aboutPath, atlasPath, billionairesPath, homePath } from '@/lib/site';
+import { aboutPath, atlasPath, billionairesPath, homePath, housingPath } from '@/lib/site';
 import styles from './site-header.module.css';
 
 const github = 'https://github.com/f-gonzo/disparity';
@@ -16,12 +16,13 @@ const githubMark = (
   </svg>
 );
 
-export default function SiteHeader({ locale, section, alternates, preferredLanguages = [] }: {
-  locale: Locale; section: 'atlas' | 'billionaires' | 'about'; alternates?: Partial<Record<Locale, string>>; preferredLanguages?: readonly Locale[];
+export default function SiteHeader({ locale, section, alternates, preferredLanguages = [], onAtlasNavigate }: {
+  locale: Locale; section: 'atlas' | 'billionaires' | 'housing' | 'about'; alternates?: Partial<Record<Locale, string>>; preferredLanguages?: readonly Locale[];
+  onAtlasNavigate?: () => void;
 }) {
   const t = useTranslations(locale);
   const choices = [...new Set([locale, ...preferredLanguages, ...locales])];
-  const path = { atlas: atlasPath, billionaires: billionairesPath, about: aboutPath }[section];
+  const path = { atlas: atlasPath, billionaires: billionairesPath, housing: housingPath, about: aboutPath }[section];
 
   return (
     <header className={styles.header} data-section={section} data-locale={locale}>
@@ -29,7 +30,10 @@ export default function SiteHeader({ locale, section, alternates, preferredLangu
         {wordmark}<span>.</span>
       </Link>
       <nav aria-label={t("Sections", "Sezioni")}>
-        <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined}>{t("Atlas", "Atlante")}</Link>
+        <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined} onNavigate={onAtlasNavigate}>
+          {section === 'housing' ? t("Wealth", "Ricchezza") : t("Atlas", "Atlante")}
+        </Link>
+        <Link href={housingPath(locale)} aria-current={section === 'housing' ? 'page' : undefined}>{t("Housing", "Casa")}</Link>
         <Link href={billionairesPath(locale)} aria-current={section === 'billionaires' ? 'page' : undefined}>{t("Billionaires", "Miliardari")}</Link>
         <Link href={aboutPath(locale)} aria-current={section === 'about' ? 'page' : undefined}>{t("Manifesto", "Manifesto")}</Link>
       </nav>

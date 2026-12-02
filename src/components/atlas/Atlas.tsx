@@ -8,10 +8,14 @@ import Filings from '@/components/Filings';
 import Image from 'next/image';
 import Link from 'next/link';
 import SiteHeader from '@/components/SiteHeader';
+import HousingControls from '@/components/housing/HousingControls';
+import HousingFigures from '@/components/housing/HousingFigures';
+import { housingDefinition, housingMetricName } from '@/components/housing/housing-copy';
 import { directoryProfilePath, directoryWorth, type BillionaireRow } from '@/lib/billionaires';
 import { wealthClaim, type Translate } from '@/lib/translate';
 import { formattingLocale, languageLinks, territoryLanguages } from '@/lib/locales';
-import { billionairesPath } from '@/lib/site';
+import { atlasPath, billionairesPath, housingPath } from '@/lib/site';
+import { housingAtlasHash, housingCountries, housingCountry, housingQuery, housingRatioAt, housingThresholds, housingYear, latestHousingYear, type HousingMetric } from '@/lib/housing';
 import { fortunePercent } from '@/lib/fortunes';
 import SidePanel from './SidePanel';
 import {
@@ -21,7 +25,7 @@ import {
 } from '@/lib/contracts';
 import MapStage from './MapStage';
 import AtlasTimeline from './AtlasTimeline';
-import { colorsForYear } from './geometry';
+import { colorsForYear, housingMapOverview, PALETTE, NO_DATA } from './geometry';
 import styles from './atlas.module.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
@@ -315,6 +319,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     year: selectableYears(snapshot, 'WO', null, DEFAULT_ATLAS_METRIC).at(-1) ?? 2024,
   });
   const [viewRevision, setViewRevision] = useState(0);
+  const [showHousing, setShowHousing] = useState(false);
+  const [housingSelection, setHousingSelection] = useState(() => ({
+    country: housingCountry(initialState?.territory), year: latestHousingYear, metric: 'rent' as HousingMetric,
+  }));
+  const [housingFocus, setHousingFocus] = useState(housingMapOverview);
+  const housingOpened = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
@@ -328,6 +338,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const years = useMemo(() => availableYears.includes(year) ? availableYears : [...availableYears, year].sort((first, second) => first - second), [availableYears, year]);
   const equivalence = Boolean(snapshot.territories.WO?.at(-1)?.equivalent);
   const colors = useMemo(() => colorsForYear(snapshot, year, metric, equivalence), [snapshot, year, metric, equivalence]);
+  const housingColors = useMemo(() => Object.fromEntries(housingCountries.map(code => {
+    const value = housingRatioAt(code, housingSelection.year, housingSelection.metric);
+    if (value === undefined) return [code, NO_DATA];
+    const band = housingThresholds[housingSelection.metric].findIndex(stop => value < stop);
+    return [code, PALETTE[band < 0 ? PALETTE.length - 1 : band]];
+  })), [housingSelection.year, housingSelection.metric]);
   const ranking = useMemo(() => TERRITORIES.flatMap(code => {
     if (code === 'WO') return [];
     const row = snapshot.territories[code]?.find(point => point.year === year);
@@ -355,6 +371,20 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   useEffect(() => {
     function openHash() {
       const hash = window.location.hash.slice(1);
+      if (hash === 'housing' || hash.startsWith('housing?')) {
+        const query = new URLSearchParams(hash.slice('housing?'.length));
+        setHousingSelection(current => ({
+          country: housingCountry(query.get('country'), current.country),
+          year: housingYear(query.get('year')),
+          metric: query.get('metric') === 'purchase' ? 'purchase' : 'rent',
+        }));
+        setPlaying(false);
+        setPanel(null);
+        housingOpened.current = true;
+        setShowHousing(true);
+        return;
+      }
+      if (hash !== 'atlas') setShowHousing(false);
       if (hash === 'billionaires') window.location.replace(billionairesPath(locale) + '#billionaires');
       if (hash === 'distribution' || hash === 'ranking' || hash === 'fortunes' || hash === 'methodology' || hash === 'filings') setPanel(hash);
     }
@@ -362,6 +392,37 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     window.addEventListener('hashchange', openHash);
     return () => window.removeEventListener('hashchange', openHash);
   }, [locale]);
+
+  const housingHash = housingAtlasHash(housingSelection.country, housingSelection.year, housingSelection.metric);
+
+  useEffect(() => {
+    if (showHousing && window.location.hash !== housingHash) window.history.replaceState(null, '', housingHash);
+  }, [showHousing, housingHash]);
+
+  function chooseAtlasView(next: boolean) {
+    if (showHousing === next) return;
+    setPlaying(false);
+    setShowHousing(next);
+    setViewRevision(current => current + 1);
+    if (next && !housingOpened.current) {
+      housingOpened.current = true;
+      if (housingCountries.includes(territory)) setHousingSelection(current => ({ ...current, country: territory }));
+    }
+    if (!next && window.location.hash.startsWith('#housing')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  function chooseHousingCountry(code: string) {
+    setHousingSelection(current => ({ ...current, country: code }));
+    setHousingFocus(code);
+    setViewRevision(current => current + 1);
+  }
+
+  function resetHousingMap() {
+    setHousingFocus(housingMapOverview);
+    setViewRevision(current => current + 1);
+  }
 
   function choose(next: Pick<ReportState, 'territory' | 'comparison' | 'metric'>) {
     setPlaying(false);
@@ -436,36 +497,70 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   return (
     <div className={styles.atlas} lang={locale}>
       <a className="skip-link" href="#atlas">{t("Skip to the atlas", "Vai all’atlante")}</a>
-      <SiteHeader locale={locale} section="atlas" preferredLanguages={territoryLanguages[territory]} alternates={fromShare || territory !== 'WO' || metric !== DEFAULT_ATLAS_METRIC || year !== snapshot.territories.WO?.findLast(row => row[DEFAULT_ATLAS_METRIC] !== null)?.year
+      <SiteHeader locale={locale} section="atlas" preferredLanguages={territoryLanguages[showHousing ? housingSelection.country : territory]}
+        onAtlasNavigate={showHousing ? () => chooseAtlasView(false) : undefined}
+        alternates={showHousing
+        ? languageLinks(code => atlasPath(code) + housingHash)
+        : fromShare || territory !== 'WO' || metric !== DEFAULT_ATLAS_METRIC || year !== snapshot.territories.WO?.findLast(row => row[DEFAULT_ATLAS_METRIC] !== null)?.year
         ? languageLinks((locale) => '/s/' + createReportId({ ...selection, locale }, fromShare ? initialTopic : undefined)) : undefined} />
       <main className={styles.workspace} id="atlas" lang={locale}>
-        <div className={styles.mapHeader}>
+        <div className={styles.mapHeader} data-housing={showHousing}>
           <header className={styles.intro}>
-            <h1>{t("The wealth atlas", "Atlante della ricchezza")}</h1>
+            <h1>{showHousing ? t("The housing atlas", "Atlante dell’abitare") : t("The wealth atlas", "Atlante della ricchezza")}</h1>
+            <div className={styles.viewSwitch} role="group" aria-label={t("Atlas view", "Vista dell’atlante")}>
+              <button type="button" aria-pressed={!showHousing} onClick={() => chooseAtlasView(false)}>{t("Wealth", "Ricchezza")}</button>
+              <button type="button" aria-pressed={showHousing} onClick={() => chooseAtlasView(true)}>{t("Housing", "Casa")}</button>
+            </div>
           </header>
-          <AtlasTimeline state={selection} years={years} yearIndex={yearIndex} playing={playing}
+          {!showHousing && <AtlasTimeline state={selection} years={years} yearIndex={yearIndex} playing={playing}
             initiallyOpen={initialTopic === 'timeline'} canShare={hasComparableValues} onPlay={togglePlayback}
             onPause={() => setPlaying(false)} onYear={next => {
               setPlaying(false);
               setSelection(current => ({ ...current, year: next }));
-            }} />
+            }} />}
         </div>
         <MapStage
             snapshot={snapshot}
             language={locale}
-            colors={colors}
-            focus={comparison ? 'WO' : territory}
-            selected={territory}
-            comparison={comparison}
+            colors={showHousing ? housingColors : colors}
+            focus={showHousing ? housingFocus : comparison ? 'WO' : territory}
+            selected={showHousing ? housingSelection.country : territory}
+            comparison={showHousing ? null : comparison}
             reduceMotion={reduceMotion}
             viewRevision={viewRevision}
             metric={metric}
             year={year}
             equivalence={equivalence}
-            onPick={chooseTerritory}
-            onReset={() => chooseTerritory('WO')}
+            housing={showHousing ? housingSelection : undefined}
+            onPick={showHousing ? chooseHousingCountry : chooseTerritory}
+            onReset={showHousing ? resetHousingMap : () => chooseTerritory('WO')}
         />
 
+        {showHousing ? <>
+          <aside className={styles.figure} aria-label={t("Housing affordability", "Accessibilità economica della casa")}>
+            <div className={styles.figureMain}>
+              <HousingControls locale={locale} country={housingSelection.country} year={housingSelection.year}
+                onCountry={chooseHousingCountry} onYear={next => setHousingSelection(current => ({ ...current, year: next }))} />
+              <div className={`${styles.metrics} ${styles.housingMetrics}`} role="group" aria-label={t("Housing indicator", "Indicatore abitativo")}>
+                {(['rent', 'purchase'] as const).map(value => <button key={value} type="button" aria-pressed={housingSelection.metric === value}
+                  onClick={() => setHousingSelection(current => ({ ...current, metric: value }))}>{housingMetricName(t, value, housingSelection.country)}</button>)}
+              </div>
+              <div aria-live="polite">
+                <h2 className={styles.territoryTitle}>{territoryName(housingSelection.country, locale)}</h2>
+                <HousingFigures {...housingSelection} locale={locale} />
+                <p className={styles.housingScope}>{housingDefinition(housingSelection.country, housingSelection.metric, t)}</p>
+              </div>
+              <Link className={styles.directoryLink} href={housingPath(locale) + '?' + housingQuery(housingSelection.country, housingSelection.year)}>
+                {t("Explore housing costs", "Esplora il costo della casa")} <Icon name="arrow-up-right" />
+              </Link>
+            </div>
+          </aside>
+          <footer className={styles.atlasSources}>
+            <Link href={housingPath(locale) + '?' + housingQuery(housingSelection.country, housingSelection.year) + '#housing-method'}>
+              {t("Sources and methodology", "Fonti e metodologia")} <Icon name="arrow-up-right" />
+            </Link>
+          </footer>
+        </> : <>
         <aside className={styles.figure} aria-label={t("Wealth equivalence", "Equivalenza del patrimonio")}>
           <div className={styles.figureMain}>
             <div className={styles.toolbar}>
@@ -520,6 +615,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
           <a href={snapshot.source.url}>{snapshot.source.name} <Icon name="arrow-up-right" /></a>
           <button type="button" aria-haspopup="dialog" onClick={() => setPanel('methodology')}>{t("Methodology", "Metodo")}</button>
         </footer>
+        </>}
       </main>
 
       {panel && (

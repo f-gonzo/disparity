@@ -155,12 +155,16 @@ export interface View {
 }
 
 const focusScale: Record<string, number> = { CA: 1.38, US: 1.9, AU: 1.65, NO: 2.25 };
+export const housingMapOverview = 'North Atlantic';
+const housingMapCenter: Point = [-43, 45];
+
 export function focusMagnification(focus: string) {
+  if (focus === housingMapOverview) return 0.8;
   return territoryAnchors[focus] ? (focusScale[focus] ?? 3) : 1;
 }
 
 export function mapView(width: number, height: number, focus: TerritoryCode, zoom: number): View {
-  const target = territoryAnchors[focus];
+  const target = focus === housingMapOverview ? housingMapCenter : territoryAnchors[focus];
   const [x, y] = target ? project(...target) : project(width > 650 ? -37 : -43, 43);
   const baseScale = Math.max(0.01, Math.min((width - 12) / 179, (height - 12) / 103));
   const zoomFactor = focusMagnification(focus);

@@ -666,3 +666,43 @@
   .metrics button { min-height: 36px; }
   .tabActions { gap: 8px; }
 }
+
+.viewSwitch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+  pointer-events: auto;
+}
+.viewSwitch button {
+  min-height: 34px;
+  padding: 3px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #eadbcd;
+  font: 750 .75rem var(--font-ui);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.viewSwitch button[aria-pressed='true'] { background: #f0aa90; color: #261713; }
+.viewSwitch button:hover { text-decoration: underline; }
+.housingMetrics { width: fit-content; max-width: 100%; margin: 14px 0 18px; flex-wrap: wrap; }
+.housingMetrics button { min-width: 0; min-height: 36px; white-space: normal; overflow-wrap: anywhere; }
+.housingScope { margin: 14px 0 0; color: var(--muted); font-size: .79rem; line-height: 1.5; }
+
+@media (max-width: 700px), (max-width: 960px) and (pointer: coarse) {
+  .mapHeader .intro { width: 100%; padding: 9px; }
+  .mapHeader[data-housing='true'] .intro { grid-column: 1 / -1; }
+  .viewSwitch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid #e6d0bd42;
+    border-radius: 12px;
+    background: #17191c80;
+  }
+  .viewSwitch button { min-height: 44px; padding-inline: 5px; border-radius: 8px; }
+  .housingMetrics button { min-height: 44px; }
+}
