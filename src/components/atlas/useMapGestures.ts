@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type PointerEvent, type RefObject } from 'react';
-import { cameraView, countryAtPoint, focusMagnification, initialCamera, mapView, maximumZoom, minimumZoom, worldTourCamera } from './geometry';
+import { cameraView, focusMagnification, initialCamera, mapView, maximumZoom, minimumZoom, worldTourFrame } from './geometry';
 
 type Point = { x: number; y: number };
 
@@ -28,14 +28,13 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
     let last = performance.now();
     const start = last;
     const before = lastTourCamera.current;
-    const hitTestContext = document.createElement('canvas').getContext('2d');
     function tick(now: number) {
       frame = requestAnimationFrame(tick);
       if (now - last < 32) return;
       tourClock.current.seconds += Math.min(now - last, 65) / 1000;
       last = now;
       const { clientWidth: width, clientHeight: height } = surface!;
-      const target = worldTourCamera(tourClock.current.seconds, width, height);
+      const { camera: target, country } = worldTourFrame(tourClock.current.seconds, width, height);
       const t = Math.min(1, (now - start) / 950);
       const mix = t * t * (3 - 2 * t);
       const next = {
@@ -44,13 +43,12 @@ export default function useMapGestures(element: RefObject<HTMLDivElement | null>
         zoom: before.zoom + (target.zoom - before.zoom) * mix,
         direct: true,
       };
-      const center = cameraView(width, height, focus, next);
-      const country = hitTestContext ? countryAtPoint(hitTestContext, center.x, center.y) : null;
+      const tourCountry = t === 1 ? country : null;
       lastTourCamera.current = next;
       setState(previous => previous.focus === focus && previous.revision === revision
         && previous.camera.x === next.x && previous.camera.y === next.y && previous.camera.zoom === next.zoom
-        && previous.tourCountry === country
-        ? previous : { focus, revision, camera: next, tourCountry: country });
+        && previous.tourCountry === tourCountry
+        ? previous : { focus, revision, camera: next, tourCountry });
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);

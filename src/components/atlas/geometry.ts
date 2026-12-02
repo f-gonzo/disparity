@@ -187,31 +187,37 @@ export const minimumZoom = .22;
 export const maximumZoom = 36;
 
 const tourStops = [
-  { time: 0, center: [-37, 43], zoom: 1 },
-  { time: 5, center: [-37, 43], zoom: 1 },
-  { time: 12, center: [-97, 45], zoom: 1.46 },
-  { time: 18, center: [-44, 56], zoom: .95 },
-  { time: 25, center: [14, 50], zoom: 1.67 },
-  { time: 32, center: [81, 24], zoom: .82 },
-  { time: 40, center: [147, -28], zoom: 1.2 },
-  { time: 46, center: [163, -36], zoom: 1.5 },
-  { time: 56, center: [1, 9], zoom: .46 },
-  { time: 62, center: [-37, 43], zoom: 1 },
+  { country: 'US', zoom: 1.9 },
+  { country: 'CA', zoom: 1.4 },
+  { country: 'GB', zoom: 2.4 },
+  { country: 'CZ', zoom: 2.9 },
+  { country: 'AU', zoom: 1.7 },
+  { country: 'NZ', zoom: 2.5 },
 ] as const;
 
-export function worldTourCamera(seconds: number, width: number, height: number): MapCamera {
-  const time = seconds % tourStops[tourStops.length - 1].time;
-  const end = tourStops.findIndex(stop => stop.time > time);
-  const from = tourStops[end - 1];
-  const to = tourStops[end];
-  const t = (time - from.time) / (to.time - from.time);
-  const mix = t * t * (3 - 2 * t);
+const tourTravelSeconds = 4;
+const tourHoldSeconds = 8;
+
+export function worldTourFrame(seconds: number, width: number, height: number): { camera: MapCamera; country: string | null } {
+  const stopDuration = tourTravelSeconds + tourHoldSeconds;
+  const step = Math.floor(seconds / stopDuration);
+  const from = step > 0 ? tourStops[(step - 1) % tourStops.length] : undefined;
+  const to = tourStops[step % tourStops.length];
+  const progress = Math.min(1, (seconds % stopDuration) / tourTravelSeconds);
+  const mix = progress * progress * (3 - 2 * progress);
   const base = mapView(width, height, 'WO', 1);
-  const [x, y] = project(
-    from.center[0] + (to.center[0] - from.center[0]) * mix,
-    from.center[1] + (to.center[1] - from.center[1]) * mix,
-  );
-  return { x: x - base.x, y: y - base.y, zoom: from.zoom + (to.zoom - from.zoom) * mix, direct: true };
+  const [fromX, fromY] = from ? project(...territoryAnchors[from.country]) : [base.x, base.y];
+  const [toX, toY] = project(...territoryAnchors[to.country]);
+  const fromZoom = from?.zoom ?? 1;
+  return {
+    camera: {
+      x: fromX + (toX - fromX) * mix - base.x,
+      y: fromY + (toY - fromY) * mix - base.y,
+      zoom: fromZoom + (to.zoom - fromZoom) * mix,
+      direct: true,
+    },
+    country: progress === 1 ? to.country : null,
+  };
 }
 export function cameraView(width: number, height: number, focus: string, camera: MapCamera): View {
   const base = mapView(width, height, focus, camera.zoom);

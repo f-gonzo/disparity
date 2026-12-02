@@ -323,4 +323,6 @@
 .directoryTools > button { max-width: 100%; white-space: normal; text-align: start; }
 @media (max-width: 700px) {
   .directoryHead { grid-template-columns: minmax(0, 1fr); }
+  .directoryTools { padding-top: 12px; }
+  .resultsCount { margin: 0; }
 }

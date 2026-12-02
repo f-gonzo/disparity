@@ -15,7 +15,7 @@ import { billionairesPath } from '@/lib/site';
 import { fortunePercent } from '@/lib/fortunes';
 import SidePanel from './SidePanel';
 import {
-  TERRITORIES, approximateAdults, createReportId, equivalentAdults, formatAdultCount, formatShare, metricLabel, richestFraction, territoryName, wealthBrackets,
+  DEFAULT_ATLAS_METRIC, TERRITORIES, approximateAdults, createReportId, equivalentAdults, formatAdultCount, formatShare, metricLabel, richestFraction, territoryName, wealthBrackets,
   type AtlasTopic, type Locale, type Metric, type ReportState,
   type WealthObservation, type WealthSnapshot,
 } from '@/lib/contracts';
@@ -56,7 +56,7 @@ function selectableYears(snapshot: WealthSnapshot, territory: string, comparison
   return [...new Set(available)].sort((first, second) => first - second);
 }
 
-const tabs = ['billionaires', 'ranking', 'breakdown'] as const;
+const tabs = ['billionaires', 'breakdown', 'ranking'] as const;
 type AtlasTab = typeof tabs[number];
 
 type AtlasPanel = 'distribution' | 'ranking' | 'fortunes' | 'filings' | 'methodology';
@@ -311,8 +311,8 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     revision: snapshot.revision,
     territory: 'WO',
     comparison: null,
-    metric: 'top01',
-    year: selectableYears(snapshot, 'WO', null, 'top01').at(-1) ?? 2024,
+    metric: DEFAULT_ATLAS_METRIC,
+    year: selectableYears(snapshot, 'WO', null, DEFAULT_ATLAS_METRIC).at(-1) ?? 2024,
   });
   const [viewRevision, setViewRevision] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -436,9 +436,20 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   return (
     <div className={styles.atlas} lang={locale}>
       <a className="skip-link" href="#atlas">{t("Skip to the atlas", "Vai all’atlante")}</a>
-      <SiteHeader locale={locale} section="atlas" preferredLanguages={territoryLanguages[territory]} alternates={fromShare || territory !== 'WO' || metric !== 'top01' || year !== snapshot.territories.WO?.at(-1)?.year
+      <SiteHeader locale={locale} section="atlas" preferredLanguages={territoryLanguages[territory]} alternates={fromShare || territory !== 'WO' || metric !== DEFAULT_ATLAS_METRIC || year !== snapshot.territories.WO?.findLast(row => row[DEFAULT_ATLAS_METRIC] !== null)?.year
         ? languageLinks((locale) => '/s/' + createReportId({ ...selection, locale }, fromShare ? initialTopic : undefined)) : undefined} />
       <main className={styles.workspace} id="atlas" lang={locale}>
+        <div className={styles.mapHeader}>
+          <header className={styles.intro}>
+            <h1>{t("The wealth atlas", "Atlante della ricchezza")}</h1>
+          </header>
+          <AtlasTimeline state={selection} years={years} yearIndex={yearIndex} playing={playing}
+            initiallyOpen={initialTopic === 'timeline'} canShare={hasComparableValues} onPlay={togglePlayback}
+            onPause={() => setPlaying(false)} onYear={next => {
+              setPlaying(false);
+              setSelection(current => ({ ...current, year: next }));
+            }} />
+        </div>
         <MapStage
             snapshot={snapshot}
             language={locale}
@@ -454,17 +465,6 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
             onPick={chooseTerritory}
             onReset={() => chooseTerritory('WO')}
         />
-        <div className={styles.mapHeader}>
-          <header className={styles.intro}>
-            <h1>{t("The wealth atlas", "Atlante della ricchezza")}</h1>
-          </header>
-          <AtlasTimeline state={selection} years={years} yearIndex={yearIndex} playing={playing}
-            initiallyOpen={initialTopic === 'timeline'} canShare={hasComparableValues} onPlay={togglePlayback}
-            onPause={() => setPlaying(false)} onYear={next => {
-              setPlaying(false);
-              setSelection(current => ({ ...current, year: next }));
-            }} />
-        </div>
 
         <aside className={styles.figure} aria-label={t("Wealth equivalence", "Equivalenza del patrimonio")}>
           <div className={styles.figureMain}>
@@ -519,7 +519,6 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
         <footer className={styles.atlasSources}>
           <a href={snapshot.source.url}>{snapshot.source.name} <Icon name="arrow-up-right" /></a>
           <button type="button" aria-haspopup="dialog" onClick={() => setPanel('methodology')}>{t("Methodology", "Metodo")}</button>
-          <button type="button" aria-haspopup="dialog" onClick={() => setPanel('filings')}>{t("SEC filings", "Depositi SEC")}</button>
         </footer>
       </main>
 

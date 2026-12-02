@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { languageLinks } from './locales';
 import { atlasPath, billionairesPath } from './site';
 import { getTranslator } from "./translations";
-import { createReportId, type Locale } from './contracts';
+import { createReportId, DEFAULT_ATLAS_METRIC, type Locale } from './contracts';
 import { FORTUNES } from './fortunes';
 import { artworkRevision } from './share-version';
 import { getLatestSnapshot } from './wealth-data';
@@ -10,8 +10,8 @@ import { getLatestSnapshot } from './wealth-data';
 export function homeArtworkId(locale: Locale, atlas: boolean) {
   if (!atlas) return `${FORTUNES.edition}.${locale}.${FORTUNES.people[0].id}.WO`;
   const snapshot = getLatestSnapshot();
-  const year = snapshot.territories.WO.findLast(row => row.top01 !== null)?.year;
-  return year && createReportId({ locale, revision: snapshot.revision, territory: 'WO', comparison: null, metric: 'top01', year });
+  const year = snapshot.territories.WO.findLast(row => row[DEFAULT_ATLAS_METRIC] !== null)?.year;
+  return year && createReportId({ locale, revision: snapshot.revision, territory: 'WO', comparison: null, metric: DEFAULT_ATLAS_METRIC, year });
 }
 
 export function homeArtworkImage(locale: Locale, atlas: boolean) {
