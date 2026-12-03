@@ -28,11 +28,14 @@
 }
 
 .banner {
+  --banner-left: max(8px, env(safe-area-inset-left));
+  --banner-right: max(8px, env(safe-area-inset-right));
   position: fixed;
-  inset-inline-end: max(8px, env(safe-area-inset-right));
+  inset-inline: var(--banner-left) var(--banner-right);
   inset-block-end: max(8px, env(safe-area-inset-bottom));
   z-index: 20;
-  width: min(390px, calc(100% - max(16px, env(safe-area-inset-left) + env(safe-area-inset-right))));
+  width: min(390px, calc(100% - var(--banner-left) - var(--banner-right)));
+  margin-inline: auto;
   color-scheme: dark;
   color: #e7d8c8;
   font-family: var(--font-ui);
@@ -43,7 +46,7 @@
   grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr));
   align-items: stretch;
   gap: 4px;
-  padding: 4px;
+  padding: 2px 4px;
   border: 1px solid #d7b6a36b;
   border-radius: 16px 13px 16px 13px;
   background: #2b2427;

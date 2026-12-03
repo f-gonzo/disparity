@@ -73,6 +73,15 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+
+  const consent = page.getByRole('region', { name: 'Analytics cookies' });
+  if (await consent.isVisible()) {
+    const decline = consent.getByRole('button', { name: 'Decline analytics' });
+    await decline.focus();
+    await page.keyboard.press('Enter');
+    await expect(consent).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Cookie settings' })).toBeFocused();
+  }
 });
 
 for (const viewport of [{ width: 320, height: 740 }, { width: 393, height: 659 }, { width: 844, height: 390 }]) {

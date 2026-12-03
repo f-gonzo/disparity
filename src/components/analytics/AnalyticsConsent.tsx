@@ -52,8 +52,9 @@ export default function AnalyticsConsent() {
 
   function choose(value: "granted" | "denied") {
     setAnalyticsConsent(value);
-    if (settingsOpen) closeDetails();
-    else setDetailsOpen(false);
+    setDetailsOpen(false);
+    setSettingsOpen(false);
+    requestAnimationFrame(() => settings.current?.focus({ preventScroll: true }));
   }
 
   if (choice === undefined) return null;
