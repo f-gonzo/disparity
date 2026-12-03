@@ -37,7 +37,7 @@ export default function AnalyticsConsent({ children }: { children: ReactNode }) 
 
   function choose(value: "granted" | "denied") {
     setAnalyticsConsent(value);
-    closeSettings();
+    if (settingsOpen) closeSettings();
   }
 
   function closeSettings() {
@@ -81,7 +81,7 @@ export default function AnalyticsConsent({ children }: { children: ReactNode }) 
       )}
       {choice === null && controls}
       {children}
-      {choice !== null && controls}
+      {choice !== null && choice !== undefined && <footer>{controls}</footer>}
     </>
   );
 }

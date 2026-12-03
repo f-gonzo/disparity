@@ -1,13 +1,12 @@
 .controls {
-  position: fixed;
-  inset-inline-start: max(12px, env(safe-area-inset-left));
-  inset-block-end: max(12px, env(safe-area-inset-bottom));
-  z-index: 20;
   display: grid;
   justify-items: start;
   gap: 8px;
-  max-width: calc(100vw - 24px);
-  pointer-events: none;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.controls[data-consent-pending] {
+  justify-items: center;
 }
 
 .controls button {
@@ -27,7 +26,6 @@
 .settings {
   border-radius: 100px;
   padding: 6px 13px;
-  pointer-events: auto;
 }
 
 .panel {
@@ -41,7 +39,6 @@
   background: #111a2b;
   color: var(--ink);
   box-shadow: 0 8px 26px #0008;
-  pointer-events: auto;
 }
 
 .panel h2 {
@@ -77,11 +74,22 @@
   margin-top: 8px;
 }
 
-@media (max-width: 700px), (max-width: 960px) and (pointer: coarse) {
-  .controls[data-consent-pending] {
-    position: static;
-    justify-items: center;
-    max-width: none;
-    padding: 10px 12px;
+@media (min-width: 701px) {
+  .controls[data-consent-pending] .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    width: min(950px, calc(100vw - 24px));
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .controls[data-consent-pending] .panel :is(h2, p) {
+    grid-column: 1;
+  }
+
+  .controls[data-consent-pending] .actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
   }
 }
