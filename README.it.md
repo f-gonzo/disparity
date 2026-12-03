@@ -1,55 +1,62 @@
 # Disparity
 
-**Un progetto politico, aperto e apartitico sulla disuguaglianza di ricchezza.**
+**Un atlante open source della disuguaglianza di ricchezza e del costo dell’abitare.**
 
-Quanti adulti, partendo da chi ha meno, dovrebbero sommare il proprio patrimonio netto per raggiungere quello dello 0,1% più ricco? Come cambia la risposta da un paese all’altro o nel tempo?
+[![CI](https://github.com/f-gonzo/disparity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/f-gonzo/disparity/actions/workflows/ci.yml) [![Licenza MIT](https://img.shields.io/badge/license-MIT-333333.svg)](LICENSE)
 
-Disparity vuole riportare la distribuzione della ricchezza al centro del dibattito pubblico. Quando la ricchezza si concentra, per chi parte con poco può diventare più difficile comprare casa, accedere al capitale o costruirsi un patrimonio. Usiamo dati pubblici e verificabili per capire chi beneficia delle regole attuali e quali riforme potrebbero rendere il capitalismo più equo.
+[Esplora l’atlante](https://www.disparityproject.org/it) · [Costo dell’abitare](https://www.disparityproject.org/it/housing) · [Manifesto](https://www.disparityproject.org/it/about) · [Contribuisci](#contribuisci) · [Read in English](README.md)
 
-L’atlante open source è il nostro primo passo. Chiunque può verificare un confronto, mettere in discussione una stima, proporre una fonte migliore o trovare un modo più chiaro per spiegare i dati.
+Quanti adulti, partendo da chi ha meno, dovrebbero sommare il proprio patrimonio netto per raggiungere quello dello 0,1% più ricco? Quanto pesa l’affitto sullo stipendio medio, e come è cambiato nel tempo?
 
-[Leggi il Manifesto](https://www.disparityproject.org/it/about) · [Esplora l’atlante](https://www.disparityproject.org/it) · [Consulta l’archivio dei miliardari](https://www.disparityproject.org/it/billionaires) · [Contribuisci](#contribuisci) · [Read in English](README.md)
+Disparity è un progetto politico apartitico che usa dati verificabili pubblicamente per riportare la distribuzione della ricchezza al centro del dibattito. Con l’atlante vogliamo esplorare come la concentrazione della ricchezza incida sull’accesso alla casa e al capitale, mettendo a disposizione dati che chiunque può verificare e migliorare.
 
-[![Mondo, 2024. Lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, secondo una stima imputata da WID.](docs/images/wealth-atlas-it.png)](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
+[![Stima mondiale WID per il 2024. Lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme.](docs/images/wealth-atlas-it.png)](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
-**Prova un confronto.** Nella stima mondiale del 2024, lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, circa 4,65 miliardi di persone. WID segnala che il dato di partenza è stato stimato per colmare una lacuna nei dati di origine. Apri l’esempio, scegli un paese o cambia anno e osserva come cambia il confronto. [Apri la vista del 2024 con i dati originali del confronto](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
-
-## Cosa puoi esplorare
-
-| Dove | Cosa puoi fare |
-| --- | --- |
-| [Atlante della ricchezza](https://www.disparityproject.org/it) | Esplora il mondo e 35 paesi. Passa dallo 0,1% all’1% più ricco, apri la cronologia o guarda come si distribuisce la ricchezza tra le fasce. |
-| [Archivio dei miliardari](https://www.disparityproject.org/it/billionaires) | Cerca tra le 4.119 voci dell’archivio Gapminder 2025 e confronta i singoli patrimoni con quelli degli adulti più poveri messi insieme. I profili in evidenza usano stime datate con fonti distinte. |
-| **Condivisione** | Copia un link legato alla versione dei dati, scarica un PNG o crea un breve MP4 animato dall’atlante. |
-
-## Come leggere i numeri
-
-- **Il patrimonio netto** è il valore dei beni meno i debiti. La serie WID riguarda gli adulti dai 20 anni in su e ripartisce il patrimonio in parti uguali tra i partner.
-- **L’84,7% è una quota di adulti.** Sommiamo il patrimonio netto stimato delle fasce, partendo dalla più povera e includendo i valori negativi, fino a raggiungere il patrimonio della fascia più ricca o della persona scelta. Il punto di incontro è stimato all’interno di una fascia di percentili.
-- **Contano sia le date sia il modo in cui si esprimono i valori monetari.** L’atlante mondiale usa la serie WID a parità di potere d’acquisto. I confronti con i singoli patrimoni usano i tassi di cambio di mercato. Le stime in evidenza e l’archivio Gapminder hanno date e basi in dollari diverse.
-
-L’inventario documenta copertura, calcoli, aggiornamenti e condizioni di riuso di dati, mappe e ritratti. [Dati e metodologia, in inglese](docs/sources.md)
+**Parti da un confronto.** Secondo la stima mondiale della World Inequality Database (WID) per il 2024, lo 0,1% più ricco deteneva lo stesso patrimonio netto dell’84,7% degli adulti più poveri messi insieme, circa 4,65 miliardi di persone. La percentuale si riferisce agli adulti e WID segnala che il dato di partenza è stato stimato per colmare una lacuna. Apri l’esempio e cambia territorio o anno per vedere come varia il confronto. [Apri l’esempio con i dati originali](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
 ## Contribuisci
 
-Parti da un confronto che ti ha sorpreso, da una fonte che puoi verificare o da un punto dell’atlante che ti ha messo in difficoltà. Puoi aprire una issue in italiano o inglese, anche se non hai mai aperto una pull request.
+**Aiutaci a rendere l’atlante più completo, più facile da usare e da verificare.** Per cominciare basta il link a una fonte, una schermata o una domanda. Puoi aprire issue e pull request in italiano o in inglese.
 
-| Se vuoi… | Un primo contributo concreto |
+| Voglio… | Un primo contributo concreto |
 | --- | --- |
-| **Verificare un dato o aggiungere una fonte** | Invia il link alla vista, il dato che vuoi verificare e la fonte o il calcolo con cui l’hai controllato. |
-| **Rendere un risultato più comprensibile** | Condividi una bozza, un esempio da una lezione o da un articolo, oppure indica il punto in cui un grafico, un’etichetta o una didascalia ti ha confuso. |
-| **Rivedere una traduzione o migliorare l’accessibilità** | Scegli una schermata. Indica la lingua o il browser, il testo o l’interazione che crea difficoltà e cosa ti aiuterebbe. |
-| **Migliorare il codice** | Parti da una piccola issue o segnala un problema riproducibile. Per una modifica più ampia, apri una proposta da discutere insieme. |
+| **Migliorare un dataset** | Verifica un valore nella pubblicazione originale. Indica il link alla vista, l’anno, l’unità e la tabella o la serie di origine. È utile anche segnalare un dato mancante o chiarire un punto della metodologia. [Segnala un problema nei dati](https://github.com/f-gonzo/disparity/issues/new?template=data.yml) |
+| **Aggiungere un paese** | Indica se ti interessa la ricchezza, l’abitare o entrambi. Condividi una possibile fonte, gli anni disponibili, la popolazione o il mercato rappresentato e le lacune che conosci. [Proponi un paese](https://github.com/f-gonzo/disparity/issues/new?template=country.yml) |
+| **Migliorare l’interfaccia** | Scegli una schermata o un’interazione. Mostra cosa crea difficoltà su un telefono, con la tastiera o in una certa lingua. Puoi includere uno schizzo o un esempio prima e dopo. [Suggerisci una modifica all’interfaccia](https://github.com/f-gonzo/disparity/issues/new?template=interface.yml) |
+| **Suggerire una funzione** | Racconta cosa vorresti poter fare. Puoi partire da una lezione, una domanda di ricerca o un modo diverso di condividere un risultato. [Proponi una funzione](https://github.com/f-gonzo/disparity/issues/new?template=proposal.yml) |
 
-[Apri una issue](https://github.com/f-gonzo/disparity/issues/new/choose) · [Vedi le issue aperte](https://github.com/f-gonzo/disparity/issues) · [Guida ai contributi](CONTRIBUTING.md) · [Linee guida della community](CODE_OF_CONDUCT.md)
+[Vedi le issue aperte](https://github.com/f-gonzo/disparity/issues) · [Guida ai contributi](CONTRIBUTING.md) · [Linee guida della community](CODE_OF_CONDUCT.md)
 
-### Cosa possiamo costruire insieme
+## Esplora Disparity
 
-- **Più copertura.** Quali paesi o serie storiche possiamo aggiungere con definizioni comparabili e condizioni di riuso chiare?
-- **Verifiche più facili.** Quali dettagli sulle fonti o passaggi del calcolo dovrebbero essere consultabili direttamente da un grafico o da un’immagine condivisa?
-- **Più modi di usare l’atlante.** Cosa renderebbe più semplice consultarlo da tastiera, usarlo in classe o citarlo in un articolo?
+| Funzione | Cosa puoi fare |
+| --- | --- |
+| [**Atlante della ricchezza**](https://www.disparityproject.org/it) | Esplora 35 paesi e il dato mondiale. Passa dallo 0,1% all’1% più ricco, consulta la distribuzione e la classifica, scorri la cronologia o segui il tour mondiale. |
+| [**Costo dell’abitare**](https://www.disparityproject.org/it/housing) | Guarda quanto pesa l’affitto sullo stipendio lordo e quanti stipendi annui corrispondono al prezzo di acquisto. Cambia mappa nell’atlante o apri l’analisi per paese con serie storiche, tabelle e fonti. La copertura comprende Italia, Irlanda, Regno Unito, Stati Uniti e Canada, con dati dal 2015 al 2025 dove disponibili. |
+| [**Archivio dei miliardari**](https://www.disparityproject.org/it/billionaires) | Cerca tra le 4.119 voci dell’archivio Gapminder 2025. Confronta i singoli patrimoni con il patrimonio netto complessivo degli adulti più poveri e consulta le stime datate dei profili in evidenza. |
+| [**Condivisione dei confronti**](https://www.disparityproject.org/s/1.it.wid-9ac78ed66f3e9951.WO._.2024.top01) | Condividi una vista legata alla versione dei dati, scarica un PNG in formato storia, feed o scheda orizzontale, oppure crea un MP4 di 15 secondi. |
 
-Sono punti di partenza per la discussione. Racconta quale domanda affronteresti, a chi sarebbe utile e quale piccolo cambiamento potremmo provare. [Proponi un’idea](https://github.com/f-gonzo/disparity/issues/new?template=proposal.yml)
+[![Atlante dell’abitare con l’incidenza dell’affitto sullo stipendio lordo in Italia nel 2025.](docs/images/housing-atlas.jpg)](https://www.disparityproject.org/it#housing?country=IT&year=2025)
+
+L’interfaccia è disponibile in 27 lingue.
+
+## Dati e metodologia
+
+- **Ricchezza.** WID misura il patrimonio personale netto, cioè il valore dei beni meno i debiti, per gli adulti dai 20 anni in su. L’atlante somma i patrimoni a partire dalla fascia più povera, include i valori negativi e stima il punto in cui la somma raggiunge il valore di confronto. L’aggregato mondiale usa la parità di potere d’acquisto. [Serie e calcoli della ricchezza](docs/sources.md#wealth-distribution)
+- **Abitare.** L’incidenza dell’affitto si calcola dividendo il canone mensile per lo stipendio lordo medio mensile. Per l’acquisto, il prezzo osservato o il prezzo di riferimento per la fascia economica si divide per lo stipendio lordo medio annuo. Le definizioni e i mercati rilevati variano, perciò l’andamento nel tempo è più informativo all’interno dello stesso paese. [Fonti e limiti dei dati sull’abitare](docs/sources.md#housing-affordability)
+- **Patrimoni individuali.** L’archivio Gapminder e i profili in evidenza usano date e basi in dollari diverse. I confronti individuali usano i dati WID ai tassi di cambio di mercato. [Fonti dell’archivio](docs/sources.md#billionaire-directory) · [Stime in evidenza](docs/sources.md#billionaire-profiles-and-cumulative-wealth-equivalence)
+
+L’[inventario delle fonti](docs/sources.md) documenta serie, definizioni, trasformazioni e condizioni di riuso. Il [workflow settimanale WID](.github/workflows/update-wid.yml) prepara gli aggiornamenti per la revisione. Le versioni pubblicate vengono conservate affinché i link alla ricchezza mantengano le cifre originali.
+
+## Tecnologie
+
+| Area | Stack |
+| --- | --- |
+| Applicazione web | Next.js 16 App Router, React 19, TypeScript, CSS Modules e Node.js 24 |
+| Mappe | Three.js, React Three Fiber, TopoJSON e confini Natural Earth tramite world-atlas |
+| Immagini e video | Canvas e `@napi-rs/canvas` per la grafica, Mediabunny per la codifica nel browser e FFmpeg per la generazione video lato server |
+| Dati | JSON versionati, strumenti di importazione in Python e SEC EDGAR per le comunicazioni societarie |
+| Qualità e pubblicazione | pnpm, ESLint, test in Node e Python, Playwright, GitHub Actions e Vercel |
 
 ## Avvio in locale
 
@@ -63,17 +70,29 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Apri [localhost:3000](http://localhost:3000). L’atlante e l’archivio usano i dati già inclusi nel repository e funzionano senza credenziali. Il pannello delle comunicazioni societarie consulta SEC EDGAR dal server e può usare le comunicazioni archiviate. Le variabili facoltative sono indicate in [.env.example](.env.example).
+Apri [localhost:3000](http://localhost:3000). Gli atlanti e l’archivio leggono i dati dal repository e funzionano senza credenziali. Le impostazioni facoltative per il dominio canonico, le richieste alla SEC e le statistiche di utilizzo soggette a consenso sono in [.env.example](.env.example).
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+```
+
+La [guida ai contributi](CONTRIBUTING.md#checks) riporta i test degli importatori e quelli nel browser. Il [flusso QA](docs/qa.md) descrive come verificare dati, calcoli, traduzioni e interfaccia. Entrambi sono in inglese.
+
+<details>
+<summary>Mappa del repository</summary>
 
 | Percorso | Contenuto |
 | --- | --- |
-| [`src/app/`](src/app) e [`src/components/`](src/components) | Route Next.js, atlante, archivio e interfaccia di condivisione |
-| [`src/lib/`](src/lib) | Calcoli, caricamento dei dati, traduzioni e generazione degli export |
-| [`data/`](data) e [`scripts/`](scripts) | Dataset versionati, riferimenti alle fonti e strumenti di importazione |
-| [`tests/`](tests) e [`.github/workflows/`](.github/workflows) | Test, integrazione continua e aggiornamento dei dati WID |
+| [`src/app/`](src/app) | Pagine localizzate, API e pagine di condivisione permanenti |
+| [`src/components/`](src/components) | Atlanti, analisi dell’abitare, profili e interfaccia di condivisione |
+| [`src/lib/`](src/lib) | Calcoli, caricamento dei dati, localizzazione e generazione degli export |
+| [`data/`](data) · [`scripts/`](scripts) | Versioni dei dati e strumenti di importazione |
+| [`tests/`](tests) · [`.github/workflows/`](.github/workflows) | Test, integrazione continua e aggiornamenti dei dati |
 
-Esegui `pnpm lint`, `pnpm typecheck` e `pnpm test` prima di inviare una modifica al codice. La guida riporta anche i controlli Python, quelli nel browser e quelli di produzione. [Controlli di sviluppo](CONTRIBUTING.md#checks)
+</details>
 
 ## Licenza
 
-Il codice originale dell’applicazione è disponibile con [licenza MIT](LICENSE). Dati, mappe e immagini di terze parti mantengono le proprie condizioni di riuso e attribuzione. [Inventario delle fonti](docs/sources.md)
+Il codice originale di Disparity è disponibile con [licenza MIT](LICENSE). Dataset, mappe e ritratti di terze parti mantengono le proprie condizioni di riuso e attribuzione. [Inventario delle fonti](docs/sources.md)

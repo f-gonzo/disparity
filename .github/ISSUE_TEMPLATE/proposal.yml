@@ -1,5 +1,5 @@
-name: Idea or improvement
-description: Suggest a clearer visual, a translation improvement or a new way to use Disparity.
+name: Suggest a feature
+description: Propose a new way to explore, teach with or share Disparity.
 body:
   - type: markdown
     attributes:
@@ -8,11 +8,11 @@ body:
     id: need
     attributes:
       label: What could Disparity help someone do or understand?
-      description: Describe the reader or situation you have in mind. If this concerns a translation, include the language and wording you saw.
+      description: Describe the reader, question or workflow you have in mind.
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: What could we try?
-      description: Share a small first step, an example or a sketch if you have one.
+      label: What is one small version we could try?
+      description: Share an example, sketch or expected result if you have one.
