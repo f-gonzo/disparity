@@ -27,19 +27,6 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   const atlasScreenshot = testInfo.outputPath('desktop-atlas.png');
   await page.screenshot({ path: atlasScreenshot });
   await testInfo.attach('desktop-atlas', { path: atlasScreenshot, contentType: 'image/png' });
-  const consent = page.getByRole('dialog', { name: 'Analytics cookies' });
-  if (await consent.isVisible()) {
-    await expect(consent.getByRole('heading')).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(consent).toBeHidden();
-    const settings = page.getByRole('button', { name: 'Cookie settings' });
-    await settings.click();
-    await expect(consent).toBeVisible();
-    await consent.getByRole('button', { name: 'Decline analytics' }).click();
-    await expect(settings).toBeFocused();
-    await page.reload();
-    await expect(consent).toBeHidden();
-  }
   const skip = page.getByRole('link', { name: 'Skip to the atlas' });
   await page.keyboard.press(tab);
   await expect(skip).toBeFocused();
@@ -86,6 +73,15 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();
+
+  const consent = page.getByRole('region', { name: 'Analytics cookies' });
+  if (await consent.isVisible()) {
+    const decline = consent.getByRole('button', { name: 'Decline analytics' });
+    await decline.focus();
+    await page.keyboard.press('Enter');
+    await expect(consent).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Cookie settings' })).toBeFocused();
+  }
 });
 
 for (const viewport of [{ width: 320, height: 740 }, { width: 393, height: 659 }, { width: 844, height: 390 }]) {

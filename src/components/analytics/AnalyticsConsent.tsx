@@ -18,15 +18,15 @@ export default function AnalyticsConsent() {
   const pathname = usePathname();
   const choice = useAnalyticsConsent();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [promptDismissed, setPromptDismissed] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const settings = useRef<HTMLButtonElement>(null);
+  const details = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const descriptionId = useId();
   const language = useSyncExternalStore(subscribeToLanguage, () => document.documentElement.lang, () => "en");
   const locale = isLocale(language) ? language : "en";
   const copy = copyByLocale[locale];
-  const open = settingsOpen || (choice === null && !promptDismissed);
+  const visible = choice === null || settingsOpen;
 
   useEffect(() => {
     syncAnalytics();
@@ -37,58 +37,76 @@ export default function AnalyticsConsent() {
   }, [choice, pathname]);
 
   useEffect(() => {
-    const element = dialog.current;
-    if (!element || element.open === open) return;
-    if (open) {
-      element.showModal();
-      title.current?.focus();
-    } else {
-      element.close();
-    }
-  }, [open]);
+    if (settingsOpen) details.current?.focus({ preventScroll: true });
+  }, [settingsOpen]);
 
-  function dismiss() {
-    setPromptDismissed(true);
-    setSettingsOpen(false);
+  function closeDetails() {
+    setDetailsOpen(false);
+    if (settingsOpen) {
+      setSettingsOpen(false);
+      settings.current?.focus({ preventScroll: true });
+    } else {
+      details.current?.focus({ preventScroll: true });
+    }
   }
 
   function choose(value: "granted" | "denied") {
     setAnalyticsConsent(value);
-    dismiss();
+    setDetailsOpen(false);
+    setSettingsOpen(false);
+    requestAnimationFrame(() => settings.current?.focus({ preventScroll: true }));
   }
+
+  if (choice === undefined) return null;
 
   return (
     <>
-      {choice !== undefined && (
+      {choice !== null && (
         <footer className={styles.footer} lang={locale}>
-          <button type="button" className={styles.settings} aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
+          <button ref={settings} type="button" className={styles.settings}
+            aria-expanded={settingsOpen} onClick={() => {
+              if (settingsOpen) closeDetails();
+              else {
+                setDetailsOpen(true);
+                setSettingsOpen(true);
+              }
+            }}>
             {copy.settings}
           </button>
         </footer>
       )}
-      <dialog ref={dialog} className={styles.dialog} lang={locale} aria-labelledby={titleId} aria-describedby={descriptionId}
-        onCancel={event => {
-          event.preventDefault();
-          dismiss();
-        }}
-        onClick={event => {
-          if (event.target === event.currentTarget) dismiss();
-        }}>
-        <div className={styles.panel}>
-          <header className={styles.heading}>
-            <h2 ref={title} tabIndex={-1} id={titleId}>{copy.title}</h2>
-            <button type="button" className={styles.close} aria-label={copy.close} onClick={dismiss}>
-              <Icon name="close" />
-            </button>
-          </header>
-          <p id={descriptionId}>{copy.description} <a href="https://policies.google.com/technologies/partner-sites">{copy.details}</a></p>
-          {choice != null && <p className={styles.status} role="status">{choice === "granted" ? copy.active : copy.inactive}</p>}
-          <div className={styles.actions}>
-            <button type="button" onClick={() => choose("denied")}>{copy.reject}</button>
-            <button type="button" onClick={() => choose("granted")}>{copy.accept}</button>
-          </div>
-        </div>
-      </dialog>
+      {visible && (
+        <>
+          <div className={styles.clearance} aria-hidden="true" />
+          <section className={styles.banner} lang={locale} aria-labelledby={titleId} onKeyDown={event => {
+            if (event.key === "Escape" && (detailsOpen || settingsOpen)) {
+              event.preventDefault();
+              closeDetails();
+            }
+          }}>
+            <div className={styles.bar}>
+              <button ref={details} type="button" className={styles.details}
+                aria-expanded={detailsOpen} aria-controls={descriptionId}
+                onClick={detailsOpen ? closeDetails : () => setDetailsOpen(true)}>
+                <span>
+                  <span id={titleId}>{copy.title}</span>
+                  <small>Google Analytics</small>
+                </span>
+                <Icon name="chevron-down" />
+              </button>
+              <button type="button" className={styles.choice} onClick={() => choose("denied")}>{copy.reject}</button>
+              <button type="button" className={styles.choice} onClick={() => choose("granted")}>{copy.accept}</button>
+            </div>
+            <div className={styles.panel} id={descriptionId} hidden={!detailsOpen}>
+              <button type="button" className={styles.close} aria-label={copy.close} onClick={closeDetails}>
+                <Icon name="close" />
+              </button>
+              <p>{copy.description} <a href="https://policies.google.com/technologies/partner-sites">{copy.details}</a></p>
+              {choice !== null && <p className={styles.status} role="status">{choice === "granted" ? copy.active : copy.inactive}</p>}
+            </div>
+          </section>
+        </>
+      )}
     </>
   );
 }
