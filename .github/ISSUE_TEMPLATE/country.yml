@@ -1,0 +1,33 @@
+name: Add a country
+description: Propose a country or territory for the wealth or housing atlas.
+body:
+  - type: markdown
+    attributes:
+      value: You can write in English or Italian. Puoi scrivere in italiano o in inglese. A candidate source is enough to start.
+  - type: input
+    id: territory
+    attributes:
+      label: Country or territory
+      description: Include the geographic area if the source covers a different territory.
+    validations:
+      required: true
+  - type: dropdown
+    id: atlas
+    attributes:
+      label: Which atlas?
+      options:
+        - Wealth
+        - Housing affordability
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Candidate sources
+      description: Link to the publisher, table or data download. Include available years, coverage and reuse terms if you know them.
+  - type: textarea
+    id: comparability
+    attributes:
+      label: Definitions and known gaps
+      description: For wealth, note the population and percentile coverage. For housing, note what the rent or purchase series represents and which wage series could be used.

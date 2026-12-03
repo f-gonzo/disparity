@@ -6,9 +6,23 @@ Disparity is a nonpartisan political project that uses public, verifiable data t
 
 Check the [open issues](https://github.com/f-gonzo/disparity/issues) for a related discussion. Add evidence or an example there if the issue already exists.
 
-- **Data and methodology.** Include a versioned atlas link or profile, the territory and year, the figure in question and the source or calculation you checked. For a new dataset, include the publisher, series, coverage, units and reuse terms. [Report a data or methodology issue](https://github.com/f-gonzo/disparity/issues/new?template=data.yml)
-- **Bugs and accessibility.** Include the affected page, steps to reproduce, what you expected and what happened. Add the language, browser and device when relevant. [Report a bug](https://github.com/f-gonzo/disparity/issues/new?template=bug.yml)
-- **Ideas and language improvements.** Describe the question or task you want to make easier. A sketch, a suggested translation or a real example is enough to start. Discuss larger feature and methodology changes in an issue before implementing them. [Propose a change](https://github.com/f-gonzo/disparity/issues/new?template=proposal.yml)
+| What you want to contribute | Where to start |
+| --- | --- |
+| A source, correction or methodology question | [Data and methodology](https://github.com/f-gonzo/disparity/issues/new?template=data.yml) |
+| Coverage for another country or territory | [Add a country](https://github.com/f-gonzo/disparity/issues/new?template=country.yml) |
+| A clearer chart, better interaction or translation | [Improve the interface](https://github.com/f-gonzo/disparity/issues/new?template=interface.yml) |
+| A new use case or capability | [Suggest a feature](https://github.com/f-gonzo/disparity/issues/new?template=proposal.yml) |
+| A problem you can reproduce | [Report a bug](https://github.com/f-gonzo/disparity/issues/new?template=bug.yml) |
+
+Discuss larger features and methodology changes in an issue before implementing them. For a reproducible problem, the page or shared link, expected result and steps are the most useful details.
+
+## Extend coverage or improve a dataset
+
+Start with one territory, one indicator or a small sample. Include the publisher, exact table or series, release date or revision, observation years, geography, units and reuse terms when known. A candidate source is a contribution even if the series needs more research.
+
+- **Wealth atlas.** Check the WID series and definitions already used by the atlas, including adult population, percentile coverage, missing values and imputation. Point to a few observations that another contributor can reproduce. [Wealth data and calculations](docs/sources.md#wealth-distribution)
+- **Housing.** Identify what the rental or purchase series measures, which market and geography it represents, and which gross wage series matches the observations. Flag differences such as new versus existing tenancies, first-time buyer prices versus an entry-level reference, and breaks in the historical series. [Housing sources and caveats](docs/sources.md#housing-affordability)
+- **Interface.** For a data change that adds coverage, check the map, selectors and data notes in English and Italian. Make gaps and source differences visible. For a change to a published wealth result, verify an older shared link against its pinned dataset revision.
 
 ## Open a pull request
 
@@ -45,7 +59,7 @@ pnpm exec playwright install chromium
 PLAYWRIGHT_PRODUCTION=1 pnpm test:e2e
 ```
 
-For exporter changes, also check a download in Safari and Chrome and exercise the direct MP4 fallback on the deployment preview. For a documentation-only change, check the rendered Markdown, links and any commands or examples you changed.
+For exporter changes, also check a download in Safari and Chrome and exercise the direct MP4 fallback on the deployment preview. For documentation changes, check the rendered Markdown, links and any commands or examples you changed. Use the [QA workflow](docs/qa.md) for a focused review of changes to sources, calculations, translations or the interface.
 
 ## Maintaining the published app
 

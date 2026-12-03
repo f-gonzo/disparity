@@ -1,55 +1,62 @@
 # Disparity
 
-**An open, nonpartisan political project on wealth inequality.**
+**An open-source atlas of wealth inequality and housing affordability.**
 
-How many adults, starting with those who have the least, would have to combine their net wealth to match the wealth of the richest 0.1%? How does that answer change across countries or over time?
+[![CI](https://github.com/f-gonzo/disparity/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/f-gonzo/disparity/actions/workflows/ci.yml) [![MIT license](https://img.shields.io/badge/license-MIT-333333.svg)](LICENSE)
 
-Disparity aims to put wealth distribution back at the center of public debate. As wealth concentrates, people who start with little can find it harder to afford a home, access capital or build wealth of their own. We use public, verifiable data to ask who benefits from the rules as they stand and which reforms could make capitalism fairer.
+[Explore the atlas](https://www.disparityproject.org/) · [Housing affordability](https://www.disparityproject.org/housing) · [Manifesto](https://www.disparityproject.org/about) · [Contribute](#contribute) · [Leggi in italiano](README.it.md)
 
-The open-source atlas is our first step. Anyone can check a comparison, challenge an estimate, bring better evidence or find a clearer way to explain the data.
+How many adults, starting with those who have the least, would need to combine their net wealth to match the richest 0.1%? How much of a average salary goes toward rent, and how has that changed over time?
 
-[Read the Manifesto](https://www.disparityproject.org/about) · [Explore the atlas](https://www.disparityproject.org/) · [Browse the billionaire directory](https://www.disparityproject.org/billionaires) · [Contribute](#contribute) · [Leggi in italiano](README.it.md)
+Disparity is a nonpartisan political project that uses publicly verifiable data to put wealth distribution back at the center of public debate. We use the atlas to examine how wealth concentration affects access to housing and capital, and to give people evidence they can check and improve.
 
-[![World, 2024. The richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, according to an imputed WID estimate.](docs/images/wealth-atlas-en.png)](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
+[![2024 world estimate from WID. The richest 0.1% held as much net wealth as the poorest 84.7% of adults combined.](docs/images/wealth-atlas-en.png)](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
-**Try a comparison.** In the 2024 world estimate, the richest 0.1% held as much net wealth as the poorest 84.7% of adults combined, about 4.65 billion people. WID flags the underlying observation as imputed, meaning it was estimated to fill a gap in the source data. Open the example, pick a country or a year, and see how the comparison changes. [Open the versioned 2024 view](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
-
-## What you can explore
-
-| Where | What you can do |
-| --- | --- |
-| [Wealth atlas](https://www.disparityproject.org/) | Explore the world and 35 countries. Switch between the top 0.1% and top 1%, open the timeline, or see how wealth is distributed across groups. |
-| [Billionaire directory](https://www.disparityproject.org/billionaires) | Search 4,119 entries from Gapminder’s 2025 archive and see how individual fortunes compare with the combined wealth of adults at the bottom. Featured profiles have separately sourced, dated estimates. |
-| **Share a view** | Copy a link to the underlying data revision, download a PNG, or make a short animated MP4 from the atlas. |
-
-## How to read the numbers
-
-- **Net wealth** is the value of assets minus debts. The WID series covers adults aged 20 and over, with wealth split equally between partners.
-- **The 84.7% is a share of adults.** We add up the estimated net wealth of successive groups, starting at the bottom and including negative values, until the total matches the group or fortune being compared. The crossing point is estimated within a percentile bracket.
-- **Dates and currency bases matter.** The world atlas uses WID’s purchasing-power-parity series. Comparisons with individual fortunes use market exchange rates, and the featured estimates and Gapminder archive have different dates and dollar bases.
-
-The source inventory documents coverage, calculations, data refreshes and the terms for reusing datasets, maps and portraits. [Data and methodology](docs/sources.md)
+**Start with one comparison.** The World Inequality Database’s (WID) 2024 world estimate puts the wealth of the richest 0.1% on par with the combined net wealth of the poorest 84.7% of adults, about 4.65 billion people. The percentage counts adults, and WID flags the underlying observation as imputed to fill a gap in the source data. Open the example and change the territory or year to see how the comparison moves. [Open the versioned example](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01)
 
 ## Contribute
 
-Start with a comparison you find surprising, a source you can verify, or a part of the atlas you found hard to use. You’re welcome to open an issue in English or Italian, even if you’ve never submitted a pull request.
+**Help make the atlas more complete, easier to use and easier to verify.** A source link, a screenshot or a question is enough to start. Issues and pull requests are welcome in English or Italian.
 
-| If you want to… | A good first contribution |
+| I want to… | A useful first contribution |
 | --- | --- |
-| **Check a number or add evidence** | Share the atlas link, the figure in question and the source or calculation you used to check it. |
-| **Make a result easier to understand** | Share a sketch, an example from a lesson or article, or the point where a chart, label or caption became unclear. |
-| **Review a translation or improve accessibility** | Pick one screen. Share its language or browser, the wording or interaction that caused trouble, and what would help. |
-| **Improve the code** | Pick a small issue or share a reproducible bug. For a larger change, start with a proposal so the community can discuss it. |
+| **Improve a dataset** | Check one figure against its original publication. Include the atlas link, year, unit and source table or series. A missing-data case or a clearer methodology note helps too. [Report a data issue](https://github.com/f-gonzo/disparity/issues/new?template=data.yml) |
+| **Add a country** | Pick wealth, housing or both. Share a candidate source, its years, the population or market it covers and any known gaps. [Propose country coverage](https://github.com/f-gonzo/disparity/issues/new?template=country.yml) |
+| **Improve the interface** | Pick one screen or interaction. Show what gets in the way on a phone, with a keyboard or in a particular language. A sketch or before-and-after example is welcome. [Suggest a UI improvement](https://github.com/f-gonzo/disparity/issues/new?template=interface.yml) |
+| **Suggest a feature** | Describe what a reader should be able to do. A classroom use case, a research question or a sharing workflow makes a good starting point. [Propose a feature](https://github.com/f-gonzo/disparity/issues/new?template=proposal.yml) |
 
-[Open an issue](https://github.com/f-gonzo/disparity/issues/new/choose) · [Browse open issues](https://github.com/f-gonzo/disparity/issues) · [Contribution guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md)
+[Browse open issues](https://github.com/f-gonzo/disparity/issues) · [Contribution guide](CONTRIBUTING.md) · [Community guidelines](CODE_OF_CONDUCT.md)
 
-### What we could build together
+## Explore Disparity
 
-- **Broader coverage.** Which countries or historical series could we add with comparable definitions and clear reuse terms?
-- **Easier verification.** What source details or calculation steps should a reader be able to check directly from a chart or shared image?
-- **More ways to use the atlas.** What would make it easier to explore with a keyboard, teach from in a classroom, or cite in an article?
+| Feature | What you can do |
+| --- | --- |
+| [**Wealth atlas**](https://www.disparityproject.org/) | Explore 35 countries and the global aggregate. Switch between the richest 0.1% and 1%, read the distribution and ranking, move through time, or follow the guided world tour. |
+| [**Housing affordability**](https://www.disparityproject.org/housing) | Compare rent as a share of gross pay and purchase prices in annual salaries. Switch maps from the atlas or open the country analysis for historical charts, data tables and sources. Coverage includes Italy, Ireland, the UK, the US and Canada, with observations spanning 2015–2025 where available. |
+| [**Billionaire directory**](https://www.disparityproject.org/billionaires) | Search 4,119 entries in Gapminder’s 2025 archive. Compare individual fortunes with the combined net wealth at the bottom of the distribution and inspect separately dated estimates for featured profiles. |
+| [**Shareable comparisons**](https://www.disparityproject.org/s/1.en.wid-9ac78ed66f3e9951.WO._.2024.top01) | Share a wealth view tied to a dataset revision, download a PNG for a story, feed or wide card, or make a 15-second MP4. |
 
-These are starting points for discussion. Share the question you would tackle, who it would help and one small change we could try. [Propose an idea](https://github.com/f-gonzo/disparity/issues/new?template=proposal.yml)
+[![Housing atlas in Italian showing Italy’s 2025 rent as a share of gross pay.](docs/images/housing-atlas.jpg)](https://www.disparityproject.org/#housing?country=IT&year=2025)
+
+The interface is available in 27 languages.
+
+## Data and methodology
+
+- **Wealth.** WID measures net personal wealth as assets minus debts for adults aged 20 and over. The atlas adds wealth from the bottom of the distribution, including negative values, and estimates where the sum reaches the selected benchmark. The world aggregate uses purchasing power parity. [Wealth data and calculations](docs/sources.md#wealth-distribution)
+- **Housing.** Rent burden is monthly rent divided by average gross monthly pay. The purchase indicator divides the observed price or entry-level reference by average gross annual pay. Definitions and market coverage vary, so use within-country trends to interpret changes. [Housing sources and caveats](docs/sources.md#housing-affordability)
+- **Fortunes.** Gapminder’s archive and the featured profiles use different dates and dollar bases. Individual comparisons use WID wealth at market exchange rates. [Directory sources](docs/sources.md#billionaire-directory) · [Featured estimates](docs/sources.md#billionaire-profiles-and-cumulative-wealth-equivalence)
+
+The [source inventory](docs/sources.md) records series, definitions, transformations and reuse terms. The [weekly WID workflow](.github/workflows/update-wid.yml) stages updates for review. Published revisions are retained so existing wealth links keep their original figures.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Web app | Next.js 16 App Router, React 19, TypeScript, CSS Modules and Node.js 24 |
+| Maps | Three.js, React Three Fiber, TopoJSON and Natural Earth boundaries via world-atlas |
+| Images and video | Canvas and `@napi-rs/canvas` for artwork, Mediabunny for browser encoding and FFmpeg for the server video fallback |
+| Data | Versioned JSON, Python import tools and SEC EDGAR for live filings |
+| Quality and delivery | pnpm, ESLint, Node and Python test runners, Playwright, GitHub Actions and Vercel |
 
 ## Run locally
 
@@ -63,17 +70,29 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The atlas and directory use data checked into the repository and run without credentials. The filings panel fetches SEC EDGAR on the server and can fall back to archived filings. Optional environment variables are listed in [.env.example](.env.example).
+Open [localhost:3000](http://localhost:3000). The atlases and directory read data from the repository and work without credentials. [.env.example](.env.example) lists optional settings for the canonical origin, SEC requests and consent-based analytics.
+
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+```
+
+See the [contribution guide](CONTRIBUTING.md#checks) for importer tests and browser checks, and the [QA workflow](docs/qa.md) for reviewing data, calculations, translations and UI.
+
+<details>
+<summary>Repository map</summary>
 
 | Path | What’s there |
 | --- | --- |
-| [`src/app/`](src/app) and [`src/components/`](src/components) | Next.js routes, atlas, directory and sharing interface |
-| [`src/lib/`](src/lib) | Calculations, data loaders, translations and export rendering |
-| [`data/`](data) and [`scripts/`](scripts) | Versioned datasets, provenance records and import tools |
-| [`tests/`](tests) and [`.github/workflows/`](.github/workflows) | App tests, continuous integration and the WID refresh workflow |
+| [`src/app/`](src/app) | Localized pages, API routes and permanent share pages |
+| [`src/components/`](src/components) | Atlases, housing analysis, profiles and the sharing interface |
+| [`src/lib/`](src/lib) | Calculations, loaders, localization and export rendering |
+| [`data/`](data) · [`scripts/`](scripts) | Data snapshots and import tools |
+| [`tests/`](tests) · [`.github/workflows/`](.github/workflows) | App tests, CI and data refresh |
 
-Run `pnpm lint`, `pnpm typecheck` and `pnpm test` before submitting a code change. The contribution guide has the Python, browser and production checks. [Development checks](CONTRIBUTING.md#checks)
+</details>
 
 ## License
 
-The original application code is available under the [MIT License](LICENSE). Third-party data, maps and images have their own terms and attribution. [Source inventory](docs/sources.md)
+Disparity’s original application code is available under the [MIT License](LICENSE). Third-party datasets, maps and portraits retain their own attribution and reuse terms. [Source inventory](docs/sources.md)
