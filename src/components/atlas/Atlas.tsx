@@ -1,12 +1,14 @@
 'use client';
 
 import Icon from '@/components/Icon';
+import { trackAnalytics, useAnalyticsConsent } from "@/lib/analytics";
 import { useTranslations } from "@/components/LanguageMessages";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import ShareButton from '@/components/share/ShareButton';
 import Filings from '@/components/Filings';
 import Image from 'next/image';
 import Link from 'next/link';
+import ReleaseBadge from '@/components/ReleaseBadge';
 import SiteHeader from '@/components/SiteHeader';
 import HousingControls from '@/components/housing/HousingControls';
 import HousingFigures from '@/components/housing/HousingFigures';
@@ -329,6 +331,8 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const [locating, setLocating] = useState(false);
   const [locationMessage, setLocationMessage] = useState('');
   const locationRequest = useRef<AbortController>(null);
+  const analyticsConsent = useAnalyticsConsent();
+  const atlasOpened = useRef(false);
   const [tab, setTab] = useState<AtlasTab>(() => tabs.find(value => value === initialTopic) ?? 'billionaires');
   const tabId = useId();
   const [panel, setPanel] = useState<AtlasPanel | null>(initialTopic === 'methodology' || initialTopic === 'filings' ? initialTopic : null);
@@ -357,6 +361,12 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   const hasComparableValues = typeof observation?.[metric] === 'number' && (comparison === null || typeof comparisonObservation?.[metric] === 'number');
 
   useEffect(() => () => locationRequest.current?.abort(), []);
+
+  useEffect(() => {
+    if (analyticsConsent !== "granted" || atlasOpened.current) return;
+    atlasOpened.current = true;
+    trackAnalytics("atlas_open", { language: locale, entry: fromShare ? "shared" : "atlas" });
+  }, [analyticsConsent, fromShare, locale]);
 
   useEffect(() => {
     if (!playing || yearIndex >= years.length - 1) return;
@@ -414,6 +424,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
   }
 
   function chooseHousingCountry(code: string) {
+    if (code !== housingSelection.country) trackAnalytics("atlas_country_select", { country_code: code, atlas_view: "housing" });
     setHousingSelection(current => ({ ...current, country: code }));
     setHousingFocus(code);
     setViewRevision(current => current + 1);
@@ -433,7 +444,10 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
     });
   }
 
-  function chooseTerritory(code: string) {
+  function chooseTerritory(code: string, userSelected = true) {
+    if (userSelected && code !== "WO" && code !== territory) {
+      trackAnalytics("atlas_country_select", { country_code: code, atlas_view: "wealth" });
+    }
     locationRequest.current?.abort();
     setLocating(false);
     setLocationMessage('');
@@ -457,7 +471,7 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
       if (!response.ok) throw new Error('Country lookup unavailable');
       const { country } = await response.json();
       if (controller.signal.aborted) return;
-      if (typeof country === 'string' && territories.includes(country)) chooseTerritory(country);
+      if (typeof country === 'string' && territories.includes(country)) chooseTerritory(country, false);
       else setLocationMessage(t("Your country is unavailable in the atlas.", "Paese non disponibile nell’atlante."));
     } catch {
       if (!controller.signal.aborted) setLocationMessage(t("Country not detected. Choose it from the menu.", "Paese non rilevato. Sceglilo dal menu."));
@@ -506,7 +520,10 @@ export default function Atlas({ snapshot, locale, initialState, fromShare = fals
       <main className={styles.workspace} id="atlas" lang={locale}>
         <div className={styles.mapHeader} data-housing={showHousing}>
           <header className={styles.intro}>
-            <h1>{showHousing ? t("The housing atlas", "Atlante dell’abitare") : t("The wealth atlas", "Atlante della ricchezza")}</h1>
+            <h1>
+              {showHousing ? t("The housing atlas", "Atlante dell’abitare") : t("The wealth atlas", "Atlante della ricchezza")}
+              {showHousing && <ReleaseBadge stage="Alpha" />}
+            </h1>
             <div className={styles.viewSwitch} role="group" aria-label={t("Atlas view", "Vista dell’atlante")}>
               <button type="button" aria-pressed={!showHousing} onClick={() => chooseAtlasView(false)}>{t("Wealth", "Ricchezza")}</button>
               <button type="button" aria-pressed={showHousing} onClick={() => chooseAtlasView(true)}>{t("Housing", "Casa")}</button>

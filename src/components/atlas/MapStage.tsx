@@ -1,5 +1,6 @@
 'use client';
 
+import { trackAnalytics } from "@/lib/analytics";
 import { useTranslations } from "@/components/LanguageMessages";
 import dynamic from 'next/dynamic';
 import { Component, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -128,7 +129,12 @@ export default function MapStage({ snapshot, language, metric, year, equivalence
           <span className={styles.resetIcon} aria-hidden="true" />
         </button>
         {canTour && <button type="button" className={styles.tourButton}
-          onClick={() => { clearHover(); setManualPause(undefined); setTourPreference(!touring); }}
+          onClick={() => {
+            if (!touring) trackAnalytics("atlas_tour_start", { language });
+            clearHover();
+            setManualPause(undefined);
+            setTourPreference(!touring);
+          }}
           aria-label={touring ? (t("Pause world tour", "Metti in pausa il tour")) : (t("Play world tour", "Avvia il tour"))}>
           <span className={touring ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
           <span>{t("Tour", "Tour")}</span>

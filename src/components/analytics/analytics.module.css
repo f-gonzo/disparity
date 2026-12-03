@@ -1,0 +1,95 @@
+.controls {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.controls[data-consent-pending] {
+  justify-items: center;
+}
+
+.controls button {
+  min-height: 44px;
+  border: 1px solid #53617b;
+  background: #111a2b;
+  color: var(--ink);
+  font-size: .79rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  border-color: var(--accent);
+}
+
+.settings {
+  border-radius: 100px;
+  padding: 6px 13px;
+}
+
+.panel {
+  grid-row: 1;
+  width: min(390px, calc(100vw - 24px));
+  max-height: min(400px, calc(100dvh - 78px));
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #53617b;
+  border-radius: 8px;
+  background: #111a2b;
+  color: var(--ink);
+  box-shadow: 0 8px 26px #0008;
+}
+
+.panel h2 {
+  margin: 0 0 5px;
+  font-size: 1rem;
+}
+
+.panel p {
+  margin: 0;
+  color: #c5cde0;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.panel a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.actions button {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.panel .status {
+  margin-top: 8px;
+}
+
+@media (min-width: 701px) {
+  .controls[data-consent-pending] .panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    width: min(950px, calc(100vw - 24px));
+    column-gap: 20px;
+    align-items: center;
+  }
+
+  .controls[data-consent-pending] .panel :is(h2, p) {
+    grid-column: 1;
+  }
+
+  .controls[data-consent-pending] .actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+}

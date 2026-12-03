@@ -3,6 +3,7 @@
 import Icon from '@/components/Icon';
 import { useEffect, useId, useRef, useState } from 'react';
 import { createReportId, type AtlasTopic, type Locale, type ReportState } from '@/lib/contracts';
+import { trackAnalytics } from "@/lib/analytics";
 import { useTranslations } from '@/components/LanguageMessages';
 import { translateCopy } from '@/lib/translate';
 import { artworkDataRevision } from '@/lib/share-version';
@@ -28,7 +29,7 @@ export default function ShareButton(props: ShareProps) {
       <button className={styles.trigger} data-compact={props.compact || undefined} type="button" disabled={props.disabled} aria-haspopup="dialog" onClick={() => { props.onOpen?.(); setSelected(target); }}>
         <span>{props.label ?? copy.share}</span><Icon name="arrow-up-right" />
       </button>
-      {selected && <ShareDialog key={selected.id} target={selected} close={() => setSelected(null)} />}
+      {selected && <ShareDialog key={selected.id} target={selected} contentType={'state' in props ? "atlas" : "editorial"} close={() => setSelected(null)} />}
     </>
   );
 }
@@ -36,7 +37,7 @@ export default function ShareButton(props: ShareProps) {
 const kinds = ['story', 'poster', 'wide', 'motion'] as const;
 const ratios = { story: '9:16', poster: '4:5', wide: '1.91:1', motion: '9:16 · 15s' } as const;
 
-function ShareDialog({ target, close }: { target: Target; close: () => void }) {
+function ShareDialog({ target, contentType, close }: { target: Target; contentType: "atlas" | "editorial"; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const exportController = useRef<AbortController | null>(null);
@@ -117,6 +118,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   async function copyText(text: string, quote = false) {
     try {
       await navigator.clipboard.writeText(text);
+      trackAnalytics("share", { method: quote ? "copy_quote" : "copy_link", content_type: contentType });
       setMessage(quote ? copy.quoteCopied : copy.copied);
     } catch {
       if (quote) {
@@ -133,6 +135,7 @@ function ShareDialog({ target, close }: { target: Target; close: () => void }) {
   async function share(items: ShareData) {
     try {
       await navigator.share(items);
+      trackAnalytics("share", { method: items.files ? "native_file" : "native_link", content_type: contentType });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') return;
       if (items.url) await copyText(link);

@@ -108,6 +108,7 @@
   text-transform: uppercase;
 }
 .intro h1 { margin: 0; color: #e1cfc0; font: 650 .64rem/1.35 var(--font-mono); letter-spacing: .13em; text-transform: uppercase; }
+.mapHeader[data-housing='true'] .intro h1 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; }
 .intro h1 em { font: inherit; }
 
 .toolbar {
@@ -695,14 +696,12 @@
   .mapHeader .intro { width: 100%; padding: 9px; }
   .mapHeader[data-housing='true'] .intro { grid-column: 1 / -1; }
   .viewSwitch {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
     padding: 2px;
     border: 1px solid #e6d0bd42;
     border-radius: 12px;
     background: #17191c80;
   }
-  .viewSwitch button { min-height: 44px; padding-inline: 5px; border-radius: 8px; }
+  .viewSwitch button { flex: 1 1 auto; min-width: 0; max-width: 100%; min-height: 44px; padding-inline: 5px; border-radius: 8px; }
   .housingMetrics button { min-height: 44px; }
 }
