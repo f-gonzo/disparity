@@ -76,3 +76,12 @@
 .panel .status {
   margin-top: 8px;
 }
+
+@media (max-width: 700px), (max-width: 960px) and (pointer: coarse) {
+  .controls[data-consent-pending] {
+    position: static;
+    justify-items: center;
+    max-width: none;
+    padding: 10px 12px;
+  }
+}

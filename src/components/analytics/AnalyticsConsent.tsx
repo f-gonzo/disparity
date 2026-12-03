@@ -42,8 +42,32 @@ export default function AnalyticsConsent({ children }: { children: ReactNode }) 
 
   function closeSettings() {
     setSettingsOpen(false);
-    requestAnimationFrame(() => settings.current?.focus());
+    requestAnimationFrame(() => settings.current?.focus({ preventScroll: true }));
   }
+
+  const controls = choice !== undefined && (
+    <div className={styles.controls} lang={locale} data-consent-pending={choice === null || undefined}>
+      {choice !== null && (
+        <button ref={settings} className={styles.settings} type="button" aria-expanded={settingsOpen}
+          onClick={() => settingsOpen ? closeSettings() : setSettingsOpen(true)}>
+          {copy.settings}
+        </button>
+      )}
+      {(choice === null || settingsOpen) && (
+        <section className={styles.panel} aria-labelledby="analytics-consent-title" onKeyDown={event => {
+          if (event.key === "Escape" && settingsOpen) closeSettings();
+        }}>
+          <h2 ref={title} tabIndex={-1} id="analytics-consent-title">{copy.title}</h2>
+          <p>{copy.description} <a href="https://policies.google.com/technologies/partner-sites">{copy.details}</a></p>
+          <div className={styles.actions}>
+            <button type="button" onClick={() => choose("denied")}>{copy.reject}</button>
+            <button type="button" onClick={() => choose("granted")}>{copy.accept}</button>
+          </div>
+          {choice !== null && <p className={styles.status} role="status">{choice === "granted" ? copy.active : copy.inactive}</p>}
+        </section>
+      )}
+    </div>
+  );
 
   return (
     <>
@@ -55,30 +79,9 @@ export default function AnalyticsConsent({ children }: { children: ReactNode }) 
           {copy.title}
         </a>
       )}
+      {choice === null && controls}
       {children}
-      {choice !== undefined && (
-        <div className={styles.controls} lang={locale}>
-          {choice !== null && (
-            <button ref={settings} className={styles.settings} type="button" aria-expanded={settingsOpen}
-              onClick={() => settingsOpen ? closeSettings() : setSettingsOpen(true)}>
-              {copy.settings}
-            </button>
-          )}
-          {(choice === null || settingsOpen) && (
-            <section className={styles.panel} aria-labelledby="analytics-consent-title" onKeyDown={event => {
-              if (event.key === "Escape" && settingsOpen) closeSettings();
-            }}>
-              <h2 ref={title} tabIndex={-1} id="analytics-consent-title">{copy.title}</h2>
-              <p>{copy.description} <a href="https://policies.google.com/technologies/partner-sites">{copy.details}</a></p>
-              <div className={styles.actions}>
-                <button type="button" onClick={() => choose("denied")}>{copy.reject}</button>
-                <button type="button" onClick={() => choose("granted")}>{copy.accept}</button>
-              </div>
-              {choice !== null && <p className={styles.status} role="status">{choice === "granted" ? copy.active : copy.inactive}</p>}
-            </section>
-          )}
-        </div>
-      )}
+      {choice !== null && controls}
     </>
   );
 }

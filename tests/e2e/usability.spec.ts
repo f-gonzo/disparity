@@ -27,6 +27,16 @@ test('desktop keyboard can bypass navigation, switch atlas tabs and dismiss a mo
   const atlasScreenshot = testInfo.outputPath('desktop-atlas.png');
   await page.screenshot({ path: atlasScreenshot });
   await testInfo.attach('desktop-atlas', { path: atlasScreenshot, contentType: 'image/png' });
+  const consent = page.getByRole('region', { name: 'Analytics cookies' });
+  if (await consent.isVisible()) {
+    const shortcut = page.getByRole('link', { name: 'Analytics cookies' });
+    await page.keyboard.press(tab);
+    await expect(shortcut).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(consent.getByRole('heading')).toBeFocused();
+    await consent.getByRole('button', { name: 'Decline analytics' }).click();
+    await page.reload();
+  }
   const skip = page.getByRole('link', { name: 'Skip to the atlas' });
   await page.keyboard.press(tab);
   await expect(skip).toBeFocused();

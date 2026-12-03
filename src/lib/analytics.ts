@@ -87,7 +87,6 @@ export function syncAnalytics() {
     window[disableKey] = true;
     if (active) {
       active = false;
-      lastPagePath = undefined;
       lastPageLocation = undefined;
       window.gtag?.("consent", "update", denied);
       for (const name of ["_ga", `_ga_${analyticsId.slice(2)}`]) {
@@ -111,13 +110,13 @@ export function syncAnalytics() {
 
   if (!initialized) {
     gtag("consent", "default", denied);
+    setPageContext();
     gtag("js", new Date());
   }
   gtag("consent", "update", { ...denied, analytics_storage: "granted" });
   if (initialized) return;
   initialized = true;
   gtag("config", analyticsId, {
-    send_page_view: false,
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_domain: window.location.hostname,
@@ -132,12 +131,8 @@ export function syncAnalytics() {
   document.head.appendChild(script);
 }
 
-export function trackPageView() {
-  if (!analyticsId || readChoice() !== "granted") return;
-  syncAnalytics();
+function setPageContext() {
   const current = new URL(window.location.href);
-  if (current.pathname === lastPagePath) return;
-
   const location = new URL(current.origin);
   location.pathname = current.pathname;
   for (const parameter of ["utm_source", "utm_medium", "utm_campaign", "utm_id", "utm_content", "utm_term"]) {
@@ -149,6 +144,15 @@ export function trackPageView() {
   lastPageLocation = location.href;
   const page = { page_location: location.href, page_referrer: referrer };
   window.gtag?.("set", page);
+  return page;
+}
+
+export function trackPageView() {
+  if (!analyticsId || readChoice() !== "granted") return;
+  syncAnalytics();
+  // The Google tag counts the landing page. Report later App Router paths here.
+  if (window.location.pathname === lastPagePath) return;
+  const page = setPageContext();
   window.gtag?.("event", "page_view", { ...page, send_to: analyticsId });
 }
 

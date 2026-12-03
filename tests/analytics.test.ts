@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-test("queues one consented page view per route and stops after withdrawal", async (t) => {
+test("sets up the landing view, queues later route views and stops after withdrawal", async (t) => {
   const id = "G-TEST123";
   const previousId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = id;
@@ -42,18 +42,22 @@ test("queues one consented page view per route and stops after withdrawal", asyn
   trackPageView();
   trackPageView();
   assert.equal(scripts.length, 1);
-  assert.equal(commands()[0][1], "default");
-  assert.equal(commands().find(([type]) => type === "config")?.[2].send_page_view, false);
-  assert.deepEqual(pageViews().map(event => event[2]), [{
+  assert.deepEqual(commands()[0].slice(0, 2), ["consent", "default"]);
+  assert.deepEqual(commands()[1], ["set", {
     page_location: "https://www.disparityproject.org/?utm_source=launch",
     page_referrer: "https://example.com",
-    send_to: id,
   }]);
+  assert.equal(commands()[2][0], "js");
+  assert.equal(pageViews().length, 0);
 
   analyticsWindow.location = new URL("https://www.disparityproject.org/it/about#manifesto");
   trackPageView();
-  assert.equal(pageViews().length, 2);
-  assert.equal(pageViews()[1][2].page_location, "https://www.disparityproject.org/it/about");
+  trackPageView();
+  assert.deepEqual(pageViews().map(event => event[2]), [{
+    page_location: "https://www.disparityproject.org/it/about",
+    page_referrer: "https://www.disparityproject.org/?utm_source=launch",
+    send_to: id,
+  }]);
 
   setAnalyticsConsent("denied");
   const commandsAtWithdrawal = commands().length;
