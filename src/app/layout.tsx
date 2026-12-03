@@ -18,7 +18,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" data-site-origin={siteOrigin} suppressHydrationWarning>
       <body>
-        {analyticsEnabled ? <AnalyticsConsent>{children}</AnalyticsConsent> : children}
+        {children}
+        {analyticsEnabled && <AnalyticsConsent />}
       </body>
     </html>
   );

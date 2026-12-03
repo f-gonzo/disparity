@@ -1,95 +1,136 @@
-.controls {
-  display: grid;
-  justify-items: start;
-  gap: 8px;
-  padding: 10px 12px max(12px, env(safe-area-inset-bottom));
-}
-
-.controls[data-consent-pending] {
-  justify-items: center;
-}
-
-.controls button {
-  min-height: 44px;
-  border: 1px solid #53617b;
-  background: #111a2b;
-  color: var(--ink);
-  font-size: .79rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.controls button:hover {
-  border-color: var(--accent);
+.footer {
+  padding: 10px max(16px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-bottom));
 }
 
 .settings {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #e6d9c55b;
   border-radius: 100px;
-  padding: 6px 13px;
+  background: #2b2528;
+  color: #e7d8c8;
+  font: 750 .76rem var(--font-ui);
+  cursor: pointer;
+}
+
+.settings:hover {
+  border-color: #e4a393;
+  color: #ffe0d3;
+}
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  width: min(460px, calc(100% - 24px));
+  height: fit-content;
+  max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom)));
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color-scheme: dark;
+  color: #f1e6d3;
+  border: 1px solid #d7b6a36b;
+  border-radius: 26px 18px 26px 18px;
+  background: linear-gradient(133deg, #392d2d, #231e22);
+  box-shadow: 0 22px 80px #08070aaf, inset 0 1px #e4c4ab45;
+}
+
+.dialog::backdrop {
+  background: #100a0773;
+  backdrop-filter: blur(2px);
 }
 
 .panel {
-  grid-row: 1;
-  width: min(390px, calc(100vw - 24px));
-  max-height: min(400px, calc(100dvh - 78px));
-  overflow: auto;
-  padding: 16px;
-  border: 1px solid #53617b;
-  border-radius: 8px;
-  background: #111a2b;
-  color: var(--ink);
-  box-shadow: 0 8px 26px #0008;
+  padding: clamp(16px, 5vw, 26px);
+  overflow-wrap: anywhere;
 }
 
-.panel h2 {
-  margin: 0 0 5px;
-  font-size: 1rem;
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #ad8b7666;
+}
+
+.heading h2 {
+  margin: 0;
+  font: 800 clamp(1.7rem, 5vw, 2.45rem)/.95 'Barlow Condensed', var(--font-ui);
+  text-transform: uppercase;
+}
+
+.close {
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: #ff9a82;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.close:hover {
+  border-color: #d7b6a36b;
+  background: #ead2bc16;
 }
 
 .panel p {
   margin: 0;
-  color: #c5cde0;
-  font-size: .8rem;
-  line-height: 1.5;
+  color: #ead8ca;
+  font-size: .88rem;
+  line-height: 1.6;
 }
 
 .panel a {
-  color: var(--ink);
+  color: #ffb59f;
   text-underline-offset: 3px;
-}
-
-.actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.actions button {
-  flex: 1;
-  padding: 6px 8px;
-  border-radius: 4px;
+  white-space: normal;
 }
 
 .panel .status {
-  margin-top: 8px;
+  margin-top: 9px;
+  color: #e3c3b0;
+  font: 650 .74rem/1.5 var(--font-mono);
 }
 
-@media (min-width: 701px) {
-  .controls[data-consent-pending] .panel {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    width: min(950px, calc(100vw - 24px));
-    column-gap: 20px;
-    align-items: center;
-  }
+.actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 17px;
+}
 
-  .controls[data-consent-pending] .panel :is(h2, p) {
-    grid-column: 1;
-  }
+.actions button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 8px;
+  border: 1px solid #e0a38b8c;
+  border-radius: 20px;
+  background: #f3b29d14;
+  color: #ffdbcb;
+  font: 800 .8rem/1.25 var(--font-ui);
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
 
-  .controls[data-consent-pending] .actions {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    margin-top: 0;
-  }
+.actions button:hover {
+  border-color: #ffad94;
+  background: #f3b29d30;
+}
+
+.panel button:focus-visible,
+.panel a:focus-visible,
+.footer .settings:focus-visible {
+  outline-color: #ffad94;
+}
+
+.heading h2:focus {
+  outline: none;
 }

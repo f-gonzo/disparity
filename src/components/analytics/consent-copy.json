@@ -7,7 +7,8 @@
     "accept": "Allow analytics",
     "settings": "Cookie settings",
     "active": "Analytics is on.",
-    "inactive": "Analytics is off."
+    "inactive": "Analytics is off.",
+    "close": "Close"
   },
   "it": {
     "title": "Cookie di analisi",
@@ -17,7 +18,8 @@
     "accept": "Accetta",
     "settings": "Impostazioni cookie",
     "active": "Analisi attiva.",
-    "inactive": "Analisi disattivata."
+    "inactive": "Analisi disattivata.",
+    "close": "Chiudi"
   },
   "bg": {
     "title": "Аналитични бисквитки",
@@ -27,7 +29,8 @@
     "accept": "Приемам",
     "settings": "Настройки на бисквитките",
     "active": "Анализът е включен.",
-    "inactive": "Анализът е изключен."
+    "inactive": "Анализът е изключен.",
+    "close": "Затвори"
   },
   "cs": {
     "title": "Analytické cookies",
@@ -37,7 +40,8 @@
     "accept": "Přijmout",
     "settings": "Nastavení cookies",
     "active": "Analytika je zapnutá.",
-    "inactive": "Analytika je vypnutá."
+    "inactive": "Analytika je vypnutá.",
+    "close": "Zavřít"
   },
   "da": {
     "title": "Analysecookies",
@@ -47,7 +51,8 @@
     "accept": "Accepter",
     "settings": "Cookieindstillinger",
     "active": "Analyse er slået til.",
-    "inactive": "Analyse er slået fra."
+    "inactive": "Analyse er slået fra.",
+    "close": "Luk"
   },
   "de": {
     "title": "Analyse-Cookies",
@@ -57,7 +62,8 @@
     "accept": "Akzeptieren",
     "settings": "Cookie-Einstellungen",
     "active": "Analyse ist aktiviert.",
-    "inactive": "Analyse ist deaktiviert."
+    "inactive": "Analyse ist deaktiviert.",
+    "close": "Schließen"
   },
   "el": {
     "title": "Cookies ανάλυσης",
@@ -67,7 +73,8 @@
     "accept": "Αποδοχή",
     "settings": "Ρυθμίσεις cookies",
     "active": "Η ανάλυση είναι ενεργή.",
-    "inactive": "Η ανάλυση είναι ανενεργή."
+    "inactive": "Η ανάλυση είναι ανενεργή.",
+    "close": "Κλείσιμο"
   },
   "es": {
     "title": "Cookies de análisis",
@@ -77,7 +84,8 @@
     "accept": "Aceptar",
     "settings": "Configuración de cookies",
     "active": "El análisis está activado.",
-    "inactive": "El análisis está desactivado."
+    "inactive": "El análisis está desactivado.",
+    "close": "Cerrar"
   },
   "et": {
     "title": "Analüüsiküpsised",
@@ -87,7 +95,8 @@
     "accept": "Nõustu",
     "settings": "Küpsiste seaded",
     "active": "Analüüs on sisse lülitatud.",
-    "inactive": "Analüüs on välja lülitatud."
+    "inactive": "Analüüs on välja lülitatud.",
+    "close": "Sulge"
   },
   "fi": {
     "title": "Analytiikkaevästeet",
@@ -97,7 +106,8 @@
     "accept": "Hyväksy",
     "settings": "Evästeasetukset",
     "active": "Analytiikka on käytössä.",
-    "inactive": "Analytiikka on pois käytöstä."
+    "inactive": "Analytiikka on pois käytöstä.",
+    "close": "Sulje"
   },
   "fr": {
     "title": "Cookies de mesure d’audience",
@@ -107,7 +117,8 @@
     "accept": "Accepter",
     "settings": "Paramètres des cookies",
     "active": "La mesure d’audience est activée.",
-    "inactive": "La mesure d’audience est désactivée."
+    "inactive": "La mesure d’audience est désactivée.",
+    "close": "Fermer"
   },
   "ga": {
     "title": "Fianáin anailísíochta",
@@ -117,7 +128,8 @@
     "accept": "Glac leis",
     "settings": "Socruithe fianán",
     "active": "Tá anailísíocht ar siúl.",
-    "inactive": "Tá anailísíocht múchta."
+    "inactive": "Tá anailísíocht múchta.",
+    "close": "Dún"
   },
   "hr": {
     "title": "Analitički kolačići",
@@ -127,7 +139,8 @@
     "accept": "Prihvatite",
     "settings": "Postavke kolačića",
     "active": "Analitika je uključena.",
-    "inactive": "Analitika je isključena."
+    "inactive": "Analitika je isključena.",
+    "close": "Zatvorite"
   },
   "hu": {
     "title": "Elemzési sütik",
@@ -137,7 +150,8 @@
     "accept": "Elfogadás",
     "settings": "Sütibeállítások",
     "active": "Az elemzés aktív.",
-    "inactive": "Az elemzés ki van kapcsolva."
+    "inactive": "Az elemzés ki van kapcsolva.",
+    "close": "Bezárás"
   },
   "is": {
     "title": "Greiningarvafrakökur",
@@ -147,7 +161,8 @@
     "accept": "Samþykkja",
     "settings": "Stillingar vafrakaka",
     "active": "Greining er virk.",
-    "inactive": "Slökkt er á greiningu."
+    "inactive": "Slökkt er á greiningu.",
+    "close": "Loka"
   },
   "lb": {
     "title": "Analysecookien",
@@ -157,7 +172,8 @@
     "accept": "Akzeptéieren",
     "settings": "Cookie-Astellungen",
     "active": "D’Analys ass aktivéiert.",
-    "inactive": "D’Analys ass desaktivéiert."
+    "inactive": "D’Analys ass desaktivéiert.",
+    "close": "Zoumaachen"
   },
   "lt": {
     "title": "Analitiniai slapukai",
@@ -167,7 +183,8 @@
     "accept": "Sutikti",
     "settings": "Slapukų nustatymai",
     "active": "Analitika įjungta.",
-    "inactive": "Analitika išjungta."
+    "inactive": "Analitika išjungta.",
+    "close": "Uždaryti"
   },
   "lv": {
     "title": "Analītikas sīkdatnes",
@@ -177,7 +194,8 @@
     "accept": "Piekrist",
     "settings": "Sīkdatņu iestatījumi",
     "active": "Analītika ir ieslēgta.",
-    "inactive": "Analītika ir izslēgta."
+    "inactive": "Analītika ir izslēgta.",
+    "close": "Aizvērt"
   },
   "mt": {
     "title": "Cookies tal-analitika",
@@ -187,7 +205,8 @@
     "accept": "Aċċetta",
     "settings": "Is-settings tal-cookies",
     "active": "L-analitika hija attiva.",
-    "inactive": "L-analitika hija mitfija."
+    "inactive": "L-analitika hija mitfija.",
+    "close": "Agħlaq"
   },
   "nb": {
     "title": "Informasjonskapsler for analyse",
@@ -197,7 +216,8 @@
     "accept": "Godta",
     "settings": "Innstillinger for informasjonskapsler",
     "active": "Analyse er på.",
-    "inactive": "Analyse er av."
+    "inactive": "Analyse er av.",
+    "close": "Lukk"
   },
   "nl": {
     "title": "Analytische cookies",
@@ -207,7 +227,8 @@
     "accept": "Accepteren",
     "settings": "Cookie-instellingen",
     "active": "Analyse is ingeschakeld.",
-    "inactive": "Analyse is uitgeschakeld."
+    "inactive": "Analyse is uitgeschakeld.",
+    "close": "Sluiten"
   },
   "pl": {
     "title": "Analityczne pliki cookie",
@@ -217,7 +238,8 @@
     "accept": "Zaakceptuj",
     "settings": "Ustawienia plików cookie",
     "active": "Analityka jest włączona.",
-    "inactive": "Analityka jest wyłączona."
+    "inactive": "Analityka jest wyłączona.",
+    "close": "Zamknij"
   },
   "pt": {
     "title": "Cookies de análise",
@@ -227,7 +249,8 @@
     "accept": "Aceitar",
     "settings": "Definições de cookies",
     "active": "A análise está ativa.",
-    "inactive": "A análise está desativada."
+    "inactive": "A análise está desativada.",
+    "close": "Fechar"
   },
   "ro": {
     "title": "Cookie-uri de analiză",
@@ -237,7 +260,8 @@
     "accept": "Acceptă",
     "settings": "Setări pentru cookie-uri",
     "active": "Analiza este activată.",
-    "inactive": "Analiza este dezactivată."
+    "inactive": "Analiza este dezactivată.",
+    "close": "Închide"
   },
   "sk": {
     "title": "Analytické súbory cookie",
@@ -247,7 +271,8 @@
     "accept": "Prijať",
     "settings": "Nastavenia súborov cookie",
     "active": "Analytika je zapnutá.",
-    "inactive": "Analytika je vypnutá."
+    "inactive": "Analytika je vypnutá.",
+    "close": "Zavrieť"
   },
   "sl": {
     "title": "Analitični piškotki",
@@ -257,7 +282,8 @@
     "accept": "Sprejmite",
     "settings": "Nastavitve piškotkov",
     "active": "Analitika je vklopljena.",
-    "inactive": "Analitika je izklopljena."
+    "inactive": "Analitika je izklopljena.",
+    "close": "Zaprite"
   },
   "sv": {
     "title": "Analyskakor",
@@ -267,6 +293,7 @@
     "accept": "Godkänn",
     "settings": "Inställningar för kakor",
     "active": "Analys är aktiverad.",
-    "inactive": "Analys är avaktiverad."
+    "inactive": "Analys är avaktiverad.",
+    "close": "Stäng"
   }
 }
