@@ -15,8 +15,9 @@ test("sets up the landing view, queues later route views and stops after withdra
     dataLayer: [] as IArguments[],
   });
   const scripts: unknown[] = [];
+  const cookieWrites: string[] = [];
   const analyticsDocument = {
-    cookie: "",
+    set cookie(value: string) { cookieWrites.push(value); },
     referrer: "https://example.com/article?details=ignored",
     createElement: () => ({}),
     head: { appendChild: (element: unknown) => scripts.push(element) },
@@ -44,10 +45,17 @@ test("sets up the landing view, queues later route views and stops after withdra
   assert.equal(scripts.length, 1);
   assert.deepEqual(commands()[0].slice(0, 2), ["consent", "default"]);
   assert.deepEqual(commands()[1], ["set", {
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+    cookie_domain: "www.disparityproject.org",
+    cookie_expires: 15_552_000,
+    cookie_update: false,
+  }]);
+  assert.deepEqual(commands()[2], ["set", {
     page_location: "https://www.disparityproject.org/?utm_source=launch",
     page_referrer: "https://example.com",
   }]);
-  assert.equal(commands()[2][0], "js");
+  assert.equal(commands()[3][0], "js");
   assert.equal(pageViews().length, 0);
 
   analyticsWindow.location = new URL("https://www.disparityproject.org/it/about#manifesto");
@@ -59,10 +67,19 @@ test("sets up the landing view, queues later route views and stops after withdra
     send_to: id,
   }]);
 
+  cookieWrites.length = 0;
   setAnalyticsConsent("denied");
   const commandsAtWithdrawal = commands().length;
   trackPageView();
   trackAnalytics("atlas_tour_start", { language: "it" });
   assert.equal(commands().length, commandsAtWithdrawal);
-  assert.match(analyticsDocument.cookie, /Max-Age=0/);
+
+  const writesAtWithdrawal = cookieWrites.splice(0);
+  syncAnalytics();
+  assert.deepEqual(cookieWrites, writesAtWithdrawal);
+  for (const name of ["_ga", "_ga_TEST123"]) {
+    assert(cookieWrites.includes(`${name}=; Max-Age=0; Path=/`));
+    assert(cookieWrites.includes(`${name}=; Max-Age=0; Path=/; Domain=www.disparityproject.org`));
+    assert(cookieWrites.includes(`${name}=; Max-Age=0; Path=/; Domain=disparityproject.org`));
+  }
 });

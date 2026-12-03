@@ -89,10 +89,14 @@ export function syncAnalytics() {
       active = false;
       lastPageLocation = undefined;
       window.gtag?.("consent", "update", denied);
-      for (const name of ["_ga", `_ga_${analyticsId.slice(2)}`]) {
-        document.cookie = `${name}=; Max-Age=0; Path=/`;
-        document.cookie = `${name}=; Max-Age=0; Path=/; Domain=${window.location.hostname}`;
-      }
+    }
+    const hostname = window.location.hostname;
+    // The first production tag could set cookies on the parent domain.
+    const cookieDomains = new Set([hostname, hostname.replace(/^www\./, "")]);
+    for (const name of ["_ga", `_ga_${analyticsId.slice(2)}`]) {
+      const expired = `${name}=; Max-Age=0; Path=/`;
+      document.cookie = expired;
+      for (const domain of cookieDomains) document.cookie = `${expired}; Domain=${domain}`;
     }
     return;
   }
@@ -110,19 +114,20 @@ export function syncAnalytics() {
 
   if (!initialized) {
     gtag("consent", "default", denied);
+    gtag("set", {
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      cookie_domain: window.location.hostname,
+      cookie_expires: cookieLifetime,
+      cookie_update: false,
+    });
     setPageContext();
     gtag("js", new Date());
   }
   gtag("consent", "update", { ...denied, analytics_storage: "granted" });
   if (initialized) return;
   initialized = true;
-  gtag("config", analyticsId, {
-    allow_google_signals: false,
-    allow_ad_personalization_signals: false,
-    cookie_domain: window.location.hostname,
-    cookie_expires: cookieLifetime,
-    cookie_update: false,
-  });
+  gtag("config", analyticsId);
 
   const script = document.createElement("script");
   script.async = true;
