@@ -305,7 +305,7 @@
 .ledgerEquivalent span { display: block; margin-top: 2px; color: #68584c; font-weight: 600; }
 
 .heroActions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: fit-content; max-width: 100%; pointer-events: auto; }
-.directoryTools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 11px; }
+.directoryTools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 11px; padding-top: 12px; }
 
 .editorial:where([lang]:not([lang="en"], [lang="it"])) .statement h1 {
   font-size: clamp(45px, 7.8vw, 128px);
@@ -323,6 +323,5 @@
 .directoryTools > button { max-width: 100%; white-space: normal; text-align: start; }
 @media (max-width: 700px) {
   .directoryHead { grid-template-columns: minmax(0, 1fr); }
-  .directoryTools { padding-top: 12px; }
   .resultsCount { margin: 0; }
 }

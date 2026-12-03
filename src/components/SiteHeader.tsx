@@ -2,6 +2,7 @@
 
 import Icon from '@/components/Icon';
 import { useTranslations } from '@/components/LanguageMessages';
+import ReleaseBadge from '@/components/ReleaseBadge';
 import { languageNames, locales } from '@/lib/locales';
 import Link from 'next/link';
 import { wordmark } from '@/lib/brand';
@@ -26,9 +27,12 @@ export default function SiteHeader({ locale, section, alternates, preferredLangu
 
   return (
     <header className={styles.header} data-section={section} data-locale={locale}>
-      <Link className={styles.brand} href={homePath(locale)} aria-label="Disparity">
-        {wordmark}<span>.</span>
-      </Link>
+      <div className={styles.brandGroup}>
+        <Link className={styles.brand} href={homePath(locale)} aria-label="Disparity">
+          {wordmark}<span>.</span>
+        </Link>
+        <ReleaseBadge stage="Beta" />
+      </div>
       <nav aria-label={t("Sections", "Sezioni")}>
         <Link href={atlasPath(locale)} aria-current={section === 'atlas' ? 'page' : undefined} onNavigate={onAtlasNavigate}>
           {section === 'housing' ? t("Wealth", "Ricchezza") : t("Atlas", "Atlante")}

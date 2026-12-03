@@ -15,8 +15,13 @@
 }
 .header a { text-decoration: none; }
 .header[data-section='atlas'] { position: absolute; inset: 0 0 auto; }
-.brand {
+.brandGroup {
   justify-self: start;
+  display: flex;
+  align-items: center;
+  gap: clamp(5px, 1vw, 9px);
+}
+.brand {
   color: var(--header-ink);
   font: 800 2.04rem/.8 'Barlow Condensed', 'Arial Narrow', sans-serif;
   letter-spacing: .02em;
@@ -34,25 +39,25 @@
   font-weight: 750;
 }
 .header nav a[aria-current] { color: var(--header-ink); box-shadow: inset 0 -2px var(--header-accent); }
-.header nav a:hover, .github:hover, .languageList a:hover { color: var(--header-accent); }
+.header nav a:hover, .github:hover, .contribute:hover, .languageList a:hover { color: var(--header-accent); }
 .utilities { justify-self: end; display: flex; align-items: center; gap: clamp(8px, 1.15vw, 16px); }
 .language { padding-block: 10px; font: 700 .74rem var(--font-mono); letter-spacing: .04em; }
 .github { display: grid; place-items: center; min-width: 26px; min-height: 38px; }
-.github svg { display: block; }
+.github svg { display: block; width: 17px; height: 17px; }
 .contribute {
-  display: grid;
-  place-items: center;
-  min-height: 36px;
-  padding-inline: 12px;
-  border-radius: 999px;
-  background: var(--header-accent);
-  color: #1d1511;
-  font-size: .8rem;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px 2px;
+  color: var(--header-ink);
+  font-size: .73rem;
   font-weight: 800;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
-.contribute:hover { background: #ff765e; }
-.contribute svg { display: none; }
+.contribute svg { display: none; flex: none; width: 17px; height: 17px; }
 
 .languagePicker { position: relative; }
 .languagePicker summary { display: flex; align-items: center; gap: 4px; list-style: none; cursor: pointer; }
@@ -83,21 +88,7 @@
 @media (max-width: 700px), (max-width: 960px) and (pointer: coarse) {
   .header[data-section='atlas'] { position: relative; inset: auto; }
   .github { display: none; }
-  .contribute {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-    min-height: 44px;
-    padding: 4px 2px;
-    background: transparent;
-    color: var(--header-ink);
-    font-size: .73rem;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-  .contribute:hover { background: transparent; color: var(--header-accent); }
-  .contribute svg { display: block; flex: none; width: 17px; height: 17px; }
+  .contribute svg { display: block; }
 }
 
 @media (max-width: 520px) {
@@ -118,4 +109,8 @@
     gap: 4px;
   }
   .header nav a { flex: 1 1 0; min-width: 0; font-size: .73rem; }
+}
+
+@media (max-width: 360px) {
+  .brandGroup { flex-direction: column; align-items: flex-start; gap: 3px; }
 }

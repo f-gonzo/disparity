@@ -1,0 +1,18 @@
+.badge {
+  flex: none;
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid #e6d9c55b;
+  border-radius: 6px;
+  background: #2b2528;
+  color: #e7d8c8;
+  font: 700 .6875rem/1.2 var(--font-mono);
+  letter-spacing: .035em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge[data-stage='Alpha'] {
+  color: #f0ad97;
+  border-color: #f0ad9770;
+}

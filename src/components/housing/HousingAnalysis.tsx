@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import Icon from '@/components/Icon';
 import { useTranslations } from '@/components/LanguageMessages';
+import ReleaseBadge from '@/components/ReleaseBadge';
 import SiteHeader from '@/components/SiteHeader';
 import { territoryName, type Locale } from '@/lib/contracts';
 import { housingAtlasHash, housingData, housingQuery, housingRatio, housingYears, usesHousingPurchaseReference, type HousingMetric } from '@/lib/housing';
@@ -92,9 +93,12 @@ export default function HousingAnalysis({ locale, initialCountry, initialYear }:
       <main className={styles.main} id="housing-main">
         <header className={styles.hero}>
           <div>
-            <Link className={styles.back} href={atlasPath(locale) + housingAtlasHash(country, year)}>
-              <Icon name="arrow-up-right" /> {t("Housing atlas", "Atlante dell’abitare")}
-            </Link>
+            <div className={styles.heroMeta}>
+              <Link className={styles.back} href={atlasPath(locale) + housingAtlasHash(country, year)}>
+                <Icon name="arrow-up-right" /> {t("Housing atlas", "Atlante dell’abitare")}
+              </Link>
+              <ReleaseBadge stage="Alpha" />
+            </div>
             <h1>{t("The cost of housing", "Il costo dell’abitare")}</h1>
             <p>{housingDescription(t)}</p>
           </div>

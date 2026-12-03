@@ -1,0 +1,272 @@
+{
+  "en": {
+    "title": "Analytics cookies",
+    "description": "If you agree, Disparity uses Google Analytics to measure visits and how people use the site. You can change your choice at any time.",
+    "details": "How Google uses data",
+    "reject": "Decline analytics",
+    "accept": "Allow analytics",
+    "settings": "Cookie settings",
+    "active": "Analytics is on.",
+    "inactive": "Analytics is off."
+  },
+  "it": {
+    "title": "Cookie di analisi",
+    "description": "Con il tuo consenso, Disparity usa Google Analytics per misurare le visite e capire come viene usato il sito. Puoi cambiare scelta in qualsiasi momento.",
+    "details": "Come Google usa i dati",
+    "reject": "Rifiuta",
+    "accept": "Accetta",
+    "settings": "Impostazioni cookie",
+    "active": "Analisi attiva.",
+    "inactive": "Analisi disattivata."
+  },
+  "bg": {
+    "title": "Аналитични бисквитки",
+    "description": "С ваше съгласие Disparity използва Google Analytics, за да измерва посещенията и използването на сайта. Можете да промените избора си по всяко време.",
+    "details": "Как Google използва данните",
+    "reject": "Отказвам",
+    "accept": "Приемам",
+    "settings": "Настройки на бисквитките",
+    "active": "Анализът е включен.",
+    "inactive": "Анализът е изключен."
+  },
+  "cs": {
+    "title": "Analytické cookies",
+    "description": "S vaším souhlasem Disparity používá Google Analytics k měření návštěvnosti a používání webu. Svou volbu můžete kdykoli změnit.",
+    "details": "Jak Google používá údaje",
+    "reject": "Odmítnout",
+    "accept": "Přijmout",
+    "settings": "Nastavení cookies",
+    "active": "Analytika je zapnutá.",
+    "inactive": "Analytika je vypnutá."
+  },
+  "da": {
+    "title": "Analysecookies",
+    "description": "Med dit samtykke bruger Disparity Google Analytics til at måle besøg og brug af webstedet. Du kan til enhver tid ændre dit valg.",
+    "details": "Sådan bruger Google data",
+    "reject": "Afvis",
+    "accept": "Accepter",
+    "settings": "Cookieindstillinger",
+    "active": "Analyse er slået til.",
+    "inactive": "Analyse er slået fra."
+  },
+  "de": {
+    "title": "Analyse-Cookies",
+    "description": "Mit deiner Einwilligung nutzt Disparity Google Analytics, um Besuche und die Nutzung der Website zu messen. Du kannst deine Auswahl jederzeit ändern.",
+    "details": "So verwendet Google Daten",
+    "reject": "Ablehnen",
+    "accept": "Akzeptieren",
+    "settings": "Cookie-Einstellungen",
+    "active": "Analyse ist aktiviert.",
+    "inactive": "Analyse ist deaktiviert."
+  },
+  "el": {
+    "title": "Cookies ανάλυσης",
+    "description": "Με τη συγκατάθεσή σας, το Disparity χρησιμοποιεί το Google Analytics για να μετρά τις επισκέψεις και τη χρήση του ιστοτόπου. Μπορείτε να αλλάξετε την επιλογή σας ανά πάσα στιγμή.",
+    "details": "Πώς χρησιμοποιεί η Google τα δεδομένα",
+    "reject": "Απόρριψη",
+    "accept": "Αποδοχή",
+    "settings": "Ρυθμίσεις cookies",
+    "active": "Η ανάλυση είναι ενεργή.",
+    "inactive": "Η ανάλυση είναι ανενεργή."
+  },
+  "es": {
+    "title": "Cookies de análisis",
+    "description": "Si das tu consentimiento, Disparity usa Google Analytics para medir las visitas y el uso del sitio. Puedes cambiar tu elección en cualquier momento.",
+    "details": "Cómo usa Google los datos",
+    "reject": "Rechazar",
+    "accept": "Aceptar",
+    "settings": "Configuración de cookies",
+    "active": "El análisis está activado.",
+    "inactive": "El análisis está desactivado."
+  },
+  "et": {
+    "title": "Analüüsiküpsised",
+    "description": "Sinu nõusolekul kasutab Disparity Google Analyticsit külastuste ja veebisaidi kasutuse mõõtmiseks. Saad oma valikut igal ajal muuta.",
+    "details": "Kuidas Google andmeid kasutab",
+    "reject": "Keeldu",
+    "accept": "Nõustu",
+    "settings": "Küpsiste seaded",
+    "active": "Analüüs on sisse lülitatud.",
+    "inactive": "Analüüs on välja lülitatud."
+  },
+  "fi": {
+    "title": "Analytiikkaevästeet",
+    "description": "Suostumuksellasi Disparity käyttää Google Analyticsia käyntien ja sivuston käytön mittaamiseen. Voit muuttaa valintaasi milloin tahansa.",
+    "details": "Näin Google käyttää tietoja",
+    "reject": "Hylkää",
+    "accept": "Hyväksy",
+    "settings": "Evästeasetukset",
+    "active": "Analytiikka on käytössä.",
+    "inactive": "Analytiikka on pois käytöstä."
+  },
+  "fr": {
+    "title": "Cookies de mesure d’audience",
+    "description": "Avec votre accord, Disparity utilise Google Analytics pour mesurer les visites et l’utilisation du site. Vous pouvez modifier votre choix à tout moment.",
+    "details": "Comment Google utilise les données",
+    "reject": "Refuser",
+    "accept": "Accepter",
+    "settings": "Paramètres des cookies",
+    "active": "La mesure d’audience est activée.",
+    "inactive": "La mesure d’audience est désactivée."
+  },
+  "ga": {
+    "title": "Fianáin anailísíochta",
+    "description": "Le do thoiliú, úsáideann Disparity Google Analytics chun cuairteanna agus úsáid an tsuímh a thomhas. Is féidir leat do rogha a athrú am ar bith.",
+    "details": "Conas a úsáideann Google sonraí",
+    "reject": "Diúltaigh",
+    "accept": "Glac leis",
+    "settings": "Socruithe fianán",
+    "active": "Tá anailísíocht ar siúl.",
+    "inactive": "Tá anailísíocht múchta."
+  },
+  "hr": {
+    "title": "Analitički kolačići",
+    "description": "Uz vaš pristanak Disparity koristi Google Analytics za mjerenje posjeta i upotrebe stranice. Svoj odabir možete promijeniti u bilo kojem trenutku.",
+    "details": "Kako Google upotrebljava podatke",
+    "reject": "Odbijte",
+    "accept": "Prihvatite",
+    "settings": "Postavke kolačića",
+    "active": "Analitika je uključena.",
+    "inactive": "Analitika je isključena."
+  },
+  "hu": {
+    "title": "Elemzési sütik",
+    "description": "Hozzájárulásoddal a Disparity a Google Analytics segítségével méri a látogatásokat és a webhely használatát. Döntésed bármikor módosíthatod.",
+    "details": "Hogyan használja a Google az adatokat?",
+    "reject": "Elutasítás",
+    "accept": "Elfogadás",
+    "settings": "Sütibeállítások",
+    "active": "Az elemzés aktív.",
+    "inactive": "Az elemzés ki van kapcsolva."
+  },
+  "is": {
+    "title": "Greiningarvafrakökur",
+    "description": "Með samþykki þínu notar Disparity Google Analytics til að mæla heimsóknir og notkun vefsins. Þú getur breytt vali þínu hvenær sem er.",
+    "details": "Hvernig Google notar gögn",
+    "reject": "Hafna",
+    "accept": "Samþykkja",
+    "settings": "Stillingar vafrakaka",
+    "active": "Greining er virk.",
+    "inactive": "Slökkt er á greiningu."
+  },
+  "lb": {
+    "title": "Analysecookien",
+    "description": "Mat Ärer Zoustëmmung benotzt Disparity Google Analytics, fir Visiten an d’Notzung vum Site ze moossen. Dir kënnt Äre Choix zu all Moment änneren.",
+    "details": "Wéi Google Donnéeë benotzt",
+    "reject": "Refuséieren",
+    "accept": "Akzeptéieren",
+    "settings": "Cookie-Astellungen",
+    "active": "D’Analys ass aktivéiert.",
+    "inactive": "D’Analys ass desaktivéiert."
+  },
+  "lt": {
+    "title": "Analitiniai slapukai",
+    "description": "Gavusi jūsų sutikimą, „Disparity“ naudoja „Google Analytics“ apsilankymams ir svetainės naudojimui matuoti. Savo pasirinkimą galite bet kada pakeisti.",
+    "details": "Kaip „Google“ naudoja duomenis",
+    "reject": "Atmesti",
+    "accept": "Sutikti",
+    "settings": "Slapukų nustatymai",
+    "active": "Analitika įjungta.",
+    "inactive": "Analitika išjungta."
+  },
+  "lv": {
+    "title": "Analītikas sīkdatnes",
+    "description": "Ar jūsu piekrišanu Disparity izmanto Google Analytics, lai mērītu vietnes apmeklējumus un izmantošanu. Savu izvēli varat mainīt jebkurā laikā.",
+    "details": "Kā Google izmanto datus",
+    "reject": "Noraidīt",
+    "accept": "Piekrist",
+    "settings": "Sīkdatņu iestatījumi",
+    "active": "Analītika ir ieslēgta.",
+    "inactive": "Analītika ir izslēgta."
+  },
+  "mt": {
+    "title": "Cookies tal-analitika",
+    "description": "Bil-kunsens tiegħek, Disparity juża Google Analytics biex ikejjel iż-żjarat u l-użu tas-sit. Tista’ tibdel l-għażla tiegħek fi kwalunkwe ħin.",
+    "details": "Kif Google juża d-data",
+    "reject": "Irrifjuta",
+    "accept": "Aċċetta",
+    "settings": "Is-settings tal-cookies",
+    "active": "L-analitika hija attiva.",
+    "inactive": "L-analitika hija mitfija."
+  },
+  "nb": {
+    "title": "Informasjonskapsler for analyse",
+    "description": "Med ditt samtykke bruker Disparity Google Analytics til å måle besøk og bruk av nettstedet. Du kan endre valget ditt når som helst.",
+    "details": "Slik bruker Google data",
+    "reject": "Avslå",
+    "accept": "Godta",
+    "settings": "Innstillinger for informasjonskapsler",
+    "active": "Analyse er på.",
+    "inactive": "Analyse er av."
+  },
+  "nl": {
+    "title": "Analytische cookies",
+    "description": "Met je toestemming gebruikt Disparity Google Analytics om bezoeken en het gebruik van de site te meten. Je kunt je keuze op elk moment wijzigen.",
+    "details": "Hoe Google gegevens gebruikt",
+    "reject": "Weigeren",
+    "accept": "Accepteren",
+    "settings": "Cookie-instellingen",
+    "active": "Analyse is ingeschakeld.",
+    "inactive": "Analyse is uitgeschakeld."
+  },
+  "pl": {
+    "title": "Analityczne pliki cookie",
+    "description": "Za Twoją zgodą Disparity używa Google Analytics do pomiaru odwiedzin i korzystania z witryny. Możesz zmienić swój wybór w każdej chwili.",
+    "details": "Jak Google wykorzystuje dane",
+    "reject": "Odrzuć",
+    "accept": "Zaakceptuj",
+    "settings": "Ustawienia plików cookie",
+    "active": "Analityka jest włączona.",
+    "inactive": "Analityka jest wyłączona."
+  },
+  "pt": {
+    "title": "Cookies de análise",
+    "description": "Com o teu consentimento, a Disparity usa o Google Analytics para medir as visitas e a utilização do site. Podes mudar a tua escolha a qualquer momento.",
+    "details": "Como a Google usa os dados",
+    "reject": "Recusar",
+    "accept": "Aceitar",
+    "settings": "Definições de cookies",
+    "active": "A análise está ativa.",
+    "inactive": "A análise está desativada."
+  },
+  "ro": {
+    "title": "Cookie-uri de analiză",
+    "description": "Cu acordul tău, Disparity folosește Google Analytics pentru a măsura vizitele și utilizarea site-ului. Îți poți schimba oricând alegerea.",
+    "details": "Cum folosește Google datele",
+    "reject": "Refuză",
+    "accept": "Acceptă",
+    "settings": "Setări pentru cookie-uri",
+    "active": "Analiza este activată.",
+    "inactive": "Analiza este dezactivată."
+  },
+  "sk": {
+    "title": "Analytické súbory cookie",
+    "description": "S vaším súhlasom Disparity používa Google Analytics na meranie návštevnosti a používania webu. Svoje rozhodnutie môžete kedykoľvek zmeniť.",
+    "details": "Ako Google používa údaje",
+    "reject": "Odmietnuť",
+    "accept": "Prijať",
+    "settings": "Nastavenia súborov cookie",
+    "active": "Analytika je zapnutá.",
+    "inactive": "Analytika je vypnutá."
+  },
+  "sl": {
+    "title": "Analitični piškotki",
+    "description": "Z vašim soglasjem Disparity uporablja Google Analytics za merjenje obiskov in uporabe spletnega mesta. Svojo izbiro lahko kadar koli spremenite.",
+    "details": "Kako Google uporablja podatke",
+    "reject": "Zavrnite",
+    "accept": "Sprejmite",
+    "settings": "Nastavitve piškotkov",
+    "active": "Analitika je vklopljena.",
+    "inactive": "Analitika je izklopljena."
+  },
+  "sv": {
+    "title": "Analyskakor",
+    "description": "Med ditt samtycke använder Disparity Google Analytics för att mäta besök och användning av webbplatsen. Du kan ändra ditt val när som helst.",
+    "details": "Så använder Google data",
+    "reject": "Avvisa",
+    "accept": "Godkänn",
+    "settings": "Inställningar för kakor",
+    "active": "Analys är aktiverad.",
+    "inactive": "Analys är avaktiverad."
+  }
+}
