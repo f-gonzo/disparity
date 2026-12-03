@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import Icon from "@/components/Icon";
 import { setAnalyticsConsent, syncAnalytics, trackPageView, useAnalyticsConsent } from "@/lib/analytics";
 import { isLocale } from "@/lib/locales";
 import copyByLocale from "./consent-copy.json";
@@ -13,15 +14,19 @@ function subscribeToLanguage(listener: () => void) {
   return () => observer.disconnect();
 }
 
-export default function AnalyticsConsent({ children }: { children: ReactNode }) {
+export default function AnalyticsConsent() {
   const pathname = usePathname();
   const choice = useAnalyticsConsent();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const settings = useRef<HTMLButtonElement>(null);
+  const [promptDismissed, setPromptDismissed] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
   const language = useSyncExternalStore(subscribeToLanguage, () => document.documentElement.lang, () => "en");
   const locale = isLocale(language) ? language : "en";
   const copy = copyByLocale[locale];
+  const open = settingsOpen || (choice === null && !promptDismissed);
 
   useEffect(() => {
     syncAnalytics();
@@ -32,56 +37,58 @@ export default function AnalyticsConsent({ children }: { children: ReactNode }) 
   }, [choice, pathname]);
 
   useEffect(() => {
-    if (settingsOpen) title.current?.focus();
-  }, [settingsOpen]);
+    const element = dialog.current;
+    if (!element || element.open === open) return;
+    if (open) {
+      element.showModal();
+      title.current?.focus();
+    } else {
+      element.close();
+    }
+  }, [open]);
+
+  function dismiss() {
+    setPromptDismissed(true);
+    setSettingsOpen(false);
+  }
 
   function choose(value: "granted" | "denied") {
     setAnalyticsConsent(value);
-    if (settingsOpen) closeSettings();
+    dismiss();
   }
 
-  function closeSettings() {
-    setSettingsOpen(false);
-    requestAnimationFrame(() => settings.current?.focus({ preventScroll: true }));
-  }
-
-  const controls = choice !== undefined && (
-    <div className={styles.controls} lang={locale} data-consent-pending={choice === null || undefined}>
-      {choice !== null && (
-        <button ref={settings} className={styles.settings} type="button" aria-expanded={settingsOpen}
-          onClick={() => settingsOpen ? closeSettings() : setSettingsOpen(true)}>
-          {copy.settings}
-        </button>
+  return (
+    <>
+      {choice !== undefined && (
+        <footer className={styles.footer} lang={locale}>
+          <button type="button" className={styles.settings} aria-haspopup="dialog" onClick={() => setSettingsOpen(true)}>
+            {copy.settings}
+          </button>
+        </footer>
       )}
-      {(choice === null || settingsOpen) && (
-        <section className={styles.panel} aria-labelledby="analytics-consent-title" onKeyDown={event => {
-          if (event.key === "Escape" && settingsOpen) closeSettings();
+      <dialog ref={dialog} className={styles.dialog} lang={locale} aria-labelledby={titleId} aria-describedby={descriptionId}
+        onCancel={event => {
+          event.preventDefault();
+          dismiss();
+        }}
+        onClick={event => {
+          if (event.target === event.currentTarget) dismiss();
         }}>
-          <h2 ref={title} tabIndex={-1} id="analytics-consent-title">{copy.title}</h2>
-          <p>{copy.description} <a href="https://policies.google.com/technologies/partner-sites">{copy.details}</a></p>
+        <div className={styles.panel}>
+          <header className={styles.heading}>
+            <h2 ref={title} tabIndex={-1} id={titleId}>{copy.title}</h2>
+            <button type="button" className={styles.close} aria-label={copy.close} onClick={dismiss}>
+              <Icon name="close" />
+            </button>
+          </header>
+          <p id={descriptionId}>{copy.description} <a href="https://policies.google.com/technologies/partner-sites">{copy.details}</a></p>
+          {choice != null && <p className={styles.status} role="status">{choice === "granted" ? copy.active : copy.inactive}</p>}
           <div className={styles.actions}>
             <button type="button" onClick={() => choose("denied")}>{copy.reject}</button>
             <button type="button" onClick={() => choose("granted")}>{copy.accept}</button>
           </div>
-          {choice !== null && <p className={styles.status} role="status">{choice === "granted" ? copy.active : copy.inactive}</p>}
-        </section>
-      )}
-    </div>
-  );
-
-  return (
-    <>
-      {choice === null && (
-        <a className="skip-link" href="#analytics-consent-title" lang={locale} onClick={event => {
-          event.preventDefault();
-          title.current?.focus();
-        }}>
-          {copy.title}
-        </a>
-      )}
-      {choice === null && controls}
-      {children}
-      {choice !== null && choice !== undefined && <footer>{controls}</footer>}
+        </div>
+      </dialog>
     </>
   );
 }
